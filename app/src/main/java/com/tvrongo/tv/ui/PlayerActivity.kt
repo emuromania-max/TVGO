@@ -22,6 +22,7 @@ import android.widget.Toast
 import com.tvrongo.tv.R
 import com.tvrongo.tv.data.Channel
 import com.tvrongo.tv.data.StreamCandidate
+import com.tvrongo.tv.data.StreamProxy
 import com.tvrongo.tv.util.Bg
 
 /**
@@ -463,6 +464,24 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         refreshServerBar()
     }
 
+    /**
+     * Adresa pe care o dă lui `MediaPlayer`.
+     *
+     * Pentru fluxurile HTTP(S) trecem prin proxy-ul local, ca headerele
+     * (Referer, User-Agent) să fie trimise la FIECARE cerere — playlist,
+     * segmente și reîncărcări live. `MediaPlayer` le trimite doar la prima
+     * cerere, iar serverele resping restul. ExoPlayer, folosit de aplicația
+     * originală, se comportă deja așa.
+     */
+    private fun playableUrl(candidate: StreamCandidate): String {
+        val url = candidate.url
+        if (!url.startsWith("http://", true) && !url.startsWith("https://", true)) return url
+        val proxy = app.streamProxy
+        val port = proxy.start()
+        if (port <= 0) return url
+        return proxy.proxyUrl(url, candidate.headers)
+    }
+
     private fun startPlayback(candidate: StreamCandidate) {
         pendingStart = true
         spinner.visibility = View.VISIBLE
@@ -483,7 +502,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
                 setOnInfoListener(this@PlayerActivity)
                 setOnCompletionListener(this@PlayerActivity)
                 setOnVideoSizeChangedListener(this@PlayerActivity)
-                setDataSource(this@PlayerActivity, android.net.Uri.parse(candidate.url), candidate.headers)
+                setDataSource(this@PlayerActivity, android.net.Uri.parse(playableUrl(candidate)), emptyMap())
                 prepareAsync()
             }
         } catch (error: Exception) {

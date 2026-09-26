@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Teste JVM pentru logica aplicației (parser HTML/JSON, catalog din assets,
-# client HTTP). Rulează fără emulator și fără Android SDK complet.
+# client HTTP, proxy de fluxuri). Rulează fără emulator și fără Android SDK complet.
 #
 #   tools/selftest/run.sh
 #
@@ -27,3 +27,5 @@ run() { java -Dfile.encoding=UTF-8 -Dtvro.assets="$ROOT/app/src/main/assets" \
 run ParserTestKt
 echo
 run AssetsTestKt
+echo
+run ProxyTestKt

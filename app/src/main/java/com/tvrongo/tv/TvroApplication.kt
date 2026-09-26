@@ -9,6 +9,7 @@ import com.tvrongo.tv.data.TvronParser
 import com.tvrongo.tv.db.ReminderStore
 import com.tvrongo.tv.notify.NotificationHelper
 import com.tvrongo.tv.notify.ReminderManager
+import com.tvrongo.tv.data.StreamProxy
 import com.tvrongo.tv.util.CrashLog
 import com.tvrongo.tv.util.Favorites
 import com.tvrongo.tv.util.ImageLoader
@@ -29,6 +30,9 @@ class TvroApplication : Application() {
     val favorites: Favorites by lazy { Favorites(this) }
     val notifications: NotificationHelper by lazy { NotificationHelper(this) }
     val images: ImageLoader by lazy { ImageLoader() }
+
+    /** Proxy local pentru fluxuri: păstrează headerele la fiecare cerere. */
+    val streamProxy: StreamProxy by lazy { StreamProxy() }
 
     override fun onCreate() {
         super.onCreate()

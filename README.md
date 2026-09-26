@@ -356,3 +356,45 @@ pornește în câteva secunde, nu în un minut.
 Client independent pentru canalele live publicate pe tvron.me. Conținutul și
 disponibilitatea lui aparțin site-ului sursă. Folosește aplicația pe propria
 răspundere, pentru uz personal.
+
+---
+
+## De ce RoTvEm are 842 KB și nu 10 MB ca originalul
+
+Ambele fișiere sunt verificate, semnate și funcționale. Diferența de mărime e
+normală și nu afectează funcționarea:
+
+| | RoTvEm | TVRON-GO v1.7 (original) |
+|---|---|---|
+| Intrări în arhivă | 40 | 1201 |
+| Fișiere dex | **1** (2,4 MB) | **7** (20,1 MB) |
+| `resources.arsc` | 8 KB | 1328 KB |
+| Resurse + manifest | 36 KB | 785 KB |
+| Biblioteci externe | 0 | ExoPlayer/Media3, Room, Work, Coil, OkHttp |
+
+Originalul folosește **ExoPlayer** pentru redarea HLS. RoTvEm folosește doar
+componentele din sistemul Android, ca să aibă nevoie de zero biblioteci externe
+și să se încapă oriunde. E exact de aceea e mai mică — nu pentru că-i ceva lipsă.
+
+Diferența însă nu e doar de mărime. `MediaPlayer` din sistem trimite headerele
+`Referer` / `User-Agent` / `X-Device-Referer` **doar la prima cerere**. La
+reîncărcarea playlist-ului, la redirectări și la fiecare segment, headerele
+dispar — iar serverele de flux românești răspund `403`. ExoPlayer retrimite
+headerele la fiecare cerere, de asta originalul mergea și RoTvEm nu.
+
+### Soluția din v1.2: proxy local de fluxuri
+
+`data/StreamProxy.kt` pornește un mic server HTTP pe `127.0.0.1`, doar pe
+aparat, la prima redare. `PlayerActivity` îl folosește astfel:
+
+1. în loc de adresa originală, `MediaPlayer` primește
+   `http://127.0.0.1:<port>/x?u=<adresa reală>&h=<headerele codate>`;
+2. proxy-ul descarcă playlist-ul **cu toate headerele** și rescrie fiecare
+   segment (și atributele `URI=` din `#EXT-X-KEY` / `#EXT-X-MAP`) ca să treacă
+   la rândul lor prin proxy;
+3. proxy-ul retrimite headerele la **fiecare** segment, exact cum face ExoPlayer.
+
+E doar HTTP local: nimic nu iese din rețeaua locală a televizorului, iar
+canalele care nu au nevoie de headerele speciale funcționează neschimbate.
+Comportamentul e acoperit de teste JVM reale (`tools/selftest/ProxyTest.kt`,
+pornite prin `tools/selftest/run.sh`), fără emulator.
