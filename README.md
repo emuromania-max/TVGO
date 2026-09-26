@@ -395,6 +395,18 @@ originalul — de aceea are aceeași ordine de mărime:
 Pachetul e `com.tvrongo.tv`, deci se instalează **alături** de original și nu îl
 înlocuiește pe televizor.
 
+### Alinierea la 4 octeți (obligatorie de la Android 11)
+
+De la API 30, `resources.arsc` trebuie să fie **necomprimat și aliniat la 4
+octeți**. Dacă nu e, PackageManager refuză instalarea cu „A apărut o problemă la
+analizarea pachetului” — exact eroarea pe care a dat-o v1.8, pentru că
+`zipfile` din Python nu aliniază.
+
+De aceea `tools/assemble-from-original.py` scrie arhiva ZIP de mână: calculează
+deplasarea fiecărei intrări și umple câmpul `extra` cu zerouri până când datele
+încep la un multiplu de 4, ca `zipalign`. La final verifică toate intrările
+necomprimate și dă eroare dacă vreuna e nealiniată.
+
 ### Ce se schimbă în manifest
 
 `tools/patch-manifest-roTvEm.py` (pe baza `tools/axml.py`):

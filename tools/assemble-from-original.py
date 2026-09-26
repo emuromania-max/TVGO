@@ -2,7 +2,7 @@
 """
 Asamblează APK-ul final pornind de la APK-ul original TVRON GO v1.7.
 
-Structura rezultată:
+Structura rezultatului:
   AndroidManifest.xml   -> manifestul RoTvEm (patchat, vezi patch-manifest-roTvEm.py)
   classes.dex           -> dex-ul RoTvEm (interfața + proxy-ul de fluxuri)
   classes2..8.dex       -> dex-urile originale, nemodificate, byte cu byte
@@ -14,17 +14,34 @@ aceleași biblioteci (ExoPlayer/Media3, Room, WorkManager, Coil, OkHttp,
 corutine, AndroidX) și aceleași resurse ca originalul — de aceea are aceeași
 ordine de mărime, nu 823 KB.
 
+De ce scriem ZIP-ul de mână: de la Android 11 (API 30), `resources.arsc`
+trebuie să fie necomprimat **și aliniat la 4 octeți**. Dacă nu e aliniat,
+PackageManager dă „A apărut o problemă la analizarea pachetului” și aplicația
+nu se instalează. `zipfile` din Python nu aliniază, deci calculăm noi
+deplasarea fiecărei intrări și umplem câmpul `extra` cu zerouri până când
+datele încep la un multiplu de 4 — exact cum face `zipalign`.
+
 Utilizare:
     python3 tools/assemble-from-original.py \
         --mine-dex build/final/dex/classes.dex \
         --manifest build/final/AndroidManifest.xml \
         --original dist/TVRON-GO-TV-v1.7-leanback.apk \
+        --banner app/src/main/res/drawable-xhdpi/banner.png \
         --out build/final/base-unsigned.apk
 """
 import argparse
 import os
+import struct
 import sys
 import zipfile
+import zlib
+
+# Resursa drawable ale cărei fișiere le înlocuim cu banner-ul 320x180.
+BANNER_RESOURCE = 'abc_scrubber_control_off_mtrl_alpha.png'
+
+LOCAL_SIG = 0x04034B50
+CENTRAL_SIG = 0x02014B50
+EOCD_SIG = 0x06054B50
 
 
 def dex_sort_key(name):
@@ -33,37 +50,89 @@ def dex_sort_key(name):
     return int(digits) if digits else 0
 
 
-def copy_entry(src_zip, dst_zip, name, new_name=None):
-    """Copiază o intrare, aliniind datele STORED la 4 octeți."""
-    new_name = new_name or name
-    info = src_zip.getinfo(name)
-    data = src_zip.read(name)
+def deflate(data):
+    """Deflate brut, ca în arhivele ZIP obișnuite (fără antet zlib)."""
+    compressor = zlib.compressobj(zlib.Z_DEFAULT_COMPRESSION, zlib.DEFLATED, -15)
+    return compressor.compress(data) + compressor.flush()
 
-    out = zipfile.ZipInfo(new_name, date_time=info.date_time)
-    out.compress_type = info.compress_type
-    out.external_attr = info.external_attr
-    out.internal_attr = info.internal_attr
-    out.create_system = info.create_system
 
-    if info.compress_type == zipfile.ZIP_STORED:
-        # Antetul local = 30 octeți + nume + extra; datele trebuie să înceapă
-        # la un multiplu de 4, altfel semnarea/încărcarea se plângă.
-        padding = (-(30 + len(new_name.encode('utf-8')))) % 4
-        out.extra = b'\x00' * padding
-    dst_zip.writestr(out, data)
+def write_zip(path, entries):
+    """
+    Scrie o arhivă ZIP, aliniind la 4 octeți datele intrărilor necomprimate.
+
+    `entries` este o listă de (nume, date, necomprimat). Alinierea se face
+    umplând câmpul `extra` al antetului local cu zerouri; aceleași octete se
+    pun și în antetul din directorul central, ca parser-ul să nu se plângă.
+    """
+    out = bytearray()
+    central = bytearray()
+
+    for name, data, stored in entries:
+        encoded = name.encode('utf-8')
+        crc = zlib.crc32(data) & 0xFFFFFFFF
+        if stored:
+            method = 0
+            payload = data
+        else:
+            method = 8
+            payload = deflate(data)
+
+        # Câți octeti de padding trebuie adăugați ca datele să înceapă la 4.
+        padding = 0
+        if stored:
+            padding = (-(len(out) + 30 + len(encoded))) % 4
+        extra = b'\x00' * padding
+        offset = len(out)
+
+        # Antetul local: 30 octeți + nume + extra, apoi datele.
+        out += struct.pack('<IHHHHHIIIHH', LOCAL_SIG, 20, 0, method,
+                           0, 0x21, crc, len(payload), len(data),
+                           len(encoded), len(extra))
+        out += encoded + extra + payload
+
+        # Antetul din directorul central: 46 octeți + nume + extra.
+        central += struct.pack('<IHHHHHHIIIHHHHHII', CENTRAL_SIG, 20, 20, 0, method,
+                               0, 0x21, crc, len(payload), len(data),
+                               len(encoded), len(extra), 0, 0, 0, 0, offset)
+        central += encoded + extra
+
+    directory_offset = len(out)
+    out += central
+    out += struct.pack('<IHHHHIIH', EOCD_SIG, 0, 0, len(entries), len(entries),
+                       len(central), directory_offset, 0)
+
+    with open(path, 'wb') as handle:
+        handle.write(bytes(out))
+    return len(out)
+
+
+def check_alignment(path):
+    """Verifică că toate intrările necomprimate încep la un multiplu de 4."""
+    with open(path, 'rb') as handle:
+        blob = handle.read()
+    problems = []
+    position = 0
+    count = 0
+    while position + 4 <= len(blob) and blob[position:position + 4] == b'PK\x03\x04':
+        (_sig, _ver, _flags, method, _time, _date, _crc, csize, _usize,
+         name_len, extra_len) = struct.unpack_from('<IHHHHHIIIHH', blob, position)
+        name = blob[position + 30:position + 30 + name_len].decode('utf-8')
+        data_offset = position + 30 + name_len + extra_len
+        if method == 0 and data_offset % 4 != 0:
+            problems.append((name, data_offset))
+        position = data_offset + csize
+        count += 1
+    return count, problems
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--mine-dex', required=True, help='dex-ul compilat din codul RoTvEm')
-    ap.add_argument('--manifest', required=True, help='AndroidManifest.xml patchat')
-    ap.add_argument('--original', required=True, help='APK-ul original TVRON GO v1.7')
-    ap.add_argument('--out', required=True, help='APK-ul de ieșire (nesemnat)')
-    ap.add_argument('--banner', help='PNG 320x180 pus peste o resursă drawable nefolosită')
-    args = ap.parse_args()
-
-    # Resursa drawable ale cărei fișiere le înlocuim cu banner-ul.
-    banner_name = 'abc_scrubber_control_off_mtrl_alpha.png'
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--mine-dex', required=True, help='dex-ul compilat din codul RoTvEm')
+    parser.add_argument('--manifest', required=True, help='AndroidManifest.xml patchat')
+    parser.add_argument('--original', required=True, help='APK-ul original TVRON GO v1.7')
+    parser.add_argument('--out', required=True, help='APK-ul de ieșire (nesemnat)')
+    parser.add_argument('--banner', help='PNG 320x180 pus peste o resursă drawable nefolosită')
+    args = parser.parse_args()
 
     original = zipfile.ZipFile(args.original)
 
@@ -73,13 +142,14 @@ def main():
          if n.startswith('classes') and n.endswith('.dex')),
         key=dex_sort_key,
     )
-    renamed = {name: 'classes%d.dex' % (i + 2) for i, name in enumerate(original_dexes)}
+    renamed = {name: 'classes%d.dex' % (index + 2)
+               for index, name in enumerate(original_dexes)}
     print('    dex originale: %s' % ', '.join(
-        '%s -> %s' % (k, v) for k, v in zip(original_dexes, renamed.values())))
+        '%s -> %s' % (old, new) for old, new in zip(original_dexes, renamed.values())))
 
     # 2. Ce păstrăm din original, afară de dex-uri, manifest și semnătură.
     keep = [n for n in original.namelist()
-            if not n.startswith('classes') or not n.endswith('.dex')]
+            if not (n.startswith('classes') and n.endswith('.dex'))]
     keep = [n for n in keep
             if n != 'AndroidManifest.xml'
             and not n.startswith('META-INF/')
@@ -87,47 +157,48 @@ def main():
             and not n.startswith('okhttp3/')
             and n != 'DebugProbesKt.bin']
 
-    banner_files = [n for n in keep if n.endswith('/' + banner_name)]
+    banner = None
+    banner_files = [n for n in keep if n.endswith('/' + BANNER_RESOURCE)]
     if args.banner and banner_files:
-        with open(args.banner, 'rb') as fh:
-            banner = fh.read()
-        keep = [n for n in keep if not n.endswith('/' + banner_name)]
-        print('    banner 320x180 pus peste %d fișiere %s' % (len(banner_files), banner_name))
-    else:
-        banner = None
+        with open(args.banner, 'rb') as handle:
+            banner = handle.read()
+        keep = [n for n in keep if not n.endswith('/' + BANNER_RESOURCE)]
+        print('    banner 320x180 pus peste %d fișiere %s' % (len(banner_files), BANNER_RESOURCE))
+
+    entries = []
+
+    # 3. Manifestul patchat, primul în arhivă.
+    with open(args.manifest, 'rb') as handle:
+        entries.append(('AndroidManifest.xml', handle.read(), False))
+
+    # 4. Dex-ul RoTvEm devine classes.dex, apoi cele originale.
+    with open(args.mine_dex, 'rb') as handle:
+        entries.append(('classes.dex', handle.read(), False))
+    for old, new in renamed.items():
+        entries.append((new, original.read(old), False))
+
+    # 5. Resursele, tabela de resurse și assets-urile originalului.
     print('    resurse + assets păstrate din original: %d intrări' % len(keep))
+    for name in keep:
+        info = original.getinfo(name)
+        entries.append((name, original.read(name), info.compress_type == zipfile.ZIP_STORED))
 
-    with zipfile.ZipFile(args.out, 'w', zipfile.ZIP_DEFLATED) as out:
-        with open(args.manifest, 'rb') as fh:
-            manifest = fh.read()
-        # Manifestul primul, ca de obicei.
-        info = zipfile.ZipInfo('AndroidManifest.xml', (1980, 1, 1, 0, 0, 0))
-        info.compress_type = zipfile.ZIP_DEFLATED
-        out.writestr(info, manifest)
-
-        # Dex-ul RoTvEm devine classes.dex (primul), apoi cele originale.
-        with open(args.mine_dex, 'rb') as fh:
-            mine = fh.read()
-        info = zipfile.ZipInfo('classes.dex', (1980, 1, 1, 0, 0, 0))
-        info.compress_type = zipfile.ZIP_DEFLATED
-        out.writestr(info, mine)
-
-        for old, new in renamed.items():
-            copy_entry(original, out, old, new)
-
-        for name in keep:
-            copy_entry(original, out, name)
-
-        if banner is not None:
-            for name in banner_files:
-                info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
-                info.compress_type = zipfile.ZIP_DEFLATED
-                out.writestr(info, banner)
+    # 6. Banner-ul, în locul resursei pe care am înlocuit-o.
+    if banner is not None:
+        for name in banner_files:
+            entries.append((name, banner, True))
 
     original.close()
-    size = os.path.getsize(args.out)
-    print('    %s: %.2f MiB (%d octeți)' % (
-        os.path.basename(args.out), size / 1048576.0, size))
+
+    size = write_zip(args.out, entries)
+    count, problems = check_alignment(args.out)
+    print('    %s: %.2f MiB (%d octeți), %d intrări' % (
+        os.path.basename(args.out), size / 1048576.0, size, count))
+    if problems:
+        print('    EROARE: %d intrări nealiniate la 4 octeți: %s' % (
+            len(problems), problems[:5]))
+        return 1
+    print('    aliniere la 4 octeți: OK pentru toate cele %d intrări necomprimate' % count)
     return 0
 
 

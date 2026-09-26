@@ -37,8 +37,8 @@ APP_LABEL = 'RoTvEm'
 BANNER_RES = 0x7F08005D
 
 PACKAGE = 'com.tvrongo.tv'
-VERSION_CODE = 18
-VERSION_NAME = '1.8'
+VERSION_CODE = 19
+VERSION_NAME = '1.9'
 
 MAIN_ACTION = 'android.intent.action.MAIN'
 LAUNCHER = 'android.intent.category.LAUNCHER'
