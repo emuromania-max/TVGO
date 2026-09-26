@@ -1,8 +1,5 @@
 package com.tvrongo.tv.data
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-
 /**
  * Aduce fluxurile posibile pentru un canal, în ordinea în care merită încercate:
  *  1. serverele descoperite live în pagina de embed a site-ului
@@ -10,6 +7,8 @@ import kotlinx.coroutines.withContext
  *
  * Fiecare candidat este testat rapid (se cer doar primele KB), astfel că
  * player-ul pornește de la primul link care chiar răspunde.
+ *
+ * Apelurile sunt blocante: rulează-le pe un thread de fundal (vezi [com.tvrongo.tv.util.Bg]).
  */
 class StreamResolver(
     private val api: TvroApi,
@@ -35,10 +34,10 @@ class StreamResolver(
      * @param onLog primeste, pe parcurs, liniile de diagnostic (folosite de
      *   ecranul de diagnostică și de mesajele din player).
      */
-    suspend fun resolve(
+    fun resolve(
         channel: Channel,
         onLog: (String) -> Unit = {},
-    ): Resolution = withContext(Dispatchers.IO) {
+    ): Resolution {
         val log = mutableListOf<String>()
 
         fun log(message: String) {
@@ -121,12 +120,12 @@ class StreamResolver(
                 log(
                     "${candidate.label}: eșec " +
                         "(HTTP ${probe.code} ${probe.contentType.orEmpty()} ${probe.error.orEmpty()})"
-                        .trim(),
+                            .trim(),
                 )
             }
         }
 
-        Resolution(
+        return Resolution(
             candidates = working + untried,
             source = source,
             log = log,

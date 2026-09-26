@@ -160,7 +160,12 @@ class TvronParser {
             val inner = match.groupValues[2]
             val path = url.trimEnd('/').substringAfterLast('/')
             if (path.isBlank()) return@forEach
-            if (BLOCKED_PATHS.any { path.startsWith(it) }) return@forEach
+            // Verificăm toate segmentele din cale, nu doar ultimul: un link de
+            // categorie (/category/sport) nu trebuie interpretat ca canal.
+            val segments = url.trimEnd('/').substringAfter("://").split('/')
+            if (BLOCKED_PATHS.any { blocked -> segments.any { segment -> segment.startsWith(blocked) } }) {
+                return@forEach
+            }
             val logo = IMG_SRC_REGEX.find(inner)?.groupValues?.get(1)?.takeIf { image ->
                 image.contains("/uploads/") || image.endsWith(".webp") || image.endsWith(".png")
             } ?: return@forEach

@@ -1,81 +1,108 @@
 package com.tvrongo.tv.notify
 
+import android.app.AlarmManager
+import android.app.PendingIntent
 import android.content.Context
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.workDataOf
-import com.tvrongo.tv.db.AppDatabase
-import com.tvrongo.tv.db.ReminderEntity
-import java.util.concurrent.TimeUnit
-import kotlinx.coroutines.flow.Flow
+import android.content.Intent
+import android.os.Build
+import com.tvrongo.tv.db.Reminder
+import com.tvrongo.tv.db.ReminderStore
 
 /**
- * Gestionează amintirile: le păstrează în Room și programează notificările
- * cu WorkManager (supraviețuiesc repornirilor telefonului/TV).
+ * Programează amintirile folosind `AlarmManager` (în locul WorkManager).
+ *
+ * Dacă aplicația are voie să programeze alarme exacte (API 31+), folosim
+ * `setExactAndAllowWhileIdle`; altfel ne mulțumim cu o fereastră de un minut,
+ * suficient pentru o amintire de program TV.
  */
-class ReminderManager(context: Context) {
+class ReminderManager(
+    private val context: Context,
+    private val store: ReminderStore,
+) {
 
-    private val appContext: Context = context.applicationContext
-    private val dao = AppDatabase.get(appContext).reminderDao()
+    private val alarmManager: AlarmManager? =
+        context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
 
-    /** Toate amintirile active, sortate cronologic. */
-    val reminders: Flow<List<ReminderEntity>> = dao.observeAll()
+    /** Cât de devreme înainte de emisiune dăm notificarea. */
+    fun schedule(reminder: Reminder): Long {
+        val triggerAt = reminder.startMillis - LEAD_MS
+        store.save(reminder)
+        alarmManager?.let { manager ->
+            val intent = intentFor(reminder)
+            val pending = PendingIntent.getBroadcast(
+                context,
+                requestCode(reminder),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val canBeExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                manager.canScheduleExactAlarms()
+            if (canBeExact && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+            } else {
+                manager.setWindow(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAt,
+                    WINDOW_MS,
+                    pending,
+                )
+            }
+        }
+        return triggerAt
+    }
 
-    /** Adaugă sau elimină o amintire. Întoarce `true` dacă a fost adăugată. */
-    suspend fun toggle(reminder: ReminderEntity): Boolean {
-        return if (dao.findById(reminder.id) == null) {
-            dao.insert(reminder)
-            enqueue(reminder)
-            true
-        } else {
-            cancel(reminder.id)
-            false
+    fun cancel(reminder: Reminder) {
+        store.remove(reminder.channelKey, reminder.programTitle)
+        val pending = PendingIntent.getBroadcast(
+            context,
+            requestCode(reminder),
+            intentFor(reminder),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        alarmManager?.cancel(pending)
+        pending.cancel()
+    }
+
+    /** Reprogramează toate amintirile active (după repornirea dispozitivului). */
+    fun rescheduleAll(nowMillis: Long = System.currentTimeMillis()) {
+        store.clearPast(nowMillis)
+        store.all().forEach { reminder ->
+            val triggerAt = reminder.startMillis - LEAD_MS
+            val pending = PendingIntent.getBroadcast(
+                context,
+                requestCode(reminder),
+                intentFor(reminder),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val manager = alarmManager ?: return@forEach
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, pending)
+            } else {
+                manager.setWindow(AlarmManager.RTC_WAKEUP, triggerAt, WINDOW_MS, pending)
+            }
         }
     }
 
-    /** Verifică dacă o amintire există deja. */
-    suspend fun isScheduled(id: String): Boolean = dao.findById(id) != null
+    private fun intentFor(reminder: Reminder): Intent =
+        Intent(context, ReminderReceiver::class.java).apply {
+            action = ACTION_REMINDER
+            putExtra(EXTRA_CHANNEL_NAME, reminder.channelName)
+            putExtra(EXTRA_PROGRAM, reminder.programTitle)
+            putExtra(EXTRA_CHANNEL_KEY, reminder.channelKey)
+        }
 
-    suspend fun cancel(id: String) {
-        dao.deleteById(id)
-        WorkManager.getInstance(appContext).cancelUniqueWork(uniqueWorkName(id))
-    }
-
-    /** Șterge amintirile din trecut și reprogramează-le pe cele rămase. */
-    suspend fun cleanup() {
-        val cutoff = System.currentTimeMillis() - DAY_MILLIS
-        dao.deleteOlderThan(cutoff)
-        dao.all().forEach { enqueue(it) }
-    }
-
-    private fun enqueue(reminder: ReminderEntity) {
-        val delay = (reminder.startTimeMillis - System.currentTimeMillis()).coerceAtLeast(0L)
-        val request = OneTimeWorkRequestBuilder<ReminderWorker>()
-            .setInitialDelay(delay, TimeUnit.MILLISECONDS)
-            .addTag(TAG)
-            .setInputData(
-                workDataOf(
-                    ReminderWorker.KEY_CHANNEL_NAME to reminder.channelName,
-                    ReminderWorker.KEY_PROGRAM_TITLE to reminder.programTitle,
-                    ReminderWorker.KEY_NOTIFICATION_ID to reminder.id.hashCode(),
-                ),
-            )
-            .build()
-
-        WorkManager.getInstance(appContext).enqueueUniqueWork(
-            uniqueWorkName(reminder.id),
-            ExistingWorkPolicy.REPLACE,
-            request,
-        )
-    }
-
-    private fun uniqueWorkName(id: String): String =
-        "reminder_" + id.replace(NON_WORK_NAME_CHARS, "_").takeLast(100)
+    private fun requestCode(reminder: Reminder): Int =
+        (reminder.channelKey + "|" + reminder.programTitle).hashCode()
 
     companion object {
+        const val ACTION_REMINDER = "com.tvrongo.tv.action.REMINDER"
+        const val EXTRA_CHANNEL_NAME = "channel_name"
+        const val EXTRA_PROGRAM = "program"
+        const val EXTRA_CHANNEL_KEY = "channel_key"
         const val TAG = "tvro-reminder"
-        private const val DAY_MILLIS = 24L * 60L * 60L * 1000L
-        private val NON_WORK_NAME_CHARS = Regex("[^A-Za-z0-9_]")
+
+        /** 5 minute înainte de începerea emisiunii. */
+        const val LEAD_MS = 5 * 60 * 1000L
+        private const val WINDOW_MS = 60 * 1000L
     }
 }

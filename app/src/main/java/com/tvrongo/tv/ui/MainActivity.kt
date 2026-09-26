@@ -1,248 +1,576 @@
 package com.tvrongo.tv.ui
 
-import android.Manifest
+import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
+import android.graphics.Color
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
-import android.widget.EditText
-import androidx.appcompat.app.AppCompatActivity
-import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import android.view.ViewGroup
+import android.widget.AbsListView
+import android.widget.AdapterView
+import android.widget.BaseAdapter
+import android.widget.FrameLayout
+import android.widget.GridView
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.TextView
+import android.widget.Toast
 import com.tvrongo.tv.R
-import com.tvrongo.tv.appGraph
-import com.tvrongo.tv.data.Category
+import com.tvrongo.tv.data.CatalogResult
 import com.tvrongo.tv.data.Channel
-import com.tvrongo.tv.data.ChannelRepository
-import com.tvrongo.tv.databinding.ActivityMainBinding
-import com.tvrongo.tv.databinding.DialogSearchBinding
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import com.tvrongo.tv.data.ChannelDetail
+import com.tvrongo.tv.util.Bg
+import com.tvrongo.tv.util.Favorites
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
- * Ecranul principal: canalele grupate pe categorii, navigabile doar cu
- * telecomanda (sus/jos între categorii, stânga/dreapta între canale).
+ * Ecranul principal: categorii în stânga, canale în dreapta.
+ *
+ * Navigarea se face exclusiv cu telecomanda (D-pad + OK):
+ *  - stânga/dreapta: comută între lista de categorii și grila de canale
+ *  - sus/jos: navighează în listă sau în grilă
+ *  - OK: pornește canalul focusat
+ *  - MENU / apas lung: adaugă canalul la favorite
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : Activity() {
 
-    private lateinit var binding: ActivityMainBinding
-    private lateinit var rowsAdapter: RowsAdapter
+    private lateinit var app: com.tvrongo.tv.TvroApplication
+    private lateinit var sidebar: ListView
+    private lateinit var grid: GridView
+    private lateinit var headerTitle: TextView
+    private lateinit var headerCount: TextView
+    private lateinit var headerClock: TextView
+    private lateinit var statusLine: TextView
+    private lateinit var emptyView: TextView
 
-    private val repository: ChannelRepository by lazy { appGraph.repository }
-    private val reminderManager by lazy { appGraph.reminderManager }
+    private var catalog: CatalogResult? = null
+    private var entries: List<SidebarEntry> = emptyList()
+    private var visibleChannels: List<Channel> = emptyList()
+    private var selectedEntry = 0
+    private var loading = false
+    private var nowPlaying: MutableMap<String, String> = mutableMapOf()
+    private var guideRequests = 0
 
-    private var channels: List<Channel> = emptyList()
-    private var categories: List<Category> = emptyList()
-    private var query: String? = null
-    private var focusedChannel: Channel? = null
+    private val clockFormat = SimpleDateFormat("HH:mm", Locale.ROOT)
+    private val clockHandler = Handler(Looper.getMainLooper())
 
-    private var loadJob: Job? = null
-    private var detailJob: Job? = null
-    private val nowLabels = mutableMapOf<String, String>()
+    private data class SidebarEntry(val id: String?, val title: String, val count: Int)
+
+    // ------------------------------------------------------------ adaptoare
+
+    private val sidebarAdapter = object : BaseAdapter() {
+        override fun getCount(): Int = entries.size
+        override fun getItem(position: Int): SidebarEntry = entries[position]
+        override fun getItemId(position: Int): Long = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            val view = (convertView as? TextView) ?: TextView(this@MainActivity).apply {
+                textSize = 16f
+                gravity = Gravity.CENTER_VERTICAL
+                includeFontPadding = false
+                setPadding(20.dp(), 14.dp(), 16.dp(), 14.dp())
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                isFocusable = true
+                isFocusableInTouchMode = true
+                layoutParams = AbsListView.LayoutParams(
+                    AbsListView.LayoutParams.MATCH_PARENT,
+                    AbsListView.LayoutParams.WRAP_CONTENT,
+                )
+            }
+            val entry = entries[position]
+            view.text = entry.title
+            view.contentDescription = entry.title
+            val active = position == selectedEntry
+            view.setTextColor(
+                if (active) Color.parseColor("#FF00201C") else Color.parseColor("#FFF3F7FA"),
+            )
+            view.setTypeface(view.typeface, if (active) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            view.background = TvUi.rounded(
+                if (active) Color.parseColor("#FF00E5C7") else Color.TRANSPARENT,
+                12,
+            )
+            return view
+        }
+    }
+
+    private val channelAdapter = object : BaseAdapter() {
+        override fun getCount(): Int = visibleChannels.size
+        override fun getItem(position: Int): Channel = visibleChannels[position]
+        override fun getItemId(position: Int): Long = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
+            val card = convertView as? ChannelCardView ?: ChannelCardView(this@MainActivity)
+            val channel = visibleChannels[position]
+            card.layoutParams = AbsListView.LayoutParams(
+                ChannelCardView.CARD_WIDTH_DP.dp(),
+                ChannelCardView.CARD_HEIGHT_DP.dp(),
+            )
+            card.bind(
+                channel = channel,
+                nowLabel = nowPlaying[channel.key],
+                isFavorite = app.favorites.isFavorite(channel.key),
+                images = app.images,
+            )
+            // În prima coloană, stânga duce în mod explicit la lista de categorii.
+            card.nextFocusLeftId = if (position % COLUMNS == 0) ViewIds.categoryList else View.NO_ID
+            card.setOnClickListener { openChannel(channel) }
+            card.setOnLongClickListener {
+                toggleFavorite(channel)
+                true
+            }
+            return card
+        }
+    }
+
+    // ------------------------------------------------------------- ciclu
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        rowsAdapter = RowsAdapter(
-            onChannelClick = ::openPlayer,
-            onChannelFocused = ::onChannelFocused,
-        )
-        binding.rowsRecycler.apply {
-            layoutManager = LinearLayoutManager(this@MainActivity)
-            adapter = rowsAdapter
-            setHasFixedSize(true)
-            itemAnimator = null
+        app = com.tvrongo.tv.TvroApplication.from(this)
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        setContentView(buildContentView())
+        sidebar.adapter = sidebarAdapter
+        sidebar.onItemClickListener = AdapterView.OnItemClickListener { _, _, position, _ ->
+            selectEntry(position)
         }
-
-        binding.chipSearch.setOnClickListener { showSearchDialog() }
-        binding.chipRefresh.setOnClickListener { loadCatalog(forceRefresh = true) }
-        binding.chipGuide.setOnClickListener { openGuideForFocusedChannel() }
-        binding.chipDiagnostics.setOnClickListener {
-            startActivity(Intent(this, DiagnosticsActivity::class.java))
+        grid.adapter = channelAdapter
+        grid.setOnItemClickListener { _, _, position, _ ->
+            openChannel(visibleChannels[position])
         }
-        binding.retryButton.setOnClickListener { loadCatalog(forceRefresh = true) }
-
-        // La prima afișare, dacă nimeni nu are focus, îl dăm primului canal.
-        binding.rowsRecycler.addOnChildAttachStateChangeListener(
-            object : RecyclerView.OnChildAttachStateChangeListener {
-                override fun onChildViewAttachedToWindow(view: View) {
-                    if (binding.rowsRecycler.hasFocus() || focusedChannel != null) return
-                    if (!focusFirstCardIn(view)) view.post { focusFirstCardIn(view) }
-                }
-
-                override fun onChildViewDetachedFromWindow(view: View) = Unit
-            },
-        )
-
-        requestNotificationPermissionIfNeeded()
-        lifecycleScope.launch { reminderManager.cleanup() }
-
         loadCatalog(forceRefresh = false)
+        startClock()
+        requestNotificationPermissionIfNeeded()
     }
 
-    // ------------------------------------------------------------ încărcare
+    override fun onResume() {
+        super.onResume()
+        channelAdapter.notifyDataSetChanged()
+    }
 
-    private fun loadCatalog(forceRefresh: Boolean) {
-        loadJob?.cancel()
-        setLoading(true)
-        loadJob = lifecycleScope.launch {
-            val result = repository.loadCatalog(forceRefresh = forceRefresh)
-            channels = result.channels
-            categories = result.categories
-            setLoading(false)
-            if (result.channels.isEmpty()) {
-                showError(result.note ?: getString(R.string.load_failed))
-            } else {
-                binding.errorState.visibility = View.GONE
-                binding.rowsRecycler.visibility = View.VISIBLE
-                renderRows()
-                binding.rowsRecycler.post { focusFirstCard() }
+    override fun onDestroy() {
+        clockHandler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
+
+    // ------------------------------------------------------------- UI
+
+    private fun Int.dp(): Int = TvUi.px(this@MainActivity, this)
+
+    private fun buildContentView(): View {
+        val context = this
+
+        headerTitle = TvUi.label(context, "TVRON GO TV", 24f, Color.parseColor("#FFF3F7FA"), bold = true)
+        headerCount = TvUi.label(context, "", 14f, Color.parseColor("#FF9AACBB"))
+        headerClock = TvUi.label(context, clockFormat.format(Date()), 20f, Color.parseColor("#FF00E5C7"), bold = true)
+
+        val topBar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            addView(
+                LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(headerTitle)
+                    addView(headerCount)
+                },
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            addView(headerClock)
+        }
+
+        val chipFavorites = TvUi.chip(
+            context,
+            getString(R.string.favorites),
+            Color.parseColor("#FF1C2734"),
+            Color.parseColor("#FF00E5C7"),
+            Color.parseColor("#FF00201C"),
+            R.drawable.ic_bell,
+        ).apply {
+            id = ViewIds.chipFavorites
+            nextFocusRightId = ViewIds.chipRefresh
+            setOnClickListener { toggleFavoritesFilter() }
+        }
+        val chipRefresh = TvUi.chip(
+            context,
+            getString(R.string.refresh),
+            Color.parseColor("#FF1C2734"),
+            Color.parseColor("#FF00E5C7"),
+            Color.parseColor("#FF00201C"),
+            R.drawable.ic_refresh,
+        ).apply {
+            id = ViewIds.chipRefresh
+            nextFocusLeftId = ViewIds.chipFavorites
+            nextFocusRightId = ViewIds.chipGuide
+            setOnClickListener {
+                if (!loading) loadCatalog(forceRefresh = true)
             }
         }
-    }
+        val chipGuide = TvUi.chip(
+            context,
+            getString(R.string.guide),
+            Color.parseColor("#FF1C2734"),
+            Color.parseColor("#FF00E5C7"),
+            Color.parseColor("#FF00201C"),
+            R.drawable.ic_guide,
+        ).apply {
+            id = ViewIds.chipGuide
+            nextFocusLeftId = ViewIds.chipRefresh
+            nextFocusRightId = ViewIds.chipDiagnostics
+            setOnClickListener { openGuideForFocused() }
+        }
+        val chipDiagnostics = TvUi.chip(
+            context,
+            getString(R.string.diagnostics),
+            Color.parseColor("#FF1C2734"),
+            Color.parseColor("#FF00E5C7"),
+            Color.parseColor("#FF00201C"),
+            R.drawable.ic_diag,
+        ).apply {
+            id = ViewIds.chipDiagnostics
+            nextFocusLeftId = ViewIds.chipGuide
+            setOnClickListener {
+                startActivity(Intent(context, DiagnosticsActivity::class.java))
+            }
+        }
 
-    private fun renderRows() {
-        val rows = buildRows()
-        rowsAdapter.submitItems(rows)
-        binding.rowsRecycler.visibility = if (rows.isEmpty()) View.GONE else View.VISIBLE
-        if (rows.isEmpty()) showError(getString(R.string.no_results))
-    }
+        val chipRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(chipFavorites)
+            addView(
+                View(context),
+                LinearLayout.LayoutParams(12.dp(), 1),
+            )
+            addView(chipRefresh)
+            addView(
+                View(context),
+                LinearLayout.LayoutParams(12.dp(), 1),
+            )
+            addView(chipGuide)
+            addView(
+                View(context),
+                LinearLayout.LayoutParams(12.dp(), 1),
+            )
+            addView(chipDiagnostics)
+        }
 
-    private fun buildRows(): List<RowItem> {
-        val trimmed = query?.trim()?.lowercase().orEmpty()
-        if (trimmed.isNotEmpty()) {
-            val filtered = channels.filter { it.name.lowercase().contains(trimmed) }
-            return listOf(
-                RowItem(
-                    title = getString(R.string.search_title),
-                    subtitle = getString(R.string.category_count, filtered.size),
-                    channels = filtered,
+        statusLine = TvUi.label(context, "", 13f, Color.parseColor("#FF9AACBB"))
+
+        val sidebarTitle = TvUi.label(
+            context,
+            getString(R.string.categories),
+            13f,
+            Color.parseColor("#FF9AACBB"),
+            bold = true,
+        )
+        sidebar = ListView(context).apply {
+            id = ViewIds.categoryList
+            divider = null
+            dividerHeight = 0
+            setPadding(8.dp(), 0, 8.dp(), 0)
+            clipToPadding = false
+            nextFocusRightId = ViewIds.channelGrid
+            setSelector(android.R.color.transparent)
+        }
+
+        val sidebarPanel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#FF0D131A"))
+            setPadding(16.dp(), 24.dp(), 16.dp(), 24.dp())
+            addView(sidebarTitle)
+            addView(sidebar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
+
+        emptyView = TvUi.label(
+            context,
+            getString(R.string.loading_channels),
+            16f,
+            Color.parseColor("#FF9AACBB"),
+            maxLines = 4,
+        ).apply {
+            gravity = Gravity.CENTER
+            visibility = View.GONE
+        }
+
+        grid = GridView(context).apply {
+            id = ViewIds.channelGrid
+            numColumns = COLUMNS
+            columnWidth = ChannelCardView.CARD_WIDTH_DP.dp()
+            stretchMode = GridView.STRETCH_COLUMN_WIDTH
+            gravity = Gravity.CENTER
+            verticalSpacing = 14.dp()
+            horizontalSpacing = 12.dp()
+            clipToPadding = false
+            setPadding(8.dp(), 4.dp(), 8.dp(), 24.dp())
+            nextFocusLeftId = ViewIds.categoryList
+            setSelector(android.R.color.transparent)
+        }
+
+        val contentArea = FrameLayout(context).apply {
+            addView(
+                emptyView,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER,
+                ),
+            )
+            addView(
+                grid,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT,
                 ),
             )
         }
-        return categories
-            .map { category ->
-                val list = channels.filter { it.categoryId == category.id }
-                RowItem(category.title, getString(R.string.category_count, list.size), list)
-            }
-            .filter { it.channels.isNotEmpty() }
-    }
 
-    private fun setLoading(loading: Boolean) {
-        binding.progress.visibility = if (loading) View.VISIBLE else View.GONE
-        if (loading) {
-            binding.rowsRecycler.visibility = View.GONE
-            binding.errorState.visibility = View.GONE
+        val contentPanel = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(topBar)
+            addView(chipRow)
+            addView(statusLine)
+            addView(
+                contentArea,
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f),
+            )
         }
-    }
 
-    private fun showError(message: String) {
-        binding.errorText.text = message
-        binding.errorState.visibility = View.VISIBLE
-        binding.rowsRecycler.visibility = View.GONE
-    }
-
-    // ---------------------------------------------------------------- focus
-
-    /** Dă focus primului card din primul rând vizibil. */
-    private fun focusFirstCard() {
-        if (channels.isEmpty()) return
-        focusFirstCardIn(binding.rowsRecycler.getChildAt(0) ?: return)
-    }
-
-    private fun focusFirstCardIn(rowView: View): Boolean {
-        val rowList = rowView.findViewById<RecyclerView>(R.id.rowChannels) ?: return false
-        val firstCard = rowList.getChildAt(0) ?: return false
-        firstCard.requestFocus()
-        return true
-    }
-
-    /** La focus pe un canal, îi aduce și emisiunea care rulează acum. */
-    private fun onChannelFocused(channel: Channel, holder: ChannelCardAdapter.ChannelCardViewHolder) {
-        focusedChannel = channel
-        val cached = nowLabels[channel.key]
-        if (cached != null) {
-            holder.setNowText(channel.key, cached)
-            return
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBackgroundColor(Color.parseColor("#FF070B10"))
+            addView(
+                sidebarPanel,
+                LinearLayout.LayoutParams(300.dp(), LinearLayout.LayoutParams.MATCH_PARENT),
+            )
+            addView(
+                contentPanel,
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f),
+            )
         }
-        detailJob?.cancel()
-        detailJob = lifecycleScope.launch {
-            val detail = repository.loadDetail(channel)
-            val program = detail.now ?: return@launch
-            val label = getString(R.string.now_playing, program.title)
-            nowLabels[channel.key] = label
-            holder.setNowText(channel.key, label)
-        }
+        return TvUi.horizontalMargin(context, root)
     }
 
-    // -------------------------------------------------------------- acțiuni
-
-    private fun openPlayer(channel: Channel) {
-        startActivity(PlayerActivity.intent(this, channel))
-    }
-
-    private fun openGuideForFocusedChannel() {
-        val channel = focusedChannel ?: channels.firstOrNull() ?: return
-        startActivity(GuideActivity.intent(this, channel))
-    }
-
-    private fun showSearchDialog() {
-        val dialogBinding = DialogSearchBinding.inflate(layoutInflater)
-        query?.let { dialogBinding.searchInput.setText(it) }
-
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.search_title)
-            .setView(dialogBinding.root)
-            .setPositiveButton(R.string.search) { _, _ ->
-                query = dialogBinding.searchInput.text?.toString()
-                renderRows()
-                binding.rowsRecycler.post { focusFirstCard() }
+    private fun startClock() {
+        clockHandler.post(object : Runnable {
+            override fun run() {
+                headerClock.text = clockFormat.format(Date())
+                clockHandler.postDelayed(this, 20_000L)
             }
-            .setNeutralButton(R.string.all_channels) { _, _ ->
-                query = null
-                renderRows()
-                binding.rowsRecycler.post { focusFirstCard() }
-            }
-            .setNegativeButton(R.string.close, null)
-            .create()
-
-        dialog.setOnShowListener { dialogBinding.searchInput.requestFocus() }
-        dialog.show()
+        })
     }
 
     private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIFICATIONS)
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            val permission = android.Manifest.permission.POST_NOTIFICATIONS
+            if (checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(arrayOf(permission), REQUEST_NOTIFICATIONS)
+            }
         }
     }
 
-    // --------------------------------------------------- taste de telecomandă
-
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        return when (keyCode) {
-            KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SEARCH -> {
-                showSearchDialog()
-                true
-            }
-
-            KeyEvent.KEYCODE_GUIDE, KeyEvent.KEYCODE_BOOKMARK -> {
-                openGuideForFocusedChannel()
-                true
-            }
-
-            else -> super.onKeyDown(keyCode, event)
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            app.notifications.ensureChannel()
         }
+    }
+
+    // -------------------------------------------------------------- date
+
+    private fun loadCatalog(forceRefresh: Boolean) {
+        loading = true
+        emptyView.visibility = View.VISIBLE
+        emptyView.text = getString(R.string.loading_channels)
+        grid.visibility = View.GONE
+        statusLine.text = ""
+        Bg.compute(
+            task = { app.repository.loadCatalog(forceRefresh) },
+            onResult = { result -> showCatalog(result, forceRefresh) },
+        )
+    }
+
+    private fun showCatalog(result: CatalogResult, forceRefresh: Boolean) {
+        loading = false
+        catalog = result
+        val favorites = app.favorites.all()
+        val favoriteChannels = result.channels.filter { favorites.contains(it.key) }
+        val built = mutableListOf<SidebarEntry>()
+        if (favoriteChannels.isNotEmpty()) {
+            built += SidebarEntry(
+                id = FAVORITES_ID,
+                title = "★ ${getString(R.string.favorites)} (${favoriteChannels.size})",
+                count = favoriteChannels.size,
+            )
+        }
+        result.categories.forEach { category ->
+            val count = result.channels.count { it.categoryId == category.id }
+            built += SidebarEntry(
+                id = category.id,
+                title = "${category.title} ($count)",
+                count = count,
+            )
+        }
+        entries = built
+        selectedEntry = 0
+        sidebarAdapter.notifyDataSetChanged()
+        if (entries.isNotEmpty()) {
+            selectEntry(0)
+        } else {
+            visibleChannels = emptyList()
+            channelAdapter.notifyDataSetChanged()
+            emptyView.visibility = View.VISIBLE
+            emptyView.text = getString(R.string.load_failed)
+            grid.visibility = View.GONE
+        }
+        statusLine.text = result.note.orEmpty()
+        if (forceRefresh) {
+            Toast.makeText(this, result.note ?: getString(R.string.refresh), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun selectEntry(position: Int) {
+        if (position !in entries.indices) return
+        selectedEntry = position
+        sidebar.setSelection(position)
+        sidebarAdapter.notifyDataSetChanged()
+        val entry = entries[position]
+        val result = catalog ?: return
+        visibleChannels = if (entry.id == FAVORITES_ID) {
+            result.channels.filter { app.favorites.isFavorite(it.key) }
+        } else {
+            result.channels.filter { it.categoryId == entry.id }
+        }
+        headerTitle.text = entry.title.substringBefore(" (")
+        headerCount.text = getString(R.string.category_count, entry.count)
+        nowPlaying.clear()
+        guideRequests = 0
+        channelAdapter.notifyDataSetChanged()
+        emptyView.visibility = if (visibleChannels.isEmpty()) View.VISIBLE else View.GONE
+        emptyView.text = getString(R.string.no_results)
+        grid.visibility = if (visibleChannels.isEmpty()) View.GONE else View.VISIBLE
+        if (visibleChannels.isNotEmpty()) {
+            grid.post {
+                grid.setSelection(0)
+                grid.requestFocus()
+            }
+            prefetchNowPlaying()
+        }
+    }
+
+    /** Aduce „Acum:” pentru primele canale din categorie (în fundal). */
+    private fun prefetchNowPlaying() {
+        val sample = visibleChannels.take(PREFETCH_GUIDE)
+        sample.forEach { channel ->
+            Bg.compute(
+                task = { app.repository.loadDetail(channel) },
+                onResult = { detail -> onGuideLoaded(detail) },
+            )
+        }
+    }
+
+    private fun onGuideLoaded(detail: ChannelDetail) {
+        val now = detail.now ?: return
+        nowPlaying[detail.channel.key] = now.title
+        channelAdapter.notifyDataSetChanged()
+    }
+
+    private fun toggleFavoritesFilter() {
+        val index = entries.indexOfFirst { it.id == FAVORITES_ID }
+        if (index < 0) {
+            Toast.makeText(this, R.string.no_favorites_yet, Toast.LENGTH_SHORT).show()
+            return
+        }
+        selectEntry(index)
+    }
+
+    private fun toggleFavorite(channel: Channel) {
+        val added = app.favorites.toggle(channel.key)
+        channelAdapter.notifyDataSetChanged()
+        val favorites = app.favorites.all()
+        val favoriteChannels = catalog?.channels?.filter { favorites.contains(it.key) }.orEmpty()
+        val currentIndex = entries.indexOfFirst { it.id == FAVORITES_ID }
+        if (favoriteChannels.isNotEmpty() && currentIndex < 0) {
+            val entry = SidebarEntry(
+                id = FAVORITES_ID,
+                title = "★ ${getString(R.string.favorites)} (${favoriteChannels.size})",
+                count = favoriteChannels.size,
+            )
+            entries = listOf(entry) + entries
+            sidebarAdapter.notifyDataSetChanged()
+        } else if (favoriteChannels.isEmpty() && currentIndex >= 0) {
+            entries = entries.filterIndexed { index, _ -> index != currentIndex }
+            if (selectedEntry > currentIndex) selectedEntry -= 1
+            sidebarAdapter.notifyDataSetChanged()
+        }
+        Toast.makeText(
+            this,
+            if (added) R.string.favorite_added else R.string.favorite_removed,
+            Toast.LENGTH_SHORT,
+        ).show()
+    }
+
+    private fun openChannel(channel: Channel) {
+        val intent = Intent(this, PlayerActivity::class.java)
+        intent.putExtra(PlayerActivity.EXTRA_PAGE_URL, channel.pageUrl)
+        intent.putExtra(PlayerActivity.EXTRA_NAME, channel.name)
+        intent.putExtra(PlayerActivity.EXTRA_LOGO, channel.logoUrl.orEmpty())
+        startActivity(intent)
+    }
+
+    private fun openGuideForFocused() {
+        val position = grid.selectedItemPosition
+        if (position == GridView.INVALID_POSITION || position !in visibleChannels.indices) {
+            Toast.makeText(this, R.string.select_channel_first, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val channel = visibleChannels[position]
+        val intent = Intent(this, GuideActivity::class.java)
+        intent.putExtra(GuideActivity.EXTRA_PAGE_URL, channel.pageUrl)
+        intent.putExtra(GuideActivity.EXTRA_NAME, channel.name)
+        intent.putExtra(GuideActivity.EXTRA_LOGO, channel.logoUrl.orEmpty())
+        startActivity(intent)
+    }
+
+    // ---------------------------------------------------- telecomandă
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_INFO, KeyEvent.KEYCODE_BUTTON_Y -> {
+                    val position = grid.selectedItemPosition
+                    if (position in visibleChannels.indices) {
+                        toggleFavorite(visibleChannels[position])
+                        return true
+                    }
+                }
+
+                KeyEvent.KEYCODE_DPAD_LEFT -> {
+                    val focused = currentFocus
+                    val position = if (focused != null) grid.getPositionForView(focused) else GridView.INVALID_POSITION
+                    if (position != GridView.INVALID_POSITION && position % COLUMNS == 0) {
+                        sidebar.setSelection(selectedEntry)
+                        sidebar.requestFocus()
+                        return true
+                    }
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private companion object {
-        const val REQ_NOTIFICATIONS = 1001
+        const val COLUMNS = 4
+        const val FAVORITES_ID = "__favorites__"
+        const val PREFETCH_GUIDE = 5
+        const val REQUEST_NOTIFICATIONS = 41
     }
 }

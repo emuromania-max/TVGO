@@ -1,26 +1,20 @@
 package com.tvrongo.tv.data
 
-import java.util.concurrent.TimeUnit
-import okhttp3.OkHttpClient
-import okhttp3.Request
+import java.io.CharArrayWriter
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.charset.Charset
+import java.util.zip.GZIPInputStream
 
 /**
  * Client HTTP pentru tvron.me și pentru serverele de flux.
  *
- * Păstrează un User-Agent de browser și trimite Referer-ul site-ului, pentru că
- * majoritatea serverelor de flux resping cererile fără aceste headere.
+ * Folosește doar `HttpURLConnection` din framework, ca aplicația să nu aibă
+ * nicio dependență externă. Păstrează un User-Agent de browser și trimite
+ * Referer-ul site-ului, pentru că majoritatea serverelor de flux resping
+ * cererile fără aceste headere.
  */
 class TvroApi {
-
-    val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(CONNECT_TIMEOUT_SEC, TimeUnit.SECONDS)
-            .readTimeout(READ_TIMEOUT_SEC, TimeUnit.SECONDS)
-            .callTimeout(CALL_TIMEOUT_SEC, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .retryOnConnectionFailure(true)
-            .build()
-    }
 
     /** Rezultatul descărcării unei pagini. */
     data class Page(
@@ -51,27 +45,30 @@ class TvroApi {
         maxChars: Int = 500_000,
     ): Page {
         val started = System.currentTimeMillis()
-        return runCatching {
-            val request = Request.Builder()
-                .url(url)
-                .headers(defaultHeaders(headers))
-                .get()
-                .build()
-            client.newCall(request).execute().use { response ->
-                val body = response.body?.string()?.take(maxChars)
-                Page(
-                    code = response.code,
-                    body = body,
-                    elapsedMs = System.currentTimeMillis() - started,
-                )
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = open(url, headers)
+            val code = connection.responseCode
+            val charset = charsetOf(connection.getHeaderField("Content-Type"))
+            val body = if (code in 200..299) {
+                readBody(connection.inputStream, charset, maxChars)
+            } else {
+                connection.errorStream?.let { readBody(it, charset, maxChars) }
             }
-        }.getOrElse { error ->
+            Page(
+                code = code,
+                body = body,
+                elapsedMs = System.currentTimeMillis() - started,
+            )
+        } catch (error: Exception) {
             Page(
                 code = -1,
                 body = null,
                 error = error.message ?: error.javaClass.simpleName,
                 elapsedMs = System.currentTimeMillis() - started,
             )
+        } finally {
+            connection?.disconnect()
         }
     }
 
@@ -81,22 +78,19 @@ class TvroApi {
      */
     fun probe(url: String, headers: Map<String, String> = emptyMap()): Probe {
         val started = System.currentTimeMillis()
-        return runCatching {
-            val builder = Request.Builder()
-                .url(url)
-                .headers(defaultHeaders(headers))
-                .header("Range", "bytes=0-4095")
-                .get()
-            client.newCall(builder.build()).execute().use { response ->
-                val contentType = response.header("Content-Type")
-                Probe(
-                    code = response.code,
-                    contentType = contentType,
-                    ok = response.isSuccessful && looksLikeStream(contentType, url),
-                    elapsedMs = System.currentTimeMillis() - started,
-                )
-            }
-        }.getOrElse { error ->
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = open(url, headers)
+            connection.setRequestProperty("Range", "bytes=0-4095")
+            connection.connectTimeout = PROBE_TIMEOUT_MS
+            connection.readTimeout = PROBE_TIMEOUT_MS
+            val code = connection.responseCode
+            val contentType = connection.contentType
+            val ok = code in 200..299 && looksLikeStream(contentType, url)
+            // Golim câteva octeți ca să fim siguri că serverul chiar servește date.
+            if (ok) drain(connection.inputStream)
+            Probe(code = code, contentType = contentType, ok = ok)
+        } catch (error: Exception) {
             Probe(
                 code = -1,
                 contentType = null,
@@ -104,7 +98,71 @@ class TvroApi {
                 error = error.message ?: error.javaClass.simpleName,
                 elapsedMs = System.currentTimeMillis() - started,
             )
+        } finally {
+            connection?.disconnect()
         }
+    }
+
+    // ------------------------------------------------------------- intern
+
+    private fun open(url: String, headers: Map<String, String>): HttpURLConnection {
+        val connection = URL(url).openConnection() as HttpURLConnection
+        connection.connectTimeout = CONNECT_TIMEOUT_MS
+        connection.readTimeout = READ_TIMEOUT_MS
+        connection.instanceFollowRedirects = true
+        connection.useCaches = false
+        connection.setRequestProperty("User-Agent", USER_AGENT)
+        connection.setRequestProperty("Accept-Language", "ro-RO,ro;q=0.9,en;q=0.8")
+        connection.setRequestProperty("Accept-Encoding", "identity")
+        connection.setRequestProperty("Referer", headers["Referer"] ?: BASE_REFERER)
+        headers.forEach { (key, value) ->
+            if (!key.equals("Referer", ignoreCase = true)) {
+                connection.setRequestProperty(key, value)
+            }
+        }
+        return connection
+    }
+
+    private fun readBody(stream: java.io.InputStream, charset: Charset, maxChars: Int): String {
+        val reader = stream.bufferedReader(charset)
+        val buffer = CharArray(16 * 1024)
+        val out = CharArrayWriter(maxChars.coerceAtMost(64 * 1024))
+        var read = reader.read(buffer)
+        while (read > 0 && out.size() < maxChars) {
+            out.write(buffer, 0, read)
+            read = reader.read(buffer)
+        }
+        reader.close()
+        return out.toString()
+    }
+
+    private fun drain(stream: java.io.InputStream?) {
+        if (stream == null) return
+        val buffer = ByteArray(2048)
+        var total = 0
+        try {
+            while (total < 8192) {
+                val read = stream.read(buffer)
+                if (read <= 0) break
+                total += read
+            }
+        } catch (_: Exception) {
+            // Un flux tăiat brusc după primele octeți este acceptabil la testare.
+        } finally {
+            try {
+                stream.close()
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun charsetOf(contentType: String?): Charset {
+        val raw = contentType?.substringAfter("charset=", "")?.substringBefore(';')?.trim()
+        if (!raw.isNullOrBlank()) {
+            val named = runCatching { Charset.forName(raw) }.getOrNull()
+            if (named != null) return named
+        }
+        return Charsets.UTF_8
     }
 
     private fun looksLikeStream(contentType: String?, url: String): Boolean {
@@ -114,25 +172,14 @@ class TvroApi {
         return isPlaylist || isVideo || url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
     }
 
-    private fun defaultHeaders(extra: Map<String, String>): okhttp3.Headers {
-        val builder = okhttp3.Headers.Builder()
-            .set("User-Agent", USER_AGENT)
-            .set("Accept-Language", "ro-RO,ro;q=0.9,en;q=0.8")
-        builder.set("Referer", extra["Referer"] ?: BASE_REFERER)
-        extra.forEach { (key, value) ->
-            if (!key.equals("Referer", ignoreCase = true)) builder.set(key, value)
-        }
-        return builder.build()
-    }
-
     companion object {
         const val BASE_URL = "https://tvron.me/"
         const val BASE_REFERER = "https://tvron.me/"
         const val USER_AGENT =
             "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 (KHTML, like Gecko) " +
                 "Chrome/124.0.0.0 Safari/537.36"
-        private const val CONNECT_TIMEOUT_SEC = 12L
-        private const val READ_TIMEOUT_SEC = 20L
-        private const val CALL_TIMEOUT_SEC = 25L
+        private const val CONNECT_TIMEOUT_MS = 12_000
+        private const val READ_TIMEOUT_MS = 20_000
+        private const val PROBE_TIMEOUT_MS = 8_000
     }
 }

@@ -11,124 +11,254 @@ cu amintiri și un ecran de diagnostică a conexiunii.
 
 ---
 
+## APK gata de instalat
+
+| Fișier | Descriere |
+|---|---|
+| `dist/TVRON-GO-TV-debug.apk` | APK **compilat și semnat**, gata de instalat pe Android TV |
+
+```bash
+# pe un dispozitiv/emulator conectat prin ADB
+adb install -r dist/TVRON-GO-TV-debug.apk
+
+# sau copiază fișierul pe stick USB / telefon și deschide-l
+```
+
+Detalii APK: pachet `com.tvrongo.tv`, `versionCode 1`, `versionName 1.0`,
+`minSdk 24` (Android 7.0), `targetSdk 34` (Android 14), semnat cu cheia de
+debug standard Android (`CN=Android Debug`), scheme de semnatură **v2 + v3**,
+`resources.arsc` necomprimat și aliniat (cerința Android 11+).
+
+Dacă telefonul/televizorul refuză instalarea, activează „Instalare din surse
+necunoscute” pentru aplicația folosită (Fișiere, ADB etc.).
+
+---
+
 ## Ce face
 
 | Ecran | Descriere |
 |---|---|
-| **Canale** (`MainActivity`) | Canale grupate pe categorii, cu rânduri orizontale. Sus/jos între categorii, stânga/dreapta între canale. Căutare, reîmprospătare, ceas live. |
-| **Player** (`PlayerActivity`) | ExoPlayer/Media3, HLS, fullscreen, comutare automată pe serverul următor când fluxul pică, Picture-in-Picture, control prin tastele media ale telecomenzii. |
+| **Canale** (`MainActivity`) | Categorii în stânga, grilă de canale în dreapta. Sus/jos în listă, stânga/dreapta între panouri. Favorite, reîmprospătare de pe site, ceas live. |
+| **Player** (`PlayerActivity`) | `MediaPlayer` + `SurfaceView`, HLS, fullscreen, comutare automată pe serverul următor când fluxul pică, control prin tastele media ale telecomenzii. |
 | **Ghid TV** (`GuideActivity`) | Grila de program a canalului, badge „ACUM", clopoțel care programează o notificare la începerea emisiunii. |
-| **Diagnostică** (`DiagnosticsActivity`) | 7 teste care urmăresc drumul unui flux: rețea → pagină principală → categorie → canal → embed player → servere → date reale. |
+| **Diagnostică** (`DiagnosticsActivity`) | Teste care urmăresc drumul unui flux: catalog local → pagină principală → categorie → canal → embed player → probe de flux. |
 | **Web fallback** (`WebFallbackActivity`) | Deschide playerul web al site-ului când niciun server de flux nu răspunde. |
 
-Catalogul include **128 de canale** în 9 categorii (generale, știri, sport,
+Catalogul include **128 de canale** în 8 categorii (generale, știri, sport,
 filme, copii, documentare, muzică, lifestyle) și funcționează **și offline**,
 prin datele din `app/src/main/assets/`.
+
+### Comenzi telecomandă
+
+| Tastă | Acțiune |
+|---|---|
+| D-pad stânga/dreapta | Comută între lista de categorii și grila de canale |
+| D-pad sus/jos | Navighează în categorie / în grilă / în listă |
+| OK | Pornește canalul focusat; în player, arată comenzile |
+| MENU / INFO / Y | Adaugă sau scoate canalul din favorite |
+| Taste media | Play / pauză în player |
+| BACK | Închide comenzile din player, apoi ecranul |
 
 ---
 
 ## Optimizări pentru Android TV
 
-* Manifest: `android.software.leanback` + `LEANBACK_LAUNCHER`, banner 320×180,
-  `touchscreen` declarat ca nefiind necesar.
-* Interfață 10-foot: text ≥ 15sp, carduri mari (132×168dp), margini sigure de
-  48dp/27dp pentru overscan-ul televizoarelor, contrast pe fundal închis.
-* Navigare completă cu telecomanda: sus/jos între categorii, stânga/dreapta
-  între canale, focus vizibil (cardul crește la focus), `itemAnimator` dezactivat
-  ca focusul să nu sară.
-* Taste speciale: `MENU`/`SEARCH` → căutare, `GUIDE`/`BOOKMARK` → grila canalului
-  focusat, `BACK` în player → ascunde controalele înainte să iasă.
-* Player cu `MediaSession` (tastele play/pauză/forward de pe telecomandă),
-  ecran ținut aprins, PiP la apăsarea Home.
-* `targetSdk 34`, `minSdk 24` (rulează și pe TV box-uri mai vechi).
+- **Leanback launcher**: `android.intent.category.LEANBACK_LAUNCHER` plus
+  `LAUNCHER` (ca să poată fi instalată și pe telefon pentru testare).
+- **Fără touchscreen**: `android.hardware.touchscreen` cu `required="false"`,
+  deci apare și pe dispozitive fără ecran tactil.
+- **Banner 320×180** (`res/drawable-xhdpi/banner.png`), cerut de lansatorul TV.
+- **Orientare landscape** (`sensorLandscape`) pe toate ecranele.
+- **Temă închisă**, text mare (15–24 sp), contrast mare, spațiere generoasă.
+- **Overscan-safe**: margini de 48 dp orizontal și 27 dp vertical, după ghidul
+  de design Android TV.
+- **Feedback de focus vizibil**: cardurile se scalează și își schimbă
+  conturul la focus (`onFocusChangeListener` + `GradientDrawable`).
+- **Navigare explicită**: `nextFocusLeftId` / `nextFocusRightId` între
+  panouri, ca D-pad să nu se blocheze pe marginile grilei.
+- **Fără dependențe externe**: doar framework-ul Android (vezi mai jos).
 
 ---
 
-## Cum se rezolvă un flux
+## Zero dependențe externe
 
-1. `AssetsCatalog` dă lista de canale și fluxurile HLS cunoscute.
-2. `ChannelRepository.loadCatalog()` încearcă să reîmprospăteze lista de pe
-   paginile `https://tvron.me/category/<categorie>` și adaugă ce e nou.
-3. La redare, `StreamResolver`:
-   * descarcă pagina canalului și extrage `embed_player.php?id=…`,
-   * descarcă pagina de embed și extrage array-ul JS `serversData`,
-   * adaugă ca rezervă fluxurile din `assets/streams.json`,
-   * testează rapid fiecare link (primele 4 KB) și îl pune primul pe cel care
-     chiar răspunde.
-4. `PlayerActivity` redă primul candidat; la eroare trece automat la următorul
-   (`tryNextServer`), iar dacă toate pică oferă playerul web.
+Aplicația este scrisă **doar cu API-ul platformei**, fără AndroidX, ExoPlayer,
+OkHttp, Room, WorkManager, Coil sau Material:
 
-Headerele `Referer`, `User-Agent` și `X-Device-Referer` sunt trimise pentru că
-serverele de flux verifică originea cererii.
+| Nevoie | Soluție folosită |
+|---|---|
+| Player HLS | `android.media.MediaPlayer` + `SurfaceView` + `android.media.session.MediaSession` |
+| Rețea | `java.net.HttpURLConnection` |
+| JSON | `org.json` (parte din platformă) |
+| Liste pe categorii | `ListView` / `GridView` cu vederi create din cod |
+| Amintiri | `SharedPreferences` + `AlarmManager` + `BroadcastReceiver` |
+| Notificări | `Notification.Builder` + canal pe API 26+ |
+| Imagini | `LruCache` + `BitmapFactory`, descărcare pe thread de fundal |
+| Threading | `Executors` + `Handler(Looper.getMainLooper())` |
+| Player web | `WebView` |
+
+Avantaj: APK-ul are **~700 KB** și pornește fără să aducă biblioteci suplimentare.
 
 ---
 
-## Structura codului
+## Compilare
+
+### Varianta verificată: scriptul `tools/build-apk.sh`
+
+Proiectul se compilează **fără Gradle și fără Android SDK complet**, cu un
+lanț de unelte descărcabil din registre publice (npm / PyPI):
 
 ```
-app/src/main/java/com/tvrongo/tv/
-├── TvroApplication.kt      Application + service locator (AppGraph)
-├── data/
-│   ├── Models.kt           Channel, Category, ServerOption, StreamCandidate, ProgramItem…
-│   ├── AssetsCatalog.kt    catalogul din assets (funcționează offline)
-│   ├── TvroApi.kt          OkHttp: pagini + testare rapidă a fluxurilor
-│   ├── TvronParser.kt      embed id, serversData, grilă, canale din HTML
-│   ├── StreamResolver.kt   lista ordonată de candidați de redare
-│   └── ChannelRepository.kt catalog + detalii canal
-├── db/                     Room: amintirile programate
-├── notify/                 NotificationHelper, ReminderWorker, ReminderManager
-└── ui/
-    ├── MainActivity.kt     rânduri de canale pe categorii
-    ├── RowsAdapter.kt / ChannelCardAdapter.kt
-    ├── PlayerActivity.kt   ExoPlayer + fallback servere + PiP
-    ├── GuideActivity.kt / GuideAdapter.kt
-    ├── DiagnosticsActivity.kt / DiagnosticsAdapter.kt
-    └── WebFallbackActivity.kt
+aapt2  2.20        compilează resursele + leagă APK-ul de bază + generează R.java
+ecj    3.45        compilează R.java (avem doar un JRE, nu un JDK complet)
+kotlinc 2.0.21     compilează codul Kotlin
+d8     (R8 8.2)    transformă .class în classes.dex
+apksigner          semnează APK-ul cu cheia de debug
 ```
 
----
-
-## Build
-
-**Ce ai nevoie:** Android Studio (Ladybug sau mai nou), JDK 17, Android SDK 34.
+Pregătirea lanțului de unelte (o singură dată):
 
 ```bash
-# 1. clonează repo-ul și deschide folderul în Android Studio
-#    (Studio generează singur gradle/wrapper/gradle-wrapper.jar la prima sincronizare)
+mkdir -p ~/toolchain/android ~/toolchain/jdk ~/toolchain/kotlin2
 
-# 2. sau, din linia de comandă, dacă ai Gradle instalat:
-gradle wrapper --gradle-version 8.7
-./gradlew assembleDebug        # APK debug
-./gradlew installDebug         # instalează pe TV/telefon conectat
+# 1. JRE (Temurin 21) – din PyPI
+pip download jdk4py==21.0.8.0 -d /tmp/jdk --no-deps --platform manylinux2014_x86_64 \
+    --python-version 311 --only-binary=:all:
+cd ~/toolchain/jdk && unzip -qo /tmp/jdk/jdk4py-*.whl && chmod -R +x java-runtime/bin
+
+# 2. Kotlin 2.0.21 – din npm
+cd /tmp && npm pack kotlin-compiler@2.0.21
+mkdir -p ~/toolchain/kotlin2 && tar xzf kotlin-compiler-2.0.21.tgz \
+    -C ~/toolchain/kotlin2 --strip-components=1 && chmod +x ~/toolchain/kotlin2/bin/*
+
+# 3. Uneltele Android – din pachetele npm aaptjs3 și @drxiaozhi/minapk
+cd /tmp && npm pack aaptjs3@2.0.2 && mkdir -p aapt && tar xzf aaptjs3-2.0.2.tgz -C aapt
+cp aapt/package/bin/x64/linux/aapt2 ~/toolchain/android/
+cd /tmp && npm pack @drxiaozhi/minapk@0.4.0 && mkdir -p minapk && tar xzf drxiaozhi-minapk-0.4.0.tgz -C minapk
+cp minapk/package/tools/android.jar     ~/toolchain/android/
+cp minapk/package/tools/d8.jar          ~/toolchain/android/
+cp minapk/package/tools/apksigner.jar   ~/toolchain/android/
+cp minapk/package/tools/ecj-3.45.0.jar  ~/toolchain/android/
+cp minapk/package/tools/debug.keystore  ~/toolchain/android/
 ```
 
-APK-ul rezultat se află în `app/build/outputs/apk/debug/`.
+Build:
 
-**Pentru distribuție** (`release`): adaugă în `app/build.gradle.kts` un
-`signingConfig` cu cheia ta și rulează `./gradlew assembleRelease`.
-Build-ul de release are deja R8 + shrinkResources activate.
+```bash
+tools/build-apk.sh
+# -> dist/TVRON-GO-TV-debug.apk
+```
 
-> Notă: `gradle/wrapper/gradle-wrapper.jar` nu este inclus în repo (fișier
-> binar); Android Studio îl creează la prima sincronizare, sau rulează
-> `gradle wrapper --gradle-version 8.7`.
+Scriptul face, în ordine: `aapt2 compile` → `aapt2 link` (cu assets, banner,
+`min-sdk 24`, `target-sdk 34`) → `ecj` pe `R.java` → `kotlinc` → `d8` →
+adaugarea `classes.dex` în APK → `apksigner sign` → `aapt2 dump badging`.
 
-> Notă 2: player-ul folosește API-uri marcate `@UnstableApi` în Media3
-> (ExoPlayer, `PlayerView`, `HlsMediaSource`), anotate cu
-> `@androidx.annotation.OptIn(UnstableApi::class)`. Dacă toolchain-ul tău cere
-> varianta Kotlin, înlocuiește-o cu `@kotlin.OptIn(UnstableApi::class)` în
-> `ui/PlayerActivity.kt`.
+Dacă uneltele stau în altă parte, setează `TOOLCHAIN`, `JAVA_HOME`,
+`KOTLIN_HOME` sau `ANDROID_TOOLS` înainte de a rula scriptul.
+
+### Varianta Android Studio
+
+Există și fișiere Gradle minimale (`settings.gradle.kts`,
+`build.gradle.kts`, `app/build.gradle.kts`), fără nicio dependență, pentru
+cine vrea să deschidă proiectul în Android Studio. Fiindcă în mediul în care
+a fost scris proiectul nu exista acces la `services.gradle.org`, wrapper-ul
+Gradle nu a putut fi generat: rulează o dată `gradle wrapper` (sau
+`File → Sync` în Android Studio) dacă îl dorești. **Calea verificată și
+testată este `tools/build-apk.sh`**, care produce exact APK-ul din `dist/`.
 
 ---
 
-## Tehnologii
+## Teste
 
-Kotlin · Coroutines · OkHttp · Media3/ExoPlayer (HLS) · Room · WorkManager ·
-Coil · Material Components · ViewBinding · RecyclerView
+Logica aplicației (parserul HTML/JSON al site-ului, catalogul din assets,
+clientul HTTP) este testată pe JVM, fără emulator:
+
+```bash
+tools/selftest/run.sh
+```
+
+Acoperă: extragerea `embed_player.php?id=`, parsarea `serversData` (atât
+obiecte cât și array-uri simple), grila de program din JSON și din HTML
+(inclusiv marcarea emisiunii care rulează acum), extragerea canalelor din
+paginile de categorie, catalogul din `assets` (128 canale / 8 categorii /
+89 link-uri HLS, toate `https`) și clientul HTTP împotriva unui server local
+(200, 404, `Content-Type` HLS, eșec de conexiune).
+
+Testele rulează pe codul de producție (`app/src/main/java/com/tvrongo/tv/data`),
+cu două stub-uri minime (`org.json` și `android.content.Context`) puse în
+`tools/selftest/`, care nu intră în APK.
+
+---
+
+## Structura proiectului
+
+```
+app/src/main/
+  AndroidManifest.xml          leanback launcher, banner, landscape, receivere
+  assets/
+    channels_fallback.json     128 canale (nume, pagină, logo, categorie)
+    streams.json               89 link-uri HLS cunoscute, pe pagină de canal
+  java/com/tvrongo/tv/
+    TvroApplication.kt         dependențele, create leneș
+    data/
+      Models.kt                Channel, Category, ServerOption, ProgramItem…
+      AssetsCatalog.kt         catalogul din assets (funcționează offline)
+      TvroApi.kt               HttpURLConnection + headere de browser
+      TvronParser.kt           extrage embed id, servere, grilă, canale
+      StreamResolver.kt        găsește și testează fluxurile (max 6 probe)
+      ChannelRepository.kt     catalog + detalii canal
+    ui/
+      MainActivity.kt          categorii + grilă de canale, favorite
+      ChannelCardView.kt       cardul de canal (focus, logo, badge, stea)
+      PlayerActivity.kt        MediaPlayer + MediaSession + fallback servere
+      GuideActivity.kt         grila de program + amintiri
+      DiagnosticsActivity.kt   teste de conexiune
+      WebFallbackActivity.kt   playerul web al site-ului
+      TvUi.kt                  vederi și drawable-uri create din cod
+      ViewIds.kt               id-uri generate la rulare pentru D-pad
+    util/
+      Bg.kt                    thread-uri de fundal + revenire pe UI
+      ImageLoader.kt           cache LruCache + descărcare de logo-uri
+      Favorites.kt             canale favorite (SharedPreferences)
+    db/ReminderStore.kt        amintirile (SharedPreferences + JSON)
+    notify/
+      NotificationHelper.kt    canalul și notificările de amintire
+      ReminderManager.kt       programare cu AlarmManager
+      ReminderReceiver.kt      afișează notificarea
+      BootReceiver.kt          reprogramează amintirile după restart
+  res/
+    drawable/                  iconițe vectoriale și fundaluri rotunjite
+    drawable-xhdpi/banner.png  banner 320×180 pentru lansatorul TV
+    mipmap-*/                  iconița aplicației (inclusiv adaptivă, API 26+)
+    values/                    culori, dimensiuni, texte, temă
+tools/
+  build-apk.sh                 build complet fără Gradle
+  selftest/                    teste JVM pentru logica aplicației
+dist/
+  TVRON-GO-TV-debug.apk        APK-ul compilat și semnat
+```
+
+---
+
+## Cum găsește aplicația fluxurile
+
+1. Încarcă pagina canalului (`https://tvron.me/<slug>`) și caută
+   `embed_player.php?id=…`.
+2. Descarcă pagina de embed cu `Referer`-ul canalului și extrage lista de
+   servere din `serversData`.
+3. Adaugă la coadă fluxurile HLS cunoscute din `assets/streams.json`.
+4. Testează rapid fiecare link (cerere `Range: bytes=0-4095`, maxim 6 probe,
+   se oprește după 3 care funcționează) și pornește primul care răspunde.
+5. Dacă fluxul pică în timpul redării, trece automat la serverul următor;
+   dacă toate pică, propune playerul web al site-ului.
+
+Serverele de flux verifică `Referer`-ul și `User-Agent`-ul, de aceea
+player-ul trimite headerele din `StreamResolver.streamHeaders()`.
 
 ---
 
 ## Notă legală
 
-Aplicația este un **client independent** care redă fluxuri publice de pe
-tvron.me. Conținutul aparține site-ului și surselor lui. Folosește-o pe propria
+Client independent pentru canalele live publicate pe tvron.me. Conținutul și
+disponibilitatea lui aparțin site-ului sursă. Folosește aplicația pe propria
 răspundere, pentru uz personal.

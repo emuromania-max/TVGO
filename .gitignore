@@ -19,3 +19,6 @@ local.properties
 
 # Logs
 *.log
+
+# Semnături v4 generate de apksigner
+*.idsig

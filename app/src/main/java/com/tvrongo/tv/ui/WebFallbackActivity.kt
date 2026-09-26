@@ -1,73 +1,135 @@
 package com.tvrongo.tv.ui
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.content.Intent
+import android.app.Activity
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.appcompat.app.AppCompatActivity
-import com.tvrongo.tv.data.TvroApi
-import com.tvrongo.tv.databinding.ActivityWebBinding
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import com.tvrongo.tv.R
 
 /**
- * Varianta de rezervă: deschide playerul web al site-ului.
+ * Varianta de rezervă: playerul web al site-ului, încărcat într-un WebView.
  *
- * Se folosește când niciun server de flux nu mai răspunde, ca să poată vedea
- * canalul oricum. Telecomanda funcționează: Înapoi iese din ecran.
+ * Se folosește când niciunul dintre serverele descoperite nu răspunde.
+ * Navigarea se face cu D-pad, iar butonul BACK închide pagina.
  */
-class WebFallbackActivity : AppCompatActivity() {
+class WebFallbackActivity : Activity() {
 
-    private lateinit var binding: ActivityWebBinding
+    private lateinit var webView: WebView
+    private lateinit var statusView: TextView
 
-    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityWebBinding.inflate(layoutInflater)
-        setContentView(binding.root)
+        val url = intent.getStringExtra(EXTRA_URL).orEmpty()
+        val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
 
-        val channel = PlayerActivity.readChannel(intent)
+        statusView = TextView(this).apply {
+            text = getString(R.string.loading)
+            textSize = 15f
+            setTextColor(0xFF9AACBB.toInt())
+            setPadding(24, 24, 24, 24)
+        }
 
-        binding.webView.apply {
+        webView = WebView(this).apply {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.userAgentString = com.tvrongo.tv.data.TvroApi.USER_AGENT
+            setBackgroundColor(0xFF070B10.toInt())
+            webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
+                    statusView.text = getString(R.string.loading)
+                    statusView.visibility = View.VISIBLE
+                }
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    statusView.visibility = View.GONE
+                }
+
+                override fun shouldOverrideUrlLoading(
+                    view: WebView?,
+                    request: WebResourceRequest?,
+                ): Boolean = false
+            }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    binding.webProgress.visibility =
-                        if (newProgress >= 100) View.GONE else View.VISIBLE
+                    if (newProgress >= 100) {
+                        statusView.visibility = View.GONE
+                    } else {
+                        statusView.text = "${getString(R.string.loading)} $newProgress%"
+                    }
                 }
             }
-            webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    binding.webProgress.visibility = View.GONE
-                }
-            }
+            loadUrl(url)
         }
 
-        binding.webView.loadUrl(channel?.pageUrl ?: TvroApi.BASE_URL)
-        binding.webView.requestFocus()
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF070B10.toInt())
+            addView(
+                TextView(this@WebFallbackActivity).apply {
+                    text = title.ifBlank { getString(R.string.open_web_player) }
+                    textSize = 20f
+                    setTextColor(0xFFF3F7FA.toInt())
+                    setPadding(24, 20, 24, 12)
+                },
+            )
+            addView(
+                statusView,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ),
+            )
+            addView(
+                webView,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    0,
+                    1f,
+                ),
+            )
+        }
+        setContentView(
+            FrameLayout(this).apply {
+                addView(
+                    root,
+                    FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                    ),
+                )
+            },
+        )
     }
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK && binding.webView.canGoBack()) {
-            binding.webView.goBack()
-            return true
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_BACK) {
+            if (webView.canGoBack()) {
+                webView.goBack()
+                return true
+            }
         }
-        return super.onKeyDown(keyCode, event)
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onDestroy() {
-        binding.webView.destroy()
+        webView.destroy()
         super.onDestroy()
     }
 
     companion object {
-        fun intent(context: Context, channel: com.tvrongo.tv.data.Channel): Intent =
-            PlayerActivity.intent(context, channel)
-                .setClass(context, WebFallbackActivity::class.java)
+        const val EXTRA_URL = "url"
+        const val EXTRA_TITLE = "title"
     }
 }

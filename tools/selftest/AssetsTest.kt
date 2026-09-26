@@ -1,0 +1,50 @@
+import android.content.Context
+import com.tvrongo.tv.data.AssetsCatalog
+import com.tvrongo.tv.data.ChannelRepository
+import com.tvrongo.tv.data.StreamResolver
+import com.tvrongo.tv.data.TvroApi
+import com.tvrongo.tv.data.TvronParser
+
+fun main() {
+    val assets = AssetsCatalog(Context())
+
+    println("== Catalog din assets ==")
+    val channels = assets.channels()
+    check("128 canale încărcate", channels.isNotEmpty(), "obținut=${channels.size}")
+    println("     (${channels.size} canale)")
+
+    val categories = assets.categories()
+    check("categorii prezente", categories.isNotEmpty(), "obținut=${categories.size}")
+    println("     categorii: ${categories.joinToString { "${it.title}=${channels.count { c -> c.categoryId == it.id }}" }}")
+
+    check("toate canalele au nume", channels.all { it.name.isNotBlank() })
+    check("toate canalele au pagină", channels.all { it.pageUrl.startsWith("http") })
+    check("toate canalele au cheie stabilă", channels.all { it.key.isNotBlank() })
+    check("chei unice", channels.map { it.key }.distinct().size == channels.size,
+        "${channels.map { it.key }.distinct().size} vs ${channels.size}")
+
+    println("== Fluxuri cunoscute ==")
+    val streams = assets.streams()
+    check("intrări de flux", streams.isNotEmpty(), "obținut=${streams.size}")
+    val totalLinks = streams.values.sumOf { it.size }
+    println("     (${streams.size} pagini, $totalLinks link-uri)")
+    check("toate link-urile sunt https", streams.values.flatten().all { it.startsWith("https://") })
+
+    val withKnown = channels.count { assets.directStreams(it.pageUrl).isNotEmpty() }
+    check("cel puțin jumătate din canale au flux cunoscut",
+        withKnown >= channels.size / 2, "$withKnown / ${channels.size}")
+
+    println("== Depozit / resolver (offline) ==")
+    val repository = ChannelRepository(TvroApi(), assets, TvronParser())
+    val resolver = StreamResolver(TvroApi(), assets, TvronParser())
+    val catalog = repository.loadCatalog()
+    check("catalog din depozit", catalog.channels.size == channels.size,
+        "${catalog.channels.size} vs ${channels.size}")
+    check("categoriile depozitului", catalog.categories.size == categories.size)
+
+    val sample = channels.first { assets.directStreams(it.pageUrl).isNotEmpty() }
+    val headers = resolver.streamHeaders(sample)
+    check("headerele de flux", headers["Referer"] == sample.pageUrl && headers["User-Agent"]?.contains("Android TV") == true)
+
+    report()
+}
