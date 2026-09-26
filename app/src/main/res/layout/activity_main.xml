@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingStart="@dimen/screen_margin_h"
+    android:paddingTop="@dimen/screen_margin_v"
+    android:paddingEnd="@dimen/screen_margin_h"
+    android:paddingBottom="@dimen/screen_margin_v"
+    tools:context=".ui.MainActivity">
+
+    <!-- ===== Header: brand + ceas + acțiuni (toate focusabile cu D-pad) ===== -->
+    <LinearLayout
+        android:id="@+id/header"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_tv" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textAppearance="@style/TextAppearance.Tvro.Title" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_tagline"
+                android:textColor="@color/tv_text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextClock
+            android:id="@+id/clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="20dp"
+            android:format24Hour="HH:mm"
+            android:textAppearance="@style/TextAppearance.Tvro.Clock" />
+
+        <TextView
+            android:id="@+id/chipSearch"
+            style="@style/Widget.Tvro.Chip"
+            android:drawablePadding="8dp"
+            android:drawableStart="@drawable/ic_search"
+            android:text="@string/search" />
+
+        <TextView
+            android:id="@+id/chipGuide"
+            style="@style/Widget.Tvro.Chip"
+            android:layout_marginStart="10dp"
+            android:drawablePadding="8dp"
+            android:text="@string/guide"
+            android:drawableStart="@drawable/ic_guide" />
+
+        <TextView
+            android:id="@+id/chipDiagnostics"
+            style="@style/Widget.Tvro.Chip"
+            android:layout_marginStart="10dp"
+            android:drawablePadding="8dp"
+            android:text="@string/diagnostics"
+            android:drawableStart="@drawable/ic_diag" />
+
+        <TextView
+            android:id="@+id/chipRefresh"
+            style="@style/Widget.Tvro.Chip"
+            android:layout_marginStart="10dp"
+            android:drawablePadding="8dp"
+            android:text="@string/refresh"
+            android:drawableStart="@drawable/ic_refresh" />
+    </LinearLayout>
+
+    <!-- ===== Lista de rânduri (categorii -> canale) ===== -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rowsRecycler"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginTop="18dp"
+        android:clipToPadding="false"
+        android:clipChildren="false"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/header"
+        tools:listitem="@layout/item_category_row" />
+
+    <!-- ===== Stare: încărcare ===== -->
+    <ProgressBar
+        android:id="@+id/progress"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:indeterminateTint="@color/tv_primary"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
+
+    <!-- ===== Stare: eroare / listă goală ===== -->
+    <LinearLayout
+        android:id="@+id/errorState"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="48dp"
+        android:paddingEnd="48dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/errorText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/load_failed"
+            android:textColor="@color/tv_text_secondary"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/retryButton"
+            style="@style/Widget.Tvro.Chip"
+            android:layout_marginTop="20dp"
+            android:text="@string/retry" />
+    </LinearLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

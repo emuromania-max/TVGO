@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Temă de bază: închis, fără ActionBar, optimizat pentru ecran de TV (10-foot UI) -->
+    <style name="Theme.TvroGoTv" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/tv_primary</item>
+        <item name="colorOnPrimary">@color/tv_on_primary</item>
+        <item name="colorPrimaryContainer">@color/tv_surface_focus</item>
+        <item name="colorSecondary">@color/tv_accent_amber</item>
+        <item name="colorOnSecondary">#FF241A00</item>
+        <item name="colorSurface">@color/tv_surface</item>
+        <item name="colorOnSurface">@color/tv_text_primary</item>
+        <item name="colorSurfaceVariant">@color/tv_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/tv_text_secondary</item>
+        <item name="android:colorBackground">@color/tv_background</item>
+        <item name="android:windowBackground">@color/tv_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <!-- Text implicit mai mare, lizibil de la distanță -->
+        <item name="android:textColorPrimary">@color/tv_text_primary</item>
+        <item name="android:textColorSecondary">@color/tv_text_secondary</item>
+    </style>
+
+    <!-- Text de titlu din header -->
+    <style name="TextAppearance.Tvro.Title" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">26sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/tv_text_primary</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+
+    <!-- Chip-uri focusabile din header (Caută / Ghid / Diagnostică) -->
+    <style name="Widget.Tvro.Chip" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="android:background">@drawable/bg_chip</item>
+        <item name="android:focusable">true</item>
+        <item name="android:focusableInTouchMode">true</item>
+        <item name="android:clickable">true</item>
+    </style>
+
+    <!-- Antet de categorie -->
+    <style name="TextAppearance.Tvro.SectionHeader" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/tv_text_primary</item>
+    </style>
+
+    <!-- Nume canal pe card -->
+    <style name="TextAppearance.Tvro.ChannelName" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/tv_text_primary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- "Acum: ..." sub numele canalului -->
+    <style name="TextAppearance.Tvro.ChannelNow" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/tv_text_secondary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- Ceas din header -->
+    <style name="TextAppearance.Tvro.Clock" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/tv_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

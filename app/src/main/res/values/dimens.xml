@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Marginile sigure pentru overscan-ul televizoarelor (ghidul Android TV) -->
+    <dimen name="screen_margin_h">48dp</dimen>
+    <dimen name="screen_margin_v">27dp</dimen>
+    <dimen name="row_gap">24dp</dimen>
+    <dimen name="card_gap">12dp</dimen>
+
+    <!-- Card canal: suficient de mare pentru D-pad, destul de compact pentru grilă -->
+    <dimen name="channel_card_w">148dp</dimen>
+    <dimen name="channel_card_h">176dp</dimen>
+    <dimen name="channel_logo_size">96dp</dimen>
+    <dimen name="row_card_w">132dp</dimen>
+    <dimen name="row_card_h">168dp</dimen>
+</resources>
