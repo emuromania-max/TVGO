@@ -15,7 +15,7 @@ cu amintiri și un ecran de diagnostică a conexiunii.
 
 | Fișier | Descriere |
 |---|---|
-| `dist/TVRON-GO-TV-debug.apk` | APK **compilat și semnat**, gata de instalat pe Android TV |
+| `dist/RoTvEm-debug.apk` | APK **compilat și semnat**, gata de instalat pe Android TV |
 | `dist/TVRON-GO-TV-v1.7-leanback.apk` | TVRON GO v1.7 original, **modificat ca să apară în lista de aplicații de pe Android TV** |
 
 ### Varianta v1.7 pentru Android TV (`dist/TVRON-GO-TV-v1.7-leanback.apk`)
@@ -44,10 +44,12 @@ Setări → Aplicații.
 
 ```bash
 # pe un dispozitiv/emulator conectat prin ADB
-adb install -r dist/TVRON-GO-TV-debug.apk
+adb install -r dist/RoTvEm-debug.apk
 
 # sau copiază fișierul pe stick USB / telefon și deschide-l
 ```
+
+Aplicația se numește **RoTvEm**.
 
 Detalii APK: pachet `com.tvrongo.tv`, `versionCode 1`, `versionName 1.0`,
 `minSdk 24` (Android 7.0), `targetSdk 34` (Android 14), semnat cu cheia de
@@ -171,7 +173,7 @@ Build:
 
 ```bash
 tools/build-apk.sh
-# -> dist/TVRON-GO-TV-debug.apk
+# -> dist/RoTvEm-debug.apk
 ```
 
 Scriptul face, în ordine: `aapt2 compile` → `aapt2 link` (cu assets, banner,
@@ -260,7 +262,7 @@ tools/
   build-apk.sh                 build complet fără Gradle
   selftest/                    teste JVM pentru logica aplicației
 dist/
-  TVRON-GO-TV-debug.apk        APK-ul compilat și semnat
+  RoTvEm-debug.apk              APK-ul compilat și semnat
 ```
 
 ---
@@ -280,6 +282,25 @@ dist/
 
 Serverele de flux verifică `Referer`-ul și `User-Agent`-ul, de aceea
 player-ul trimite headerele din `StreamResolver.streamHeaders()`.
+
+### Surse fixate pentru anumite canale
+
+Pentru PRO TV se știe, din folosire, că pe tvron.me funcționează doar
+**serverele 2 și 4**. Aplicația continuă să descarce lista live de pe site, dar
+păstrează doar aceste servere:
+
+```kotlin
+val PREFERRED_SERVERS: Map<String, Set<Int>> = mapOf(
+    // PRO TV: pe tvron.me doar serverele 2 și 4 merg.
+    "pro-tv-hd-live" to setOf(2, 4),
+)
+```
+
+Dacă site-ul își schimbă numerotarea și numerele 2 sau 4 nu mai există în lista
+live, filtrul se renunță singur și se revine la toate serverele găsite — ca să nu
+rămânem fără nimic. Ecranul de diagnostică arată, pentru fiecare server încercat,
+codul HTTP, timpul de răspuns **și adresa**, deci se poate verifica imediat ce a
+găsit aplicația.
 
 ---
 

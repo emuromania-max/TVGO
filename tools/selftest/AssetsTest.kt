@@ -70,6 +70,14 @@ fun main() {
     check("reimprospatarea respecta bugetul", refreshElapsed < 5_000,
         "${refreshElapsed}ms, rezultat=${merged?.channels?.size}")
 
+    // Preferinta de servere pentru PRO TV trebuie sa corespunda unui canal real,
+    // altfel configuratia ar fi moarta.
+    val proTv = channels.firstOrNull { it.name == "PRO TV" }
+    check("PRO TV exista in catalog", proTv != null)
+    val preferred = StreamResolver.PREFERRED_SERVERS[proTv?.key]
+    check("PRO TV foloseste serverele 2 si 4", preferred == setOf(2, 4),
+        "cheie=${proTv?.key} preferate=$preferred")
+
     val sample = channels.first { assets.directStreams(it.pageUrl).isNotEmpty() }
     val headers = resolver.streamHeaders(sample)
     check("headerele de flux", headers["Referer"] == sample.pageUrl && headers["User-Agent"]?.contains("Android TV") == true)

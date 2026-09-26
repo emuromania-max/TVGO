@@ -223,7 +223,7 @@ class MainActivity : Activity() {
     private fun buildContentView(): View {
         val context = this
 
-        headerTitle = TvUi.label(context, "TVRON GO TV", 24f, Color.parseColor("#FFF3F7FA"), bold = true)
+        headerTitle = TvUi.label(context, getString(R.string.app_name), 24f, Color.parseColor("#FFF3F7FA"), bold = true)
         headerCount = TvUi.label(context, "", 14f, Color.parseColor("#FF9AACBB"))
         headerClock = TvUi.label(context, clockFormat.format(Date()), 20f, Color.parseColor("#FF00E5C7"), bold = true)
 

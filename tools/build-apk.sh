@@ -10,7 +10,7 @@
 #   apksigner -> semnează APK-ul cu cheia de debug
 #
 # Utilizare:
-#   tools/build-apk.sh                # construiește dist/TVRON-GO-TV-debug.apk
+#   tools/build-apk.sh                # construiește dist/RoTvEm-debug.apk
 #   tools/build-apk.sh --release      # încearcă și alinierea + verificarea
 #
 set -euo pipefail
@@ -57,7 +57,7 @@ KOTLIN_OUT="$BUILD/kotlin-classes"
 R_OUT="$BUILD/r-classes"
 DEX_OUT="$BUILD/dex"
 APK_UNSIGNED="$BUILD/base-unsigned.apk"
-APK="$DIST/TVRON-GO-TV-debug.apk"
+APK="$DIST/RoTvEm-debug.apk"
 
 # Distrugem doar directorul temporar de build, nu tot dist/: în dist/ pot sta
 # și alte APK-uri (de ex. varianta v1.7 pentru Android TV).

@@ -56,7 +56,7 @@ class StreamResolver(
         }
 
         val ordered = LinkedHashMap<String, ResolvedCandidate>()
-        val servers = mutableListOf<ServerOption>()
+        var servers = mutableListOf<ServerOption>()
         var source = Source.NONE
 
         // ---------------------------------------------------------- 1. live
@@ -85,7 +85,7 @@ class StreamResolver(
                     if (found.isEmpty()) {
                         log("Embed player: nicio listă de servere găsită.")
                     } else {
-                        servers += found
+                        servers += preferredServers(channel, found)
                         source = Source.LIVE
                         found.forEach { option ->
                             ordered[option.url] = ResolvedCandidate(
@@ -132,12 +132,12 @@ class StreamResolver(
                 val probe = api.probe(candidate.candidate.url, candidate.candidate.headers)
                 if (probe.ok) {
                     working[index] = candidate
-                    log("${candidate.label}: OK (${probe.code}, ${probe.elapsedMs} ms)")
+                    log("${candidate.label}: OK (${probe.code}, ${probe.elapsedMs} ms) ${candidate.candidate.url}")
                 } else {
                     log(
                         "${candidate.label}: eșec " +
                             "(HTTP ${probe.code} ${probe.contentType.orEmpty()} " +
-                            "${probe.error.orEmpty()})".trim(),
+                            "${probe.error.orEmpty()}) ${candidate.candidate.url}".trim(),
                     )
                 }
             }
@@ -158,6 +158,19 @@ class StreamResolver(
         )
     }
 
+    /**
+     * Păstrează doar serverele care știu că merg pentru acest canal.
+     *
+     * Dacă filtrul ar lăsa lista goală (site-ul și-a schimbat numerotarea),
+     * se întorc toate serverele găsite, ca să nu rămânem fără nimic.
+     */
+    private fun preferredServers(channel: Channel, found: List<ServerOption>): List<ServerOption> {
+        val wanted = PREFERRED_SERVERS[channel.key] ?: return found
+        val kept = found.filter { it.number in wanted }
+        if (kept.isEmpty()) return found
+        return kept
+    }
+
     /** Headerele necesare serverelor de flux ale site-ului. */
     fun streamHeaders(channel: Channel): Map<String, String> = mapOf(
         "Referer" to channel.pageUrl,
@@ -171,5 +184,19 @@ class StreamResolver(
 
         /** Cât așteptăm în total testarea candidaților. */
         const val PROBE_BUDGET_MS = 12_000L
+
+        /**
+         * Canale pentru care știm, din folosire, că doar anumite servere
+         * funcționează. Cheia este [Channel.key] (slug-ul paginii canalului),
+         * valoarea este mulțimea numerelor de server care se vor încerca.
+         *
+         * Dacă pe site apar și dispar servere, lista se schimbă: de aceea, dacă
+         * niciunul dintre numerele preferate nu mai există în lista live, se
+         * revine automat la toate serverele găsite.
+         */
+        val PREFERRED_SERVERS: Map<String, Set<Int>> = mapOf(
+            // PRO TV: pe tvron.me doar serverele 2 și 4 merg.
+            "pro-tv-hd-live" to setOf(2, 4),
+        )
     }
 }
