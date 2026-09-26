@@ -56,18 +56,39 @@ def deflate(data):
     return compressor.compress(data) + compressor.flush()
 
 
+def dos_stamp(date_time):
+    """Întoarce (oră, dată) în formatul DOS al ZIP-ului.
+
+    Dacă nu se dă dată, se folosește aceeași valoare pe care o are pachetul
+    original (1981-01-01 01:01:02) — Gradle o normalizează așa la build.
+    """
+    if not date_time:
+        return 0x821, 0x221
+    year, month, day, hour, minute, second = date_time
+    if year < 1980:
+        return 0x821, 0x221
+    return ((hour << 11) | (minute << 5) | (second // 2),
+            ((year - 1980) << 9) | (month << 5) | day)
+
+
 def write_zip(path, entries):
     """
     Scrie o arhivă ZIP, aliniind la 4 octeți datele intrărilor necomprimate.
 
-    `entries` este o listă de (nume, date, necomprimat). Alinierea se face
-    umplând câmpul `extra` al antetului local cu zerouri; aceleași octete se
-    pun și în antetul din directorul central, ca parser-ul să nu se plângă.
+    `entries` este o listă de (nume, date, necomprimat) sau, opțional,
+    (nume, date, necomprimat, dată, permisiuni). Cele din urmă se copiază din
+    arhiva de plecare, ca clonele să rămână identice byte cu byte.
+    Alinierea se face umplând câmpul `extra` al antetului local cu zerouri;
+    aceleași octete se pun și în antetul din directorul central, ca parser-ul
+    să nu se plângă.
     """
     out = bytearray()
     central = bytearray()
 
-    for name, data, stored in entries:
+    for entry in entries:
+        name, data, stored = entry[0], entry[1], entry[2]
+        date_time = entry[3] if len(entry) > 3 else None
+        external_attr = entry[4] if len(entry) > 4 else 0
         encoded = name.encode('utf-8')
         crc = zlib.crc32(data) & 0xFFFFFFFF
         if stored:
@@ -83,17 +104,18 @@ def write_zip(path, entries):
             padding = (-(len(out) + 30 + len(encoded))) % 4
         extra = b'\x00' * padding
         offset = len(out)
+        modtime, moddate = dos_stamp(date_time)
 
         # Antetul local: 30 octeți + nume + extra, apoi datele.
         out += struct.pack('<IHHHHHIIIHH', LOCAL_SIG, 20, 0, method,
-                           0, 0x21, crc, len(payload), len(data),
+                           modtime, moddate, crc, len(payload), len(data),
                            len(encoded), len(extra))
         out += encoded + extra + payload
 
         # Antetul din directorul central: 46 octeți + nume + extra.
         central += struct.pack('<IHHHHHHIIIHHHHHII', CENTRAL_SIG, 20, 20, 0, method,
-                               0, 0x21, crc, len(payload), len(data),
-                               len(encoded), len(extra), 0, 0, 0, 0, offset)
+                               modtime, moddate, crc, len(payload), len(data),
+                               len(encoded), len(extra), 0, 0, 0, external_attr, offset)
         central += encoded + extra
 
     directory_offset = len(out)
