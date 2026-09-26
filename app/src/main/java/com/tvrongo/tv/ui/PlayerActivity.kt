@@ -61,6 +61,8 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
 
     /** Bara cu serverele disponibile, sub video. */
     private lateinit var serverBar: LinearLayout
+    private lateinit var serverBarHost: LinearLayout
+    private lateinit var serverBarTitle: TextView
     private lateinit var serverButton: TextView
     private lateinit var webButton: TextView
 
@@ -186,11 +188,30 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             addView(guideButton)
         }
 
+        serverBarTitle = TvUi.label(
+            context,
+            "SERVER",
+            13f,
+            Color.parseColor("#FF00E5C7"),
+            bold = true,
+        ).apply {
+            setPadding(18.dp(), 0, 10.dp(), 0)
+        }
         serverBar = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             id = ViewIds.playerServerBar
             visibility = View.GONE
+        }
+        // Bara stă sus, mereu vizibilă: titlu + butoanele cu serverele.
+        serverBarHost = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(Color.parseColor("#99000000"))
+            setPadding(24.dp(), 14.dp(), 24.dp(), 14.dp())
+            visibility = View.GONE
+            addView(serverBarTitle)
+            addView(serverBar)
         }
 
         controlsView = LinearLayout(context).apply {
@@ -200,8 +221,6 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             addView(topRow)
             addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
             addView(statusView)
-            addView(View(context), LinearLayout.LayoutParams(1, 14.dp()))
-            addView(serverBar)
             addView(View(context), LinearLayout.LayoutParams(1, 14.dp()))
             addView(bottomRow)
             id = ViewIds.playerControls
@@ -231,6 +250,16 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
                 FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.MATCH_PARENT,
+                ),
+            )
+            // Bara de servere stă permanent sus, peste video: se vede întotdeauna
+            // pe ce server rulează și se poate schimba fără să apară meniul.
+            addView(
+                serverBarHost,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.TOP or Gravity.CENTER_HORIZONTAL,
                 ),
             )
         }
@@ -328,9 +357,11 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         repeat(candidates.size) { serverStates += ServerState.UNKNOWN }
         serverBar.removeAllViews()
         if (candidates.isEmpty()) {
+            serverBarHost.visibility = View.GONE
             serverBar.visibility = View.GONE
             return
         }
+        serverBarHost.visibility = View.VISIBLE
         serverBar.visibility = View.VISIBLE
 
         candidates.indices.forEach { index ->
@@ -346,6 +377,10 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         serverButton.nextFocusUpId = ViewIds.playerServerBar
         webButton.nextFocusUpId = ViewIds.playerServerBar
         refreshServerBar()
+        // Focusul pornește pe serverul care rulează, ca să se poată schimba
+        // imediat cu stânga/dreapta, fără să mai caute bara.
+        (serverBar.getChildAt(candidateIndex) ?: serverBar.getChildAt(0))
+            ?.requestFocus()
     }
 
     /** Un buton din bara de servere: numărul + culoarea stării. */
@@ -354,12 +389,17 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         return TextView(this).apply {
             id = ViewIds.playerServerBar
             text = "Server ${index + 1}"
-            textSize = 14f
+            textSize = 16f
+            setTextColor(Color.parseColor("#FF9AACBB"))
             gravity = Gravity.CENTER
-            setPadding((16 * density).toInt(), (9 * density).toInt(), (16 * density).toInt(), (9 * density).toInt())
+            minWidth = (104 * density).toInt()
+            setPadding((22 * density).toInt(), (13 * density).toInt(), (22 * density).toInt(), (13 * density).toInt())
             isFocusable = true
             isClickable = true
-            setOnFocusChangeListener { view, hasFocus -> view.alpha = if (hasFocus) 1f else 0.8f }
+            isSingleLine = true
+            setOnFocusChangeListener { view, hasFocus ->
+                view.alpha = if (hasFocus) 1f else 0.92f
+            }
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = 8f * density
                 setStroke((1.5f * density).toInt(), Color.parseColor("#33404F5A"))
@@ -385,12 +425,13 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
                 },
             )
             chip.text = buildString {
-                append("Server ")
                 append(index + 1)
+                append(". ")
                 when (state) {
-                    ServerState.WORKING -> append("  ✓")
-                    ServerState.FAILED -> append("  ✕")
-                    else -> {}
+                    ServerState.WORKING -> append("merge")
+                    ServerState.FAILED -> append("picat")
+                    ServerState.CURRENT -> append("RULEAZĂ")
+                    ServerState.UNKNOWN -> append("server")
                 }
                 if (isCurrent) append("  ▶")
             }
@@ -405,7 +446,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             chip.alpha = if (isCurrent) 1f else 0.8f
         }
         serverView.text = if (candidates.isNotEmpty()) {
-            "Server ${candidateIndex + 1} din ${candidates.size}"
+            "Server ${candidateIndex + 1} din ${candidates.size} — apasă SUS pentru bara de servere"
         } else {
             Strings.STREAM_PROBLEM
         }
@@ -417,6 +458,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         candidateIndex = index
         markCurrentServer()
         startPlayback(candidates[index])
+        announceServer()
     }
 
     /** Marchează serverul curent ca fiind cel care rulează. */
@@ -534,6 +576,21 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         }
         candidateIndex = (candidateIndex + 1) % candidates.size
         startPlayback(candidates[candidateIndex])
+        announceServer()
+    }
+
+    /**
+     * Spune clar pe ce server s-a comutat, ca să nu rămână niciodată neclară
+     * starea: dacă unul merge greu, se trece la următorul și se vede imediat
+     * schimbarea, sus în bară.
+     */
+    private fun announceServer() {
+        val label = "Server ${candidateIndex + 1} din ${candidates.size}"
+        setStatus(label)
+        serverView.text = label
+        Toast.makeText(this, label, Toast.LENGTH_SHORT).show()
+        refreshServerBar()
+        (serverBar.getChildAt(candidateIndex) ?: serverBar.getChildAt(0))?.requestFocus()
     }
 
     private fun releasePlayer() {
@@ -609,7 +666,16 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) {
             // Navigare pe bara de servere de sub video.
-            if (serverBar.visibility == View.VISIBLE && handleServerBarKey(event)) {
+            // Bara de servere e mereu sus: SUS duce focusul pe ea de oriunde.
+            if (serverBarHost.visibility == View.VISIBLE &&
+                event.keyCode == KeyEvent.KEYCODE_DPAD_UP &&
+                currentFocus?.id != ViewIds.playerServerBar
+            ) {
+                (serverBar.getChildAt(candidateIndex) ?: serverBar.getChildAt(0))
+                    ?.requestFocus()
+                return true
+            }
+            if (serverBarHost.visibility == View.VISIBLE && handleServerBarKey(event)) {
                 return true
             }
             when (event.keyCode) {

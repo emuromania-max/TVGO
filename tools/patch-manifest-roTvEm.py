@@ -37,8 +37,8 @@ APP_LABEL = 'RoTvEm'
 BANNER_RES = 0x7F08005D
 
 PACKAGE = 'com.tvrongo.tv'
-VERSION_CODE = 20
-VERSION_NAME = '1.10'
+VERSION_CODE = 21
+VERSION_NAME = '1.12'
 
 # android:screenOrientation (0x0101001e), valoarea sensorLandscape = 6.
 # Pe telefon aplicatia pornește landscape, ca pe televizor; pe TV nu schimba nimic.
@@ -158,6 +158,64 @@ def add_res_id(axml, name, res_id):
     axml.res_ids.append(res_id)
 
 
+def remove_element(axml, element):
+    """Șterge un element din lista plată de noduri, împreună cu închiderea lui."""
+    closings = closing_index_map(axml)
+    index = axml.nodes.index(element)
+    close = closings[index]
+    del axml.nodes[index:close + 1]
+
+
+def drop_launcher_categories(axml, activity):
+    """Scoate categoriile LAUNCHER/LEANBACK_LAUNCHER dintr-un <intent-filter>.
+
+    Activitatea originală rămâne declarată (ca să nu dispară nicio componentă din
+    manifest), dar nu mai apare ca pictogramă în lansator — acolo rămâne doar
+    activitatea noastră.
+    """
+    closings = closing_index_map(axml)
+    start = axml.nodes.index(activity)
+    end = closings[start]
+    for node in list(axml.nodes[start + 1:end]):
+        # `name` e un index în pool-ul de stringuri, nu textul în sine.
+        if not isinstance(node, Element) or axml.s(node.name) != 'category':
+            continue
+        name = axml.attr(node, 'name', ANDROID_NS)
+        if name is not None and axml.s(name.raw_value) in (LAUNCHER, LEANBACK):
+            remove_element(axml, node)
+
+
+def repoint_strings(axml, mapping):
+    """Rescrie valorile de string din manifest, redenumind ce e global.
+
+    Permisiunile și autoritățile unui ContentProvider sunt unice pe întreng
+    dispozitiv: dacă aplicația originală (com.tvrongo.app) e instalată pe
+    televizor, declararea aceleiași permisiuni și a aceleiași autorități în pachetul
+    nou face instalarea să eșueze. Le mutăm deci sub noul pachet.
+
+    Schimbăm DOAR numele globale, pe egalitate exactă. Numele de clase din
+    activități (com.tvrongo.app.ui.*) rămân neatinse: acele clase există în
+    dex-urile originale, pe care le păstrăm.
+    """
+    changed = []
+    for node in axml.nodes:
+        if not isinstance(node, Element) or node.closing:
+            continue
+        for attribute in node.attributes:
+            if attribute.raw_value == NO_ENTRY:
+                continue
+            text = axml.s(attribute.raw_value)
+            if text not in mapping:
+                continue
+            index = axml.si(mapping[text])
+            # Un atribut de string are indexul în ambele câmpuri; dacă
+            # schimbăm doar unul, parserul citește valoarea veche.
+            attribute.raw_value = index
+            attribute.data = index
+            changed.append(text)
+    return changed
+
+
 def patch(data):
     axml = Axml(data)
     apps = axml.elements('application')
@@ -183,15 +241,39 @@ def patch(data):
     # banner-ul are nevoie de un id de resursă care nu e în manifestul original
     add_res_id(axml, 'banner', 0x0101003D)
     set_attr(axml, app, 'banner', BANNER_RES, TYPE_REFERENCE)
-    # fără asta, AndroidX ar încerca să inițializeze WorkManager/EmojiCompat
-    set_attr(axml, app, 'appComponentFactory', None, TYPE_STRING) if False else None
 
-    # --- scoatem tot ce avea aplicația originală --------------------------
+    # --- păstrăm TOT ce avea aplicația originală --------------------------
+    # Aici era greșeala care făcea aplicația să nu se instaleze: scriptul ștergea
+    # toate copiii din <application> și scria doar componentele noastre. Dispăreau
+    # providerul androidx.startup.InitializationProvider, cele 3 servicii
+    # WorkManager, serviciul Room, cele 8 receivere WorkManager și meta-data-urile
+    # EmojiCompat/WorkManager/ProcessLifecycle/ProfileInstaller — deci manifestul
+    # ajungea cu 29 de elemente în loc de 68. Acum nu se șterge nimic: originalul
+    # rămâne intact, iar componenta noastră se adaugă la coadă.
     closings = closing_index_map(axml)
-    open_index = axml.nodes.index(app)
-    close_index = closings[open_index]
-    del axml.nodes[open_index + 1:close_index]
-    print('  elemente scoase din <application>: %d' % (close_index - open_index - 1))
+    app_start = axml.nodes.index(app)
+    app_end = closings[app_start]
+    print('  componente păstrate din <application>: %d elemente originale' %
+          len([n for n in axml.nodes[app_start + 1:app_end]
+               if isinstance(n, Element)]))
+
+    # Activitatea originală nu mai e lansator: rămâne doar a noastră. Se face
+    # înaintea redenumirii, altfel numele claselor originale ar fi schimbat deja
+    # și nu le-am mai recunoaște.
+    for activity in axml.elements('activity'):
+        name = axml.attr(activity, 'name', ANDROID_NS)
+        if name is not None and axml.s(name.raw_value).startswith('com.tvrongo.app.'):
+            drop_launcher_categories(axml, activity)
+
+    # Permisiunea și autoritatea providerului trebuie redenumite sub noul
+    # pachet, altfel instalarea eșuează când aplicația originală e deja pe televizor.
+    renamed = repoint_strings(axml, {
+        'com.tvrongo.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION':
+            PACKAGE + '.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION',
+        'com.tvrongo.app.androidx-startup':
+            PACKAGE + '.androidx-startup',
+    })
+    print('  nume globale redenumite sub %s: %d' % (PACKAGE, len(renamed)))
 
     # --- activitățile noastre ---------------------------------------------
     # Orientarea landscape pe toate activitățile: interfața e desenată pentru
@@ -230,8 +312,12 @@ def patch(data):
         nodes += make(axml, 'receiver',
                       [('name', cls, 'str'), ('exported', False, 'bool')], children)
 
-    axml.insert_after(app, nodes)
-    print('  activități: %d, receiver-e: %d' % (len(ACTIVITIES), len(grouped)))
+    # Le punem la sfârșitul <application>, după toate componentele originale.
+    # `closings` se recalculează aici: ștergerea categoriilor a micșorat lista
+    # de noduri, deci indexul calculat mai devreme nu mai e valabil.
+    closings = closing_index_map(axml)
+    axml.insert_before(axml.nodes[closings[app_start]], nodes)
+    print('  adăugate: %d activități, %d receiver-e' % (len(ACTIVITIES), len(grouped)))
 
     return axml.encode()
 

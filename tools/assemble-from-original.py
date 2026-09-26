@@ -99,9 +99,9 @@ def write_zip(path, entries):
             payload = deflate(data)
 
         # Câți octeti de padding trebuie adăugați ca datele să înceapă la 4.
-        padding = 0
-        if stored:
-            padding = (-(len(out) + 30 + len(encoded))) % 4
+        # Aliniem TOATE intrările, nu doar cele necomprimate — așa face și
+        # `zipalign`, iar Android nu are nicio problemă cu padding în plus.
+        padding = (-(len(out) + 30 + len(encoded))) % 4
         extra = b'\x00' * padding
         offset = len(out)
         modtime, moddate = dos_stamp(date_time)

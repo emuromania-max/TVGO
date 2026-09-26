@@ -561,3 +561,53 @@ nu e în pachet — e în transferul fișierului pe televizor. Verifică pe calc
 Dacă suma difere, descărcarea s-a stricat la mijloc (aproximativ 10 MB printr-o
 legătură slabă). Reia descărcarea de pe calculator, apoi mută fișierul cu un
 cablu USB sau cu `adb install TVRON-GO-TV-v1.11-extra-servers.apk`.
+
+## v1.12 — de ce nu se instala, și bara de servere mereu vizibilă
+
+### Cauza instalării (găsită măsurând, nu ghicind)
+
+Comparând clona care se instalează (v1.11) cu build-ul care pica, am găsit **două
+greșeli** în `tools/patch-manifest-roTvEm.py`:
+
+**1. Scriptul ștergea toate componentele originale din `<application>`.**
+
+```python
+del axml.nodes[open_index + 1:close_index]   # <- greșeala
+```
+
+Dispăreau `androidx.startup.InitializationProvider`, 3 servicii WorkManager,
+serviciul Room, 8 receivere WorkManager, 4 meta-data și `ProfileInstallReceiver`.
+Manifestul ajungea cu **29 de elemente în loc de 68**. Acum nu se șterge nimic:
+originalul rămâne intact, componenta noastră se adaugă la coadă.
+
+**2. Permisiunea și autoritatea providerului rămâneau sub pachetul original.**
+
+`android.permission`-urile și `android:authorities` ale unui ContentProvider sunt
+**unice pe întreg dispozitivul**. Originalul declară:
+
+- permisiunea `com.tvrongo.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`
+- autoritatea providerului `com.tvrongo.app.androidx-startup`
+
+Fiindcă aplicația originală e instalată pe televizor, pachetul nou declara
+aceleași nume → instalarea eșua. Acum amândouă sunt redenumite sub
+`com.tvrongo.tv`. Numele de clase din activități (`com.tvrongo.app.ui.*`) rămân
+neatinse — acelea există în dex-urile originale, pe care le păstrăm.
+
+Verificat după build: 81 de elemente (68 originale + 13 noi), un singur lansator,
+zero conflicte globale, toate cele 108 de elemente originale din `<application>`
+prezente.
+
+### Bara de servere — acum mereu vizibilă
+
+Era ascunsă în overlay-ul care dispare după câteva secunde, de aceea nu se vedea.
+Acum stă **permanent sus, peste video**: titlu `SERVER` + câte un buton mare pe
+server, cu starea scisă pe buton (`1. RULEAZĂ ▶`, `2. merge`, `3. picat`).
+
+- focusul pornește pe serverul care rulează, deci stânga/dreapta schimbă imediat
+- tasta **SUS** duce focusul pe bară de oriunde din player
+- la fiecare comutare apare un mesaj `Server 2 din 4` și butonul se reîmprospătează,
+  deci se vede clar când și pe ce s-a comutat
+- dacă unul merge greu: `Server următor` sau stânga/dreapta pe bară
+
+Scriptul `tools/apply-fixes.py` reaplică toate aceste reparații dacă sandbox-ul se
+resetează, ca să nu se piardă din nou.
