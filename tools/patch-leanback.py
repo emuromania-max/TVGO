@@ -93,8 +93,14 @@ def launcher_categories(axml):
 
 
 def make_element(axml, name, attributes, line=1):
-    """Construiește (start, end) pentru un element cu atribute în namespace-ul android."""
-    ns_index = axml.si(ANDROID_NS)
+    """
+    Construiește (start, end) pentru un element cu atribute în namespace-ul android.
+
+    Elementele din AXML nu au namespace (`ns` = -1); doar atributele sunt în
+    namespace-ul android. Dacă elementul primește namespace, parser-ul Android
+    nu-l mai recunoaște ca element de manifest.
+    """
+    ns_index = NO_ENTRY
     built = []
     for attr_name, value, is_boolean in attributes:
         name_index = axml.si(attr_name)

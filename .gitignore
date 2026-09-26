@@ -23,3 +23,4 @@ local.properties
 # Semnături v4 generate de apksigner
 *.idsig
 __pycache__/
+dist/RoTvEm-merged.apk

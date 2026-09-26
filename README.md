@@ -15,7 +15,7 @@ cu amintiri și un ecran de diagnostică a conexiunii.
 
 | Fișier | Descriere |
 |---|---|
-| `dist/RoTvEm-debug.apk` | APK **compilat și semnat**, gata de instalat pe Android TV |
+| `dist/RoTvEm-debug.apk` | APK **compilat și semnat** (v1.8, 10,24 MiB), construit din originalul v1.7, gata de instalat pe Android TV |
 | `dist/TVRON-GO-TV-v1.7-leanback.apk` | TVRON GO v1.7 original, **modificat ca să apară în lista de aplicații de pe Android TV** |
 
 ### Varianta v1.7 pentru Android TV (`dist/TVRON-GO-TV-v1.7-leanback.apk`)
@@ -107,10 +107,10 @@ prin datele din `app/src/main/assets/`.
 
 ---
 
-## Zero dependențe externe
+## Zero dependențe externe în codul RoTvEm
 
-Aplicația este scrisă **doar cu API-ul platformei**, fără AndroidX, ExoPlayer,
-OkHttp, Room, WorkManager, Coil sau Material:
+Codul RoTvEm este scris **doar cu API-ul platformei**, fără AndroidX,
+ExoPlayer, OkHttp, Room, WorkManager, Coil sau Material:
 
 | Nevoie | Soluție folosită |
 |---|---|
@@ -124,13 +124,26 @@ OkHttp, Room, WorkManager, Coil sau Material:
 | Threading | `Executors` + `Handler(Looper.getMainLooper())` |
 | Player web | `WebView` |
 
-Avantaj: APK-ul are **~700 KB** și pornește fără să aducă biblioteci suplimentare.
+Avantaj: codul pornește fără să aducă biblioteci suplimentare. Varianta autonomă
+(`tools/build-apk.sh`) are **~823 KB** pentru că nu trage nimic din exterior;
+varianta finală (`tools/build-final.sh`) pornește de la APK-ul original și
+moștenește bibliotecile lui, de aceea are ~10 MiB — vezi mai jos.
 
 ---
 
 ## Compilare
 
-### Varianta verificată: scriptul `tools/build-apk.sh`
+Sunt două variante de asamblare, ambele plecă de la același cod:
+
+| Script | Rezultat | Când îl folosești |
+|---|---|---|
+| `tools/build-apk.sh` | APK autonom, ~823 KB, doar framework | test rapid, telefon, comparații |
+| `tools/build-final.sh` | APK-ul final, ~10 MiB, construit din originalul v1.7 | **livrabilul** |
+
+Ambele au nevoie de `tools/restore-toolchain.sh` rulat o dată (lanțul de unelte
+se descarcă din registre publice, nu e inclus în repo).
+
+### Varianta autonomă: `tools/build-apk.sh`
 
 Proiectul se compilează **fără Gradle și fără Android SDK complet**, cu un
 lanț de unelte descărcabil din registre publice (npm / PyPI):
@@ -349,47 +362,82 @@ La fel și la redare: probe-urile pe servere rulează în paralel, cu timeout sc
 (6 s conectare / 10 s citire pentru pagini, 8 s pentru fluxuri), deci un canal
 pornește în câteva secunde, nu în un minut.
 
----
+## Cum e construită aplicația: din original, nu de la zero
 
-## Notă legală
+APK-ul original `TVRON GO v1.7` este aceeași aplicație, dar compilată cu
+Gradle și cu biblioteci reale. RoTvEm reimplementează interfața și redarea doar
+cu componentele din framework, deci avea nevoie de zero biblioteci externe și
+ajungea la 823 KB. Utilizatorul a cerut explicit ca aplicația să fie
+**construită din original**, nu rescrisă de la zero — deci acum pornim de la
+APK-ul originalului și îi adăugăm codul RoTvEm.
 
-Client independent pentru canalele live publicate pe tvron.me. Conținutul și
-disponibilitatea lui aparțin site-ului sursă. Folosește aplicația pe propria
-răspundere, pentru uz personal.
+`tools/build-final.sh` face exact asta:
 
----
+| Ce | De unde |
+|---|---|
+| `AndroidManifest.xml` | manifestul originalului, patchat (vezi mai jos) |
+| `classes.dex` | dex-ul RoTvEm: interfața, selectorul de servere, proxy-ul de fluxuri |
+| `classes2..8.dex` | dex-urile originalului, **nemodificate, byte cu byte** |
+| `resources.arsc`, `res/`, `assets/` | ale originalului, **nemodificate** |
 
-## De ce RoTvEm are 842 KB și nu 10 MB ca originalul
+Rezultatul conține deci aceleași biblioteci (ExoPlayer/Media3, Room,
+WorkManager, Coil, OkHttp, corutine, AndroidX) și aceleași resurse ca
+originalul — de aceea are aceeași ordine de mărime:
 
-Ambele fișiere sunt verificate, semnate și funcționale. Diferența de mărime e
-normală și nu afectează funcționarea:
-
-| | RoTvEm | TVRON-GO v1.7 (original) |
+| | RoTvEm v1.8 | TVRON GO v1.7 |
 |---|---|---|
-| Intrări în arhivă | 40 | 1201 |
-| Fișiere dex | **1** (2,4 MB) | **7** (20,1 MB) |
-| `resources.arsc` | 8 KB | 1328 KB |
-| Resurse + manifest | 36 KB | 785 KB |
-| Biblioteci externe | 0 | ExoPlayer/Media3, Room, Work, Coil, OkHttp |
+| Mărime | **10,24 MiB** | 9,64 MiB |
+| Intrări în arhivă | 1132 | 1201 |
+| Fișiere dex | 8 | 7 |
+| `resources.arsc` | al originalului | al originalului |
+| Pachet | `com.tvrongo.tv` | `com.tvrongo.app` |
 
-Originalul folosește **ExoPlayer** pentru redarea HLS. RoTvEm folosește doar
-componentele din sistemul Android, ca să aibă nevoie de zero biblioteci externe
-și să se încapă oriunde. E exact de aceea e mai mică — nu pentru că-i ceva lipsă.
+Pachetul e `com.tvrongo.tv`, deci se instalează **alături** de original și nu îl
+înlocuiește pe televizor.
 
-Diferența însă nu e doar de mărime. `MediaPlayer` din sistem trimite headerele
-`Referer` / `User-Agent` / `X-Device-Referer` **doar la prima cerere**. La
-reîncărcarea playlist-ului, la redirectări și la fiecare segment, headerele
-dispar — iar serverele de flux românești răspund `403`. ExoPlayer retrimite
-headerele la fiecare cerere, de asta originalul mergea și RoTvEm nu.
+### Ce se schimbă în manifest
 
-### Soluția din v1.2: proxy local de fluxuri
+`tools/patch-manifest-roTvEm.py` (pe baza `tools/axml.py`):
+
+- `application@android:name` → `com.tvrongo.tv.TvroApplication`
+- `application@android:label` → `RoTvEm`
+- `application@android:banner` → banner 320×180, pus peste o resursă drawable
+  pe care aplicația nu o folosește (`abc_scrubber_control_off_mtrl_alpha`),
+  ca să nu modificăm tabela de resurse
+- se scoate tot ce avea aplicația originală în `<application>`
+- se adaugă activitățile RoTvEm (`MainActivity` cu `LEANBACK_LAUNCHER`) și
+  receiver-ele pentru amintiri
+
+### Ce NU mai depinde de resurse proprii
+
+Ca să nu fem nevoiți să adăugam resurse în tabela originalului, codul RoTvEm nu
+mai folosește `R.*`:
+
+- textele → `util/Strings.kt`
+- iconițele → `util/Icons.kt` (desenate pe canvas: stea, săgeată circulară,
+  triunghi, linii, cerc)
+- culorile → valori direct în cod
+
+De aceea `tools/build-final.sh` compilează doar cu `android.jar`, fără aapt2 și
+fără `R.java`.
+
+---
+
+## De ce redarea pica: headerele se pierdeau
+
+`MediaPlayer` din sistem trimite headerele `Referer` / `User-Agent` /
+`X-Device-Referer` **doar la prima cerere**. La reîncărcarea playlistului, la
+redirectări și la fiecare segment, headerele dispar — iar serverele românești
+de flux răspund `403`. ExoPlayer le retrimite la fiecare cerere.
+
+### Soluția: proxy local de fluxuri
 
 `data/StreamProxy.kt` pornește un mic server HTTP pe `127.0.0.1`, doar pe
 aparat, la prima redare. `PlayerActivity` îl folosește astfel:
 
 1. în loc de adresa originală, `MediaPlayer` primește
    `http://127.0.0.1:<port>/x?u=<adresa reală>&h=<headerele codate>`;
-2. proxy-ul descarcă playlist-ul **cu toate headerele** și rescrie fiecare
+2. proxy-ul descarcă playlistul **cu toate headerele** și rescrie fiecare
    segment (și atributele `URI=` din `#EXT-X-KEY` / `#EXT-X-MAP`) ca să treacă
    la rândul lor prin proxy;
 3. proxy-ul retrimite headerele la **fiecare** segment, exact cum face ExoPlayer.
@@ -398,3 +446,43 @@ E doar HTTP local: nimic nu iese din rețeaua locală a televizorului, iar
 canalele care nu au nevoie de headerele speciale funcționează neschimbate.
 Comportamentul e acoperit de teste JVM reale (`tools/selftest/ProxyTest.kt`,
 pornite prin `tools/selftest/run.sh`), fără emulator.
+
+---
+
+## Bug reparat la deschidere (v1.8)
+
+`MainActivity.onCreate` făcea:
+
+```kotlin
+showCrashReportIfAny() ?: run { setContentView(buildContentView()) }
+sidebar.adapter = sidebarAdapter
+```
+
+`showCrashReportIfAny()` întoarce `Boolean`. Când exista un raport de crash
+anterior, `setContentView` era sărit, deci `sidebar` și `grid` (`lateinit`)
+rămâneau neinitializate — iar linia următoare arunca
+`UninitializedPropertyAccessException`. **Aplicația se închidea imediat, la
+fiecare deschidere, pentru totdeauna.** Acum, dacă există raport, se afișează
+doar ecranul cu eroarea și se iese din `onCreate`.
+
+---
+
+## Compilare
+
+```bash
+tools/restore-toolchain.sh   # o singură dată, după un reset de sandbox
+tools/build-final.sh         # aplicația finală, din originalul v1.7
+tools/build-apk.sh           # varianta autonomă (823 KB), doar framework
+tools/selftest/run.sh        # teste JVM, fără emulator
+```
+
+Ambele variante pleacă de la același cod din `app/src/main/java`; diferă doar
+în modul de asamblare.
+
+## Notă legală
+
+Client independent pentru canalele live publicate pe tvron.me. Conținutul și
+disponibilitatea lui aparțin site-ului sursă. Folosește aplicația pe propria
+răspundere, pentru uz personal.
+
+---

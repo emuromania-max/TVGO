@@ -8,9 +8,9 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.tvrongo.tv.R
 import com.tvrongo.tv.data.Channel
 import com.tvrongo.tv.util.ImageLoader
+import com.tvrongo.tv.util.Icons
 
 /**
  * Cardul unui canal, construit din cod.
@@ -87,7 +87,7 @@ class ChannelCardView(context: Context) : FrameLayout(context) {
             addView(
                 ImageView(context).apply {
                     starView = this
-                    setImageResource(R.drawable.ic_bell)
+                    setImageDrawable(Icons.star(0xFF00E5C7.toInt(), TvUi.px(context, 18)))
                     setColorFilter(Color.parseColor("#FFFFB300"))
                     visibility = View.GONE
                 },

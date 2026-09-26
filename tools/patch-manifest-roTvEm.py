@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""
+Adaptă manifestul APK-ului original TVRON GO v1.7 pentru aplicația RoTvEm.
+
+Aplicația finală pornește de la APK-ul original: păstrăm tabela lui de resurse,
+resursele, assets-urile și toate dex-urile (deci și bibliotecile: ExoPlayer,
+Room, WorkManager, Coil, OkHttp, corutine, AndroidX). Ce schimbăm este doar
+manifestul și adăugăm propriul nostru dex cu interfața.
+
+Ce face scriptul:
+  1. `application@android:name`  -> com.tvrongo.tv.TvroApplication
+  2. `application@android:label` -> "RoTvEm"
+  3. `application@android:banner`-> iconița originalului (ca să apară în lansatorul TV)
+  4. scoate activitățile/providerii/serviciile/receiver-ele originalului
+  5. adaugă activitățile și receiver-ele RoTvEm (MainActivity cu LEANBACK_LAUNCHER)
+
+Utilizare:
+    python3 tools/patch-manifest-roTvEm.py apk-original.apk manifest-out.xml
+"""
+import sys
+import zipfile
+
+sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from axml import Axml, Attribute, Element, NO_ENTRY, TYPE_INT_BOOLEAN, TYPE_STRING  # noqa: E402
+
+ANDROID_NS = 'http://schemas.android.com/apk/res/android'
+TYPE_REFERENCE = 0x01
+TYPE_INT_DEC = 0x10
+TYPE_INT_HEX = 0x11
+
+APP_CLASS = 'com.tvrongo.tv.TvroApplication'
+APP_LABEL = 'RoTvEm'
+# Banner-ul: folosim o resursă drawable din original (abc_scrubber_control_off_mtrl_alpha,
+# 0x7f08005d) al cărei fișier PNG îl înlocuim cu un banner 320x180. Astfel nu
+# modificăm tabela de resurse, doar conținutul unui fișier pe care aplicația
+# noastră nu-l folosește niciodată.
+BANNER_RES = 0x7F08005D
+
+PACKAGE = 'com.tvrongo.tv'
+VERSION_CODE = 18
+VERSION_NAME = '1.8'
+
+MAIN_ACTION = 'android.intent.action.MAIN'
+LAUNCHER = 'android.intent.category.LAUNCHER'
+LEANBACK = 'android.intent.category.LEANBACK_LAUNCHER'
+BOOT = 'android.intent.action.BOOT_COMPLETED'
+REPLACED = 'android.intent.action.MY_PACKAGE_REPLACED'
+
+CONFIG_CHANGES = ('keyboard|keyboardHidden|orientation|screenSize|'
+                  'screenLayout|smallestScreenSize|uiMode')
+
+# (nume clasă, exported, intent-filter)
+ACTIVITIES = [
+    ('com.tvrongo.tv.ui.MainActivity', True, 'main'),
+    ('com.tvrongo.tv.ui.PlayerActivity', False, None),
+    ('com.tvrongo.tv.ui.GuideActivity', False, None),
+    ('com.tvrongo.tv.ui.DiagnosticsActivity', False, None),
+    ('com.tvrongo.tv.ui.WebFallbackActivity', False, None),
+]
+
+RECEIVERS = [
+    ('com.tvrongo.tv.notify.ReminderReceiver', 'com.tvrongo.tv.action.REMINDER'),
+    ('com.tvrongo.tv.notify.BootReceiver', BOOT),
+    ('com.tvrongo.tv.notify.BootReceiver', REPLACED),
+]
+
+
+def closing_index_map(axml):
+    """Pentru fiecare element deschis, indexul etichetei sale de închidere."""
+    stack, result = [], {}
+    for index, node in enumerate(axml.nodes):
+        if isinstance(node, Element):
+            if node.closing:
+                if stack:
+                    result[stack.pop()] = index
+            else:
+                stack.append(index)
+    return result
+
+
+def set_attr(axml, element, name, value, data_type=TYPE_STRING):
+    """Setează (sau adaugă) un atribut în namespace-ul android."""
+    existing = axml.attr(element, name, ANDROID_NS)
+    if existing is not None:
+        raw = axml.si(value) if data_type == TYPE_STRING else NO_ENTRY
+        existing.raw_value = raw
+        existing.data_type = data_type
+        existing.data = raw if data_type == TYPE_STRING else value
+        return
+    ns_index = axml.si(ANDROID_NS)
+    name_index = axml.si(name)
+    if data_type == TYPE_STRING:
+        raw = axml.si(value)
+        attr = Attribute(ns_index, name_index, raw, TYPE_STRING, raw)
+    else:
+        attr = Attribute(ns_index, name_index, NO_ENTRY, data_type, value)
+    element.attributes.append(attr)
+
+
+def make(axml, name, attributes, children=None):
+    """
+    Nodurile AXML pentru un element, în ordinea: deschidere, copii, închidere.
+
+    Lista de noduri e plată, iar imbricarea vine din ordinea etichetelor de
+    deschidere/închidere — de aceea copiii trebuie pui între ele, nu după.
+
+    Elementele din AXML nu au namespace: `ns` este -1. Doar atributele sunt în
+    namespace-ul android. Dacă elementul primește namespace, parser-ul Android
+    nu-l mai recunoaște (de ex. `activity` nu mai e activitate).
+    """
+    ns_index = NO_ENTRY
+    built = []
+    for attr_name, value, kind in attributes:
+        name_index = axml.si(attr_name)
+        if kind == 'bool':
+            built.append(Attribute(ns_index, name_index, NO_ENTRY,
+                                   TYPE_INT_BOOLEAN, 0xFFFFFFFF if value else 0))
+        else:
+            raw = axml.si(value)
+            built.append(Attribute(ns_index, name_index, raw, TYPE_STRING, raw))
+    name_index = axml.si(name)
+    nodes = [Element(ns_index, name_index, built)]
+    if children:
+        nodes += children
+    nodes.append(Element(ns_index, name_index, [], closing=True))
+    return nodes
+
+
+def set_plain_attr(axml, element, name, value):
+    """Setează un atribut fără namespace (de ex. `package` pe <manifest>)."""
+    for attr in element.attributes:
+        if axml.s(attr.name) == name and attr.ns == NO_ENTRY:
+            raw = axml.si(value)
+            attr.raw_value = raw
+            attr.data_type = TYPE_STRING
+            attr.data = raw
+            return
+    raise SystemExit('Nu am găsit atributul %s fără namespace.' % name)
+
+
+def add_res_id(axml, name, res_id):
+    """
+    Înregistrează un atribut android nou (nume + id de resursă).
+
+    Harta de resurse din AXML este indexată cu indexul din string pool, deci
+    pentru un nume adăugat la coadă trebuie să completăm harta cu zero până la
+    poziția lui și apoi cu id-ul său.
+    """
+    index = axml.si(name)
+    if index < len(axml.res_ids):
+        return
+    axml.res_ids.extend([0] * (index - len(axml.res_ids)))
+    axml.res_ids.append(res_id)
+
+
+def patch(data):
+    axml = Axml(data)
+    apps = axml.elements('application')
+    if not apps:
+        raise SystemExit('Nu există elementul <application> în manifest.')
+    app = apps[0]
+
+    # --- atributele aplicației -------------------------------------------
+    set_attr(axml, app, 'name', APP_CLASS)
+    set_attr(axml, app, 'label', APP_LABEL)
+
+    # Pachetul si versiunea: aplicatia se instaleaza separat de originala
+    # (com.tvrongo.tv), ca sa nu o inlocuiasca pe cea existenta pe televizor.
+    manifests = axml.elements('manifest')
+    if manifests:
+        set_plain_attr(axml, manifests[0], 'package', PACKAGE)
+        set_attr(axml, manifests[0], 'versionName', VERSION_NAME)
+        version_code = axml.attr(manifests[0], 'versionCode', ANDROID_NS)
+        if version_code is not None:
+            version_code.data_type = TYPE_INT_DEC
+            version_code.raw_value = NO_ENTRY
+            version_code.data = VERSION_CODE
+    # banner-ul are nevoie de un id de resursă care nu e în manifestul original
+    add_res_id(axml, 'banner', 0x0101003D)
+    set_attr(axml, app, 'banner', BANNER_RES, TYPE_REFERENCE)
+    # fără asta, AndroidX ar încerca să inițializeze WorkManager/EmojiCompat
+    set_attr(axml, app, 'appComponentFactory', None, TYPE_STRING) if False else None
+
+    # --- scoatem tot ce avea aplicația originală --------------------------
+    closings = closing_index_map(axml)
+    open_index = axml.nodes.index(app)
+    close_index = closings[open_index]
+    del axml.nodes[open_index + 1:close_index]
+    print('  elemente scoase din <application>: %d' % (close_index - open_index - 1))
+
+    # --- activitățile noastre ---------------------------------------------
+    nodes = []
+    for cls, exported, kind in ACTIVITIES:
+        attrs = [('name', cls, 'str'), ('exported', exported, 'bool'),
+                 ('configChanges', CONFIG_CHANGES, 'str')]
+        children = []
+        if kind == 'main':
+            children += make(axml, 'intent-filter', [], [
+                *make(axml, 'action', [('name', MAIN_ACTION, 'str')]),
+                *make(axml, 'category', [('name', LEANBACK, 'str')]),
+                *make(axml, 'category', [('name', LAUNCHER, 'str')]),
+            ])
+        nodes += make(axml, 'activity', attrs, children)
+
+    # Receiver-e: BootReceiver are două acțiuni, deci le grupăm.
+    grouped = {}
+    for cls, action in RECEIVERS:
+        grouped.setdefault(cls, []).append(action)
+    for cls, actions in grouped.items():
+        children = []
+        if len(actions) == 1:
+            children += make(axml, 'action', [('name', actions[0], 'str')])
+        else:
+            action_nodes = []
+            for a in actions:
+                action_nodes += make(axml, 'action', [('name', a, 'str')])
+            children += make(axml, 'intent-filter', [], action_nodes)
+        nodes += make(axml, 'receiver',
+                      [('name', cls, 'str'), ('exported', False, 'bool')], children)
+
+    axml.insert_after(app, nodes)
+    print('  activități: %d, receiver-e: %d' % (len(ACTIVITIES), len(grouped)))
+
+    return axml.encode()
+
+
+def main():
+    apk, out = sys.argv[1], sys.argv[2]
+    with zipfile.ZipFile(apk) as z:
+        data = z.read('AndroidManifest.xml')
+    patched = patch(data)
+    with open(out, 'wb') as fh:
+        fh.write(patched)
+    print('  manifest scris: %s (%d -> %d octeți)' % (out, len(data), len(patched)))
+
+
+if __name__ == '__main__':
+    main()

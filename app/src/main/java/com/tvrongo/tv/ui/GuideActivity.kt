@@ -15,12 +15,13 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
-import com.tvrongo.tv.R
 import com.tvrongo.tv.data.Channel
 import com.tvrongo.tv.data.ChannelDetail
 import com.tvrongo.tv.data.ProgramItem
 import com.tvrongo.tv.db.Reminder
 import com.tvrongo.tv.util.Bg
+import com.tvrongo.tv.util.Strings
+import com.tvrongo.tv.util.Icons
 
 /**
  * Grila de program a unui canal, cu posibilitatea de a programa amintiri.
@@ -77,7 +78,7 @@ class GuideActivity : Activity() {
             val title = TvUi.label(context, "", 17f, Color.parseColor("#FFF3F7FA"), maxLines = 2).apply {
                 gravity = Gravity.CENTER_VERTICAL
             }
-            val badge = TvUi.badge(context, getString(R.string.now_badge), Color.parseColor("#FFE5484D"), Color.WHITE)
+            val badge = TvUi.badge(context, Strings.NOW_BADGE, Color.parseColor("#FFE5484D"), Color.WHITE)
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -118,7 +119,7 @@ class GuideActivity : Activity() {
     private fun buildUi(name: String, logo: String): View {
         val context = this
         titleView = TvUi.label(context, name, 22f, Color.WHITE, bold = true)
-        statusView = TvUi.label(context, getString(R.string.loading_programs), 14f, Color.parseColor("#FF9AACBB"))
+        statusView = TvUi.label(context, Strings.LOADING_PROGRAMS, 14f, Color.parseColor("#FF9AACBB"))
 
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -142,11 +143,11 @@ class GuideActivity : Activity() {
 
         reminderChip = TvUi.chip(
             context,
-            getString(R.string.reminder_off),
+            Strings.REMINDER_OFF,
             Color.parseColor("#FF1C2734"),
             Color.parseColor("#FF00E5C7"),
             Color.parseColor("#FF00201C"),
-            R.drawable.ic_bell,
+            Icons.star(0xFF00E5C7.toInt(), TvUi.px(context, 18)),
         ).apply {
             id = ViewIds.guideReminderButton
             setOnClickListener { toggleReminderForSelection() }
@@ -157,7 +158,7 @@ class GuideActivity : Activity() {
             dividerHeight = 0
             clipToPadding = false
             setPadding(0, 8.dp(), 0, 24.dp())
-            setSelector(android.R.color.transparent)
+            setSelector(Color.TRANSPARENT)
             adapter = this@GuideActivity.adapter
             setOnItemClickListener { _, _, position, _ ->
                 selectedPosition = position
@@ -168,7 +169,7 @@ class GuideActivity : Activity() {
 
         emptyView = TvUi.label(
             context,
-            getString(R.string.no_schedule),
+            Strings.NO_SCHEDULE,
             15f,
             Color.parseColor("#FF9AACBB"),
             maxLines = 3,
@@ -226,9 +227,9 @@ class GuideActivity : Activity() {
         listView.visibility = if (programs.isEmpty()) View.GONE else View.VISIBLE
         emptyView.visibility = if (programs.isEmpty()) View.VISIBLE else View.GONE
         statusView.text = if (programs.isEmpty()) {
-            getString(R.string.no_schedule)
+            Strings.NO_SCHEDULE
         } else {
-            getString(R.string.programs_count, programs.size)
+            Strings.programsCount(programs.size)
         }
         if (programs.isNotEmpty()) {
             listView.post {
@@ -246,22 +247,21 @@ class GuideActivity : Activity() {
         } else {
             null
         }
-        reminderChip.text = getString(
-            if (existing != null) R.string.reminder_on else R.string.reminder_off,
-        )
+        reminderChip.text =
+            if (existing != null) Strings.REMINDER_ON else Strings.REMINDER_OFF
     }
 
     private fun toggleReminderForSelection() {
         val current = channel ?: return
         val program = programs.getOrNull(selectedPosition)
         if (program == null) {
-            Toast.makeText(this, R.string.no_schedule, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Strings.NO_SCHEDULE, Toast.LENGTH_SHORT).show()
             return
         }
         val existing = app.reminderStore.find(current.key, program.title)
         if (existing != null) {
             app.reminderManager.cancel(existing)
-            Toast.makeText(this, R.string.reminder_cancelled, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Strings.REMINDER_CANCELLED, Toast.LENGTH_SHORT).show()
         } else {
             val startMillis = program.startMillis ?: System.currentTimeMillis()
             val reminder = Reminder(
@@ -274,7 +274,7 @@ class GuideActivity : Activity() {
             val minutes = ((triggerAt - System.currentTimeMillis()) / 60000L).toInt()
             Toast.makeText(
                 this,
-                getString(R.string.reminder_set, program.startLabel, minutes),
+                Strings.reminderSet(program.startLabel, minutes),
                 Toast.LENGTH_LONG,
             ).show()
         }

@@ -63,7 +63,7 @@ object TvUi {
         normalColor: Int,
         focusedColor: Int,
         focusedTextColor: Int,
-        iconRes: Int? = null,
+        icon: android.graphics.drawable.Drawable? = null,
     ): TextView {
         val view = TextView(context).apply {
             this.text = text
@@ -75,12 +75,11 @@ object TvUi {
             isFocusable = true
             isFocusableInTouchMode = true
             isClickable = true
-            setPadding(18.dp(context), 10.dp(context), 18.dp(context), 10.dp(context))
+            setPadding(TvUi.px(context, 18), 10.dp(context), TvUi.px(context, 18), 10.dp(context))
             compoundDrawablePadding = 8.dp(context)
-            iconRes?.let { res ->
-                val drawable = context.getDrawable(res)
-                drawable?.setBounds(0, 0, 18.dp(context), 18.dp(context))
-                setCompoundDrawables(drawable, null, null, null)
+            icon?.let {
+                it.setBounds(0, 0, TvUi.px(context, 18), TvUi.px(context, 18))
+                setCompoundDrawables(it, null, null, null)
             }
         }
         val normal = rounded(normalColor, 20, Color.parseColor("#33FFFFFF"), 1)

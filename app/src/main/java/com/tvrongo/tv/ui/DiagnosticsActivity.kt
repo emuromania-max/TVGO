@@ -12,9 +12,9 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
-import com.tvrongo.tv.R
 import com.tvrongo.tv.data.TvroApi
 import com.tvrongo.tv.util.Bg
+import com.tvrongo.tv.util.Strings
 
 /**
  * Ecran de diagnostică: verifică pașii prin care trece descoperirea unui flux
@@ -89,7 +89,7 @@ class DiagnosticsActivity : Activity() {
         val context = this
         summaryView = TvUi.label(
             context,
-            getString(R.string.diagnostics_running),
+            Strings.DIAGNOSTICS_RUNNING,
             16f,
             Color.parseColor("#FF9AACBB"),
             bold = true,
@@ -99,7 +99,7 @@ class DiagnosticsActivity : Activity() {
             dividerHeight = 0
             clipToPadding = false
             setPadding(0, 8.dp(), 0, 24.dp())
-            setSelector(android.R.color.transparent)
+            setSelector(Color.TRANSPARENT)
             adapter = this@DiagnosticsActivity.adapter
         }
 
@@ -108,7 +108,7 @@ class DiagnosticsActivity : Activity() {
             setBackgroundColor(Color.parseColor("#FF070B10"))
             setPadding(48.dp(), 32.dp(), 48.dp(), 24.dp())
             addView(
-                TvUi.label(context, getString(R.string.diagnostics), 22f, Color.WHITE, bold = true),
+                TvUi.label(context, Strings.DIAGNOSTICS, 22f, Color.WHITE, bold = true),
             )
             addView(View(context), LinearLayout.LayoutParams(1, 8.dp()))
             addView(summaryView)
@@ -241,9 +241,9 @@ class DiagnosticsActivity : Activity() {
             val failures = rows.count { it.state == Row.State.FAIL }
             Bg.main {
                 summaryView.text = if (failures == 0) {
-                    getString(R.string.diagnostics_ok)
+                    Strings.DIAGNOSTICS_OK
                 } else {
-                    getString(R.string.diagnostics_failures, failures)
+                    Strings.diagnosticsFailures(failures)
                 }
             }
         }

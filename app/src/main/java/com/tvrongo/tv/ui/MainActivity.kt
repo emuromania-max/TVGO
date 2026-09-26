@@ -19,7 +19,6 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
-import com.tvrongo.tv.R
 import com.tvrongo.tv.data.CatalogResult
 import com.tvrongo.tv.data.Channel
 import com.tvrongo.tv.data.ChannelDetail
@@ -29,6 +28,8 @@ import com.tvrongo.tv.util.Favorites
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.tvrongo.tv.util.Strings
+import com.tvrongo.tv.util.Icons
 
 /**
  * Ecranul principal: categorii în stânga, canale în dreapta.
@@ -226,7 +227,7 @@ class MainActivity : Activity() {
     private fun buildContentView(): View {
         val context = this
 
-        headerTitle = TvUi.label(context, getString(R.string.app_name), 24f, Color.parseColor("#FFF3F7FA"), bold = true)
+        headerTitle = TvUi.label(context, Strings.APP_NAME, 24f, Color.parseColor("#FFF3F7FA"), bold = true)
         headerCount = TvUi.label(context, "", 14f, Color.parseColor("#FF9AACBB"))
         headerClock = TvUi.label(context, clockFormat.format(Date()), 20f, Color.parseColor("#FF00E5C7"), bold = true)
 
@@ -246,11 +247,11 @@ class MainActivity : Activity() {
 
         val chipFavorites = TvUi.chip(
             context,
-            getString(R.string.favorites),
+            Strings.FAVORITES,
             Color.parseColor("#FF1C2734"),
             Color.parseColor("#FF00E5C7"),
             Color.parseColor("#FF00201C"),
-            R.drawable.ic_bell,
+            Icons.star(0xFF00E5C7.toInt(), TvUi.px(context, 18)),
         ).apply {
             id = ViewIds.chipFavorites
             nextFocusRightId = ViewIds.chipRefresh
@@ -258,11 +259,11 @@ class MainActivity : Activity() {
         }
         val chipRefresh = TvUi.chip(
             context,
-            getString(R.string.refresh),
+            Strings.REFRESH,
             Color.parseColor("#FF1C2734"),
             Color.parseColor("#FF00E5C7"),
             Color.parseColor("#FF00201C"),
-            R.drawable.ic_refresh,
+            Icons.refresh(0xFF00E5C7.toInt(), TvUi.px(context, 18)),
         ).apply {
             id = ViewIds.chipRefresh
             nextFocusLeftId = ViewIds.chipFavorites
@@ -273,11 +274,11 @@ class MainActivity : Activity() {
         }
         val chipGuide = TvUi.chip(
             context,
-            getString(R.string.guide),
+            Strings.GUIDE,
             Color.parseColor("#FF1C2734"),
             Color.parseColor("#FF00E5C7"),
             Color.parseColor("#FF00201C"),
-            R.drawable.ic_guide,
+            Icons.guide(0xFF00E5C7.toInt(), TvUi.px(context, 18)),
         ).apply {
             id = ViewIds.chipGuide
             nextFocusLeftId = ViewIds.chipRefresh
@@ -286,11 +287,11 @@ class MainActivity : Activity() {
         }
         val chipDiagnostics = TvUi.chip(
             context,
-            getString(R.string.diagnostics),
+            Strings.DIAGNOSTICS,
             Color.parseColor("#FF1C2734"),
             Color.parseColor("#FF00E5C7"),
             Color.parseColor("#FF00201C"),
-            R.drawable.ic_diag,
+            Icons.info(0xFF00E5C7.toInt(), TvUi.px(context, 18)),
         ).apply {
             id = ViewIds.chipDiagnostics
             nextFocusLeftId = ViewIds.chipGuide
@@ -323,7 +324,7 @@ class MainActivity : Activity() {
 
         val sidebarTitle = TvUi.label(
             context,
-            getString(R.string.categories),
+            Strings.CATEGORIES,
             13f,
             Color.parseColor("#FF9AACBB"),
             bold = true,
@@ -335,7 +336,7 @@ class MainActivity : Activity() {
             setPadding(8.dp(), 0, 8.dp(), 0)
             clipToPadding = false
             nextFocusRightId = ViewIds.channelGrid
-            setSelector(android.R.color.transparent)
+            setSelector(Color.TRANSPARENT)
         }
 
         val sidebarPanel = LinearLayout(context).apply {
@@ -348,7 +349,7 @@ class MainActivity : Activity() {
 
         emptyView = TvUi.label(
             context,
-            getString(R.string.loading_channels),
+            Strings.LOADING_CHANNELS,
             16f,
             Color.parseColor("#FF9AACBB"),
             maxLines = 4,
@@ -368,7 +369,7 @@ class MainActivity : Activity() {
             clipToPadding = false
             setPadding(8.dp(), 4.dp(), 8.dp(), 24.dp())
             nextFocusLeftId = ViewIds.categoryList
-            setSelector(android.R.color.transparent)
+            setSelector(Color.TRANSPARENT)
         }
 
         val contentArea = FrameLayout(context).apply {
@@ -457,7 +458,7 @@ class MainActivity : Activity() {
     private fun loadCatalog(forceRefresh: Boolean) {
         loading = true
         emptyView.visibility = View.VISIBLE
-        emptyView.text = getString(R.string.loading_channels)
+        emptyView.text = Strings.LOADING_CHANNELS
         grid.visibility = View.GONE
         statusLine.text = ""
 
@@ -497,7 +498,7 @@ class MainActivity : Activity() {
                         if (notifyUser) {
                             Toast.makeText(
                                 this,
-                                merged.note ?: getString(R.string.refresh),
+                                merged.note ?: Strings.REFRESH,
                                 Toast.LENGTH_SHORT,
                             ).show()
                         }
@@ -520,7 +521,7 @@ class MainActivity : Activity() {
         if (favoriteChannels.isNotEmpty()) {
             built += SidebarEntry(
                 id = FAVORITES_ID,
-                title = "★ ${getString(R.string.favorites)} (${favoriteChannels.size})",
+                title = "★ ${Strings.FAVORITES} (${favoriteChannels.size})",
                 count = favoriteChannels.size,
             )
         }
@@ -541,12 +542,12 @@ class MainActivity : Activity() {
             visibleChannels = emptyList()
             channelAdapter.notifyDataSetChanged()
             emptyView.visibility = View.VISIBLE
-            emptyView.text = getString(R.string.load_failed)
+            emptyView.text = Strings.LOAD_FAILED
             grid.visibility = View.GONE
         }
         statusLine.text = result.note.orEmpty()
         if (forceRefresh) {
-            Toast.makeText(this, result.note ?: getString(R.string.refresh), Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, result.note ?: Strings.REFRESH, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -563,12 +564,12 @@ class MainActivity : Activity() {
             result.channels.filter { it.categoryId == entry.id }
         }
         headerTitle.text = entry.title.substringBefore(" (")
-        headerCount.text = getString(R.string.category_count, entry.count)
+        headerCount.text = Strings.categoryCount(entry.count)
         nowPlaying.clear()
         guideRequests = 0
         channelAdapter.notifyDataSetChanged()
         emptyView.visibility = if (visibleChannels.isEmpty()) View.VISIBLE else View.GONE
-        emptyView.text = getString(R.string.no_results)
+        emptyView.text = Strings.NO_RESULTS
         grid.visibility = if (visibleChannels.isEmpty()) View.GONE else View.VISIBLE
         if (visibleChannels.isNotEmpty()) {
             grid.post {
@@ -599,7 +600,7 @@ class MainActivity : Activity() {
     private fun toggleFavoritesFilter() {
         val index = entries.indexOfFirst { it.id == FAVORITES_ID }
         if (index < 0) {
-            Toast.makeText(this, R.string.no_favorites_yet, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Strings.NO_FAVORITES_YET, Toast.LENGTH_SHORT).show()
             return
         }
         selectEntry(index)
@@ -614,7 +615,7 @@ class MainActivity : Activity() {
         if (favoriteChannels.isNotEmpty() && currentIndex < 0) {
             val entry = SidebarEntry(
                 id = FAVORITES_ID,
-                title = "★ ${getString(R.string.favorites)} (${favoriteChannels.size})",
+                title = "★ ${Strings.FAVORITES} (${favoriteChannels.size})",
                 count = favoriteChannels.size,
             )
             entries = listOf(entry) + entries
@@ -626,7 +627,7 @@ class MainActivity : Activity() {
         }
         Toast.makeText(
             this,
-            if (added) R.string.favorite_added else R.string.favorite_removed,
+            if (added) Strings.FAVORITE_ADDED else Strings.FAVORITE_REMOVED,
             Toast.LENGTH_SHORT,
         ).show()
     }
@@ -642,7 +643,7 @@ class MainActivity : Activity() {
     private fun openGuideForFocused() {
         val position = grid.selectedItemPosition
         if (position == GridView.INVALID_POSITION || position !in visibleChannels.indices) {
-            Toast.makeText(this, R.string.select_channel_first, Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, Strings.SELECT_CHANNEL_FIRST, Toast.LENGTH_SHORT).show()
             return
         }
         val channel = visibleChannels[position]

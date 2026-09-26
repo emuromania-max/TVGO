@@ -7,8 +7,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
-import com.tvrongo.tv.R
 import com.tvrongo.tv.ui.MainActivity
+import com.tvrongo.tv.util.Strings
 
 /**
  * Notificările pentru amintirile din grilă.
@@ -26,10 +26,10 @@ class NotificationHelper(context: Context) {
         if (manager.getNotificationChannel(CHANNEL_REMINDERS) != null) return
         val channel = NotificationChannel(
             CHANNEL_REMINDERS,
-            appContext.getString(R.string.notification_channel_reminders),
+            Strings.NOTIFICATION_CHANNEL_REMINDERS,
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = appContext.getString(R.string.notification_channel_description)
+            description = Strings.NOTIFICATION_CHANNEL_DESCRIPTION
             enableVibration(true)
             lockscreenVisibility = Notification.VISIBILITY_PUBLIC
         }
@@ -54,8 +54,8 @@ class NotificationHelper(context: Context) {
             Notification.Builder(appContext)
         }
         val notification = builder
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(appContext.getString(R.string.notification_program_starting, programTitle))
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(Strings.notificationProgramStarting(programTitle))
             .setContentText(channelName)
             .setCategory(Notification.CATEGORY_REMINDER)
             .setPriority(Notification.PRIORITY_HIGH)

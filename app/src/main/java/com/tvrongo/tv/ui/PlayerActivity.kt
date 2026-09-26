@@ -19,11 +19,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import com.tvrongo.tv.R
 import com.tvrongo.tv.data.Channel
 import com.tvrongo.tv.data.StreamCandidate
 import com.tvrongo.tv.data.StreamProxy
 import com.tvrongo.tv.util.Bg
+import com.tvrongo.tv.util.Strings
+import com.tvrongo.tv.util.Icons
 
 /**
  * Player fullscreen pentru fluxul live al unui canal.
@@ -110,7 +111,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         serverView = TvUi.label(context, "", 13f, Color.parseColor("#FF9AACBB"))
         statusView = TvUi.label(
             context,
-            getString(R.string.resolving_stream),
+            Strings.RESOLVING_STREAM,
             16f,
             Color.WHITE,
             bold = true,
@@ -135,17 +136,17 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
             )
             addView(
-                TvUi.badge(context, getString(R.string.live_badge), Color.parseColor("#FFE5484D"), Color.WHITE),
+                TvUi.badge(context, Strings.LIVE_BADGE, Color.parseColor("#FFE5484D"), Color.WHITE),
             )
         }
 
         serverButton = TvUi.chip(
             context,
-            getString(R.string.change_server),
+            Strings.CHANGE_SERVER,
             Color.parseColor("#CC1C2734"),
             Color.parseColor("#FF00E5C7"),
             Color.parseColor("#FF00201C"),
-            R.drawable.ic_refresh,
+            Icons.refresh(0xFF00E5C7.toInt(), TvUi.px(context, 18)),
         ).apply {
             id = ViewIds.playerServerButton
             nextFocusRightId = ViewIds.playerWebButton
@@ -153,11 +154,11 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         }
         webButton = TvUi.chip(
             context,
-            getString(R.string.open_web_player),
+            Strings.OPEN_WEB_PLAYER,
             Color.parseColor("#CC1C2734"),
             Color.parseColor("#FF00E5C7"),
             Color.parseColor("#FF00201C"),
-            R.drawable.ic_play,
+            Icons.play(0xFF00E5C7.toInt(), TvUi.px(context, 18)),
         ).apply {
             id = ViewIds.playerWebButton
             nextFocusLeftId = ViewIds.playerServerButton
@@ -165,11 +166,11 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         }
         val guideButton = TvUi.chip(
             context,
-            getString(R.string.guide),
+            Strings.GUIDE,
             Color.parseColor("#CC1C2734"),
             Color.parseColor("#FF00E5C7"),
             Color.parseColor("#FF00201C"),
-            R.drawable.ic_guide,
+            Icons.guide(0xFF00E5C7.toInt(), TvUi.px(context, 18)),
         ).apply {
             nextFocusLeftId = ViewIds.playerWebButton
             setOnClickListener { openGuide() }
@@ -294,17 +295,17 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
     private fun resolveStreams() {
         val current = channel ?: return
         spinner.visibility = View.VISIBLE
-        setStatus(getString(R.string.resolving_stream))
+        setStatus(Strings.RESOLVING_STREAM)
         Bg.compute(
             task = { app.resolver.resolve(current) },
             onResult = { resolution ->
                 if (destroyed) return@compute
                 candidates = resolution.candidates.map { it.candidate }
                 serverView.text = resolution.candidates.firstOrNull()?.label
-                    ?: getString(R.string.stream_problem)
+                    ?: Strings.STREAM_PROBLEM
                 if (candidates.isEmpty()) {
                     spinner.visibility = View.GONE
-                    setStatus(getString(R.string.stream_failed_all))
+                    setStatus(Strings.STREAM_FAILED_ALL)
                     showOverlay()
                     return@compute
                 }
@@ -406,7 +407,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         serverView.text = if (candidates.isNotEmpty()) {
             "Server ${candidateIndex + 1} din ${candidates.size}"
         } else {
-            getString(R.string.stream_problem)
+            Strings.STREAM_PROBLEM
         }
     }
 
@@ -485,7 +486,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
     private fun startPlayback(candidate: StreamCandidate) {
         pendingStart = true
         spinner.visibility = View.VISIBLE
-        setStatus(getString(R.string.trying_server, candidateIndex + 1, candidates.size))
+        setStatus(Strings.tryingServer(candidateIndex + 1, candidates.size))
         showOverlay()
         releasePlayer()
         try {
@@ -506,7 +507,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
                 prepareAsync()
             }
         } catch (error: Exception) {
-            onPlaybackFailure(error.message ?: getString(R.string.stream_problem))
+            onPlaybackFailure(error.message ?: Strings.STREAM_PROBLEM)
         }
     }
 
@@ -519,7 +520,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             startPlayback(candidates[candidateIndex])
         } else {
             spinner.visibility = View.GONE
-            setStatus(getString(R.string.stream_failed_all))
+            setStatus(Strings.STREAM_FAILED_ALL)
             updatePlaybackState(PlaybackState.STATE_ERROR)
             showOverlay()
             Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
@@ -560,7 +561,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
 
     override fun onError(mp: MediaPlayer, what: Int, extra: Int): Boolean {
         if (destroyed) return true
-        onPlaybackFailure(getString(R.string.stream_problem) + " ($what/$extra)")
+        onPlaybackFailure(Strings.STREAM_PROBLEM + " ($what/$extra)")
         return true
     }
 
@@ -568,7 +569,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         when (what) {
             MediaPlayer.MEDIA_INFO_BUFFERING_START -> {
                 spinner.visibility = View.VISIBLE
-                setStatus(getString(R.string.buffering))
+                setStatus(Strings.BUFFERING)
             }
 
             MediaPlayer.MEDIA_INFO_BUFFERING_END -> {
@@ -583,7 +584,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
 
     override fun onCompletion(mp: MediaPlayer) {
         if (destroyed) return
-        onPlaybackFailure(getString(R.string.channel_unavailable))
+        onPlaybackFailure(Strings.CHANNEL_UNAVAILABLE)
     }
 
     override fun onVideoSizeChanged(mp: MediaPlayer, width: Int, height: Int) {

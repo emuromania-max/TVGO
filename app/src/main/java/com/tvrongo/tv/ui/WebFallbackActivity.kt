@@ -14,7 +14,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.tvrongo.tv.R
+import com.tvrongo.tv.util.Strings
 
 /**
  * Varianta de rezervă: playerul web al site-ului, încărcat într-un WebView.
@@ -33,7 +33,7 @@ class WebFallbackActivity : Activity() {
         val title = intent.getStringExtra(EXTRA_TITLE).orEmpty()
 
         statusView = TextView(this).apply {
-            text = getString(R.string.loading)
+            text = Strings.LOADING
             textSize = 15f
             setTextColor(0xFF9AACBB.toInt())
             setPadding(24, 24, 24, 24)
@@ -48,7 +48,7 @@ class WebFallbackActivity : Activity() {
             setBackgroundColor(0xFF070B10.toInt())
             webViewClient = object : WebViewClient() {
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
-                    statusView.text = getString(R.string.loading)
+                    statusView.text = Strings.LOADING
                     statusView.visibility = View.VISIBLE
                 }
 
@@ -66,7 +66,7 @@ class WebFallbackActivity : Activity() {
                     if (newProgress >= 100) {
                         statusView.visibility = View.GONE
                     } else {
-                        statusView.text = "${getString(R.string.loading)} $newProgress%"
+                        statusView.text = "${Strings.LOADING} $newProgress%"
                     }
                 }
             }
@@ -78,7 +78,7 @@ class WebFallbackActivity : Activity() {
             setBackgroundColor(0xFF070B10.toInt())
             addView(
                 TextView(this@WebFallbackActivity).apply {
-                    text = title.ifBlank { getString(R.string.open_web_player) }
+                    text = title.ifBlank { Strings.OPEN_WEB_PLAYER }
                     textSize = 20f
                     setTextColor(0xFFF3F7FA.toInt())
                     setPadding(24, 20, 24, 12)
