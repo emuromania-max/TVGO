@@ -1,5 +1,28 @@
 # TVRON GO TV
 
+## Update al aplicației originale: `tvgov1++`
+
+**[Descarcă `dist/tvgov1++.apk`](dist/tvgov1%2B%2B.apk)** — versiunea `1++` (`versionCode 9`), compilată din **`dist/TVRON-GO-TV-v1.7-leanback.apk`**, nu din aplicația separată RoTvEm. Păstrează pachetul `com.tvrongo.app`, toate celelalte ecrane, redarea ExoPlayer, resursele și catalogul original. Se poate instala ca actualizare peste APK-ul v1.7 din acest repo (aceeași semnătură debug):
+
+```bash
+adb install -r 'dist/tvgov1++.apk'
+```
+
+**Important:** APK-ul pentru telefon de la rădăcină (`TVRON-GO-v1.7-debug.apk`) are **alt certificat** decât baza Leanback. Android nu permite actualizarea directă a acelui APK cu `-r`: dezinstalează-l înainte (după salvarea datelor locale, dacă e cazul), apoi instalează `tvgov1++.apk`. Acest update poate înlocui direct doar `dist/TVRON-GO-TV-v1.7-leanback.apk` sau alte variante semnate cu aceeași cheie din repo.
+
+Când se deschide un canal, lângă titlu apar **Server 1, Server 2, Server 3…**, în funcție de candidații pe care îi găsește *în acel moment* resolverul original din pagina canalului și playerul embed al tvron.me (plus eventualele rezerve din catalogul original). Numerele serverelor de pe site sunt păstrate, fără a inventa intrări pentru numere lipsă. Bara se poate derula orizontal; OK/click pe un server reia redarea cu ExoPlayer-ul original, iar fallback-ul automat rămâne disponibil. Dacă site-ul nu oferă servere sau nu răspunde, aplicația nu poate garanta că un flux va porni.
+
+Reconstruire și verificări structurale (după `tools/restore-toolchain.sh`):
+
+```bash
+tools/build-tvgov1++.sh
+python3 tools/test-tvgov1++.py
+```
+
+Patch-ul e minim: un dex nou pentru bara de servere, flag-ul `final` eliminat de pe clasa originală `PlayerActivity` și un alias de activitate ce redirecționează vechile Intent-uri spre extensie. `assets/streams.json` rămâne nemodificat: nu includem URL-uri externe neverificate sau care pot expira. APK-ul a fost verificat la compilare (manifest, integritate ZIP, aliniere, semnătură v2/v3 și același certificat ca v1.7), **dar nu a fost testat pe un televizor/emulator conectat în acest mediu**.
+
+---
+
 Client Android TV pentru canalele românești live publicate pe **tvron.me**.
 Scris de la zero în Kotlin, cu interfață optimizată pentru telecomandă
 (10-foot UI), player HLS cu comutare automată între servere, grilă de program
