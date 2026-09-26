@@ -36,6 +36,7 @@ public class ServerPlayerActivity extends PlayerActivity {
     private WebView web;
     private boolean destroyed;
     private boolean discoveryFinished;
+    private SiteServers.Option directOption;
     private String channelUrl;
     private int pollCount;
 
@@ -165,6 +166,8 @@ public class ServerPlayerActivity extends PlayerActivity {
             }
             menu.setOnMenuItemClickListener(item -> {
                 Object candidate = nativeOptions.get(item.getItemId());
+                directOption = null;
+                closeWeb();
                 selectNative(candidate);
                 dropdown.setText(item.getTitle() + " ▾");
                 return true;
@@ -183,10 +186,41 @@ public class ServerPlayerActivity extends PlayerActivity {
 
     private void chooseSite(SiteServers.Option option) {
         dropdown.setText(option.label() + " ▾");
-        // Alegerea manuala incarca playerul WEB al serverului exact ca pe site.
-        // Un flux HLS gasit de resolverul vechi poate fi expirat chiar daca
-        // serverul selectat functioneaza in browser (ex. Sport Extra 2).
+        // Confirmat din Network (PRO TV, Server 2): un playlist HLS direct,
+        // cu Origin si Referer de la tvron.me. Nu confundam Server 4 (un HTML
+        // intermediar de pe alt domeniu) cu un playlist video.
+        if ("https://tvron.me/pro-tv-hd-live".equals(channelUrl) && option.number == 2) {
+            if (playDirectProTv(option)) return;
+        }
         openSitePlayer(option);
+    }
+
+    private boolean playDirectProTv(SiteServers.Option option) {
+        closeWeb();
+        releaseNative();
+        directOption = option;
+        try {
+            Object player = DirectHls.start(this, video,
+                "https://dokagents.site/live/2pro/mono.m3u8",
+                "https://tvron.me", "https://tvron.me/",
+                () -> handler.post(() -> {
+                    if (!destroyed && directOption == option) {
+                        directOption = null;
+                        Toast.makeText(this, "Fluxul direct a eșuat; încerc playerul web", Toast.LENGTH_LONG).show();
+                        openSitePlayer(option);
+                    }
+                }));
+            Field f = PlayerActivity.class.getDeclaredField("exoPlayer");
+            f.setAccessible(true);
+            f.set(this, player);
+            hideNativeOverlays();
+            dropdown.setText(option.label() + " ▶ ▾");
+            return true;
+        } catch (Exception error) {
+            directOption = null;
+            Toast.makeText(this, "Nu pot porni fluxul direct; încerc playerul web", Toast.LENGTH_SHORT).show();
+            return false;
+        }
     }
 
     private boolean selectNative(Object candidate) {
@@ -204,6 +238,7 @@ public class ServerPlayerActivity extends PlayerActivity {
     }
 
     private void openSitePlayer(SiteServers.Option option) {
+        directOption = null;
         closeWeb();
         releaseNative();
         webOverlay = new FrameLayout(this);
@@ -313,6 +348,7 @@ public class ServerPlayerActivity extends PlayerActivity {
 
     @Override protected void onDestroy() {
         destroyed = true;
+        directOption = null;
         handler.removeCallbacks(pollOriginal);
         closeWeb();
         super.onDestroy();

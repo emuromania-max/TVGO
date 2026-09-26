@@ -22,9 +22,10 @@ echo '==> Compilez selectorul (stub-ul clasei mama nu intra in APK)'
     -classpath "$ANDROID_JAR" -d "$WORK/classes" \
     "$WORK/stub-src/com/tvrongo/app/ui/PlayerActivity.java" \
     tools/original-player/ServerPlayerActivity.java \
-    tools/original-player/SiteServers.java
+    tools/original-player/SiteServers.java \
+    tools/original-player/DirectHls.java
 mapfile -t EXTENSION_CLASSES < <(find "$WORK/classes/com/tvrongo/app/ui" \
-    \( -name 'ServerPlayerActivity*.class' -o -name 'SiteServers.class' -o -name 'SiteServers$*.class' \) | sort)
+    \( -name 'ServerPlayerActivity*.class' -o -name 'SiteServers.class' -o -name 'SiteServers$*.class' -o -name 'DirectHls*.class' \) | sort)
 "$JAVA" -cp "$D8" com.android.tools.r8.D8 --min-api 24 \
     --lib "$ANDROID_JAR" --classpath "$WORK/classes" --output "$WORK/dex" \
     "${EXTENSION_CLASSES[@]}"
