@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 source tools/env.sh
 JAVA="$JAVA_HOME/bin/java"
 ORIGINAL=dist/TVRON-GO-TV-v1.7-leanback.apk
-OUT=dist/TVRON-GO-TV-v1.8-extra-servers.apk
+OUT=dist/TVRON-GO-TV-v1.11-extra-servers.apk
 
 echo "==> 1. clonesc pachetul original și adaug serverele"
 mkdir -p build
@@ -27,7 +27,7 @@ echo "==> 3. verific"
 python3 - << 'PY'
 import zipfile, hashlib
 a = zipfile.ZipFile('dist/TVRON-GO-TV-v1.7-leanback.apk')
-b = zipfile.ZipFile('dist/TVRON-GO-TV-v1.8-extra-servers.apk')
+b = zipfile.ZipFile('dist/TVRON-GO-TV-v1.11-extra-servers.apk')
 na = [n for n in a.namelist() if not n.startswith('META-INF/')]
 nb = [n for n in b.namelist() if not n.startswith('META-INF/')]
 diff = [n for n in na
@@ -42,7 +42,7 @@ echo "==> 4. canalele care primesc servere noi"
 python3 - << 'PY'
 import zipfile, json
 a = json.loads(zipfile.ZipFile('dist/TVRON-GO-TV-v1.7-leanback.apk').read('assets/streams.json'))
-b = json.loads(zipfile.ZipFile('dist/TVRON-GO-TV-v1.8-extra-servers.apk').read('assets/streams.json'))
+b = json.loads(zipfile.ZipFile('dist/TVRON-GO-TV-v1.11-extra-servers.apk').read('assets/streams.json'))
 for k in sorted(b):
     if k in a and len(b[k]) > len(a[k]):
         print('    %-32s %d -> %d servere' % (k.split('/')[-1], len(a[k]), len(b[k])))

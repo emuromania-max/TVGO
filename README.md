@@ -512,3 +512,52 @@ disponibilitatea lui aparțin site-ului sursă. Folosește aplicația pe propria
 răspundere, pentru uz personal.
 
 ---
+
+## v1.11 — clonez originalul și îi adaug servere în plus
+
+Aproape-in-aproape, cum ai cerut: **păstrăm APK-ul original și schimbăm o
+singură piesă**.
+
+`dist/TVRON-GO-TV-v1.11-extra-servers.apk` (10 096 325 octeți) este
+`TVRON-GO-TV-v1.7-leanback.apk` cu **doar `assets/streams.json` înlocuit**.
+Am măsurat:
+
+| ce | rezultat |
+|---|---|
+| intrări în arhivă | 1138, aceeași ordine ca la original |
+| intrări cu conținut diferit | **1** — `assets/streams.json` |
+| `resources.arsc`, `classes*.dex`, `AndroidManifest.xml`, resurse | byte identice |
+| semnătură | v2 + v3, exact ca la original |
+
+Deci nu poate apărea o eroare de instalare venită din pachetul construit de
+mine: dex-urile, resursele și manifestul sunt cele originale, nedemontate și
+nereasamblate. Scriptul e `tools/build-clone.sh` (pornește de la
+`tools/clone-and-add-servers.py`), iar alinierea la 4 octeți a intrărilor
+necomprimate e verificată la fiecare build.
+
+Serverele adăugate (cele vechi rămân pe primul loc, ca rezerve):
+
+| canal | servere |
+|---|---|
+| PRO TV | 1 → 4 (inclusiv fluxul oficial `vid.hls.protv.ro`) |
+| Digi 24 | 2 → 5 |
+| TVR 1 | 1 → 3 |
+| TVR 2 | 1 → 2 |
+| Antena 1 | 2 → 3 |
+| Kanal D | 2 → 3 |
+| România TV | 1 → 2 |
+| Realitatea TV | 1 → 2 |
+
+13 servere noi pe 13 canale.
+
+### Dacă tot nu se instalează
+
+Dacă și varianta asta dă *„A apărut o problemă la analizarea pachetului”*, cauza
+nu e în pachet — e în transferul fișierului pe televizor. Verifică pe calculator:
+
+    sha256sum TVRON-GO-TV-v1.11-extra-servers.apk
+    # trebuie să dea: 57a0af3dda56dc0bb608a25307ae5c04ee0b625d5da3c1c8e751cf8c51865d18
+
+Dacă suma difere, descărcarea s-a stricat la mijloc (aproximativ 10 MB printr-o
+legătură slabă). Reia descărcarea de pe calculator, apoi mută fișierul cu un
+cablu USB sau cu `adb install TVRON-GO-TV-v1.11-extra-servers.apk`.
