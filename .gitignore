@@ -22,3 +22,4 @@ local.properties
 
 # Semnături v4 generate de apksigner
 *.idsig
+__pycache__/

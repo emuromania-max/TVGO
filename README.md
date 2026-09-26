@@ -16,6 +16,31 @@ cu amintiri și un ecran de diagnostică a conexiunii.
 | Fișier | Descriere |
 |---|---|
 | `dist/TVRON-GO-TV-debug.apk` | APK **compilat și semnat**, gata de instalat pe Android TV |
+| `dist/TVRON-GO-TV-v1.7-leanback.apk` | TVRON GO v1.7 original, **modificat ca să apară în lista de aplicații de pe Android TV** |
+
+### Varianta v1.7 pentru Android TV (`dist/TVRON-GO-TV-v1.7-leanback.apk`)
+
+Este exact aplicația TVRON GO v1.7 (pachet `com.tvrongo.app`, `versionCode 8`),
+doar cu manifestul rescris astfel încât televizorul să o listeze. Toate cele 1197
+de intrări din arhivă (dex, resurse, assets) sunt **byte identice** cu originalul;
+singurele schimbări sunt în `AndroidManifest.xml`:
+
+* la intent-filter-ul `MAIN` / `LAUNCHER` al activității principale s-a adăugat
+  categoria `android.intent.category.LEANBACK_LAUNCHER` — de asta depinde lista
+  de aplicații de pe Android TV;
+* s-au adăugat `uses-feature` pentru `android.hardware.touchscreen` și
+  `android.software.leanback`, ambele cu `android:required="false"`, ca
+  televizorul să nu creadă că aplicația are nevoie de ecran tactil.
+
+APK-ul este resignat cu aceeași cheie de debug (scheme v2 + v3), iar
+`resources.arsc` rămâne necomprimat și aliniat pe 4 octeți.
+
+```bash
+adb install -r dist/TVRON-GO-TV-v1.7-leanback.apk
+```
+
+După instalare, aplicația apare și în bara de aplicații Android TV, nu doar în
+Setări → Aplicații.
 
 ```bash
 # pe un dispozitiv/emulator conectat prin ADB

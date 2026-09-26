@@ -24,6 +24,7 @@ import com.tvrongo.tv.data.CatalogResult
 import com.tvrongo.tv.data.Channel
 import com.tvrongo.tv.data.ChannelDetail
 import com.tvrongo.tv.util.Bg
+import com.tvrongo.tv.util.CrashLog
 import com.tvrongo.tv.util.Favorites
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -56,6 +57,7 @@ class MainActivity : Activity() {
     private var loading = false
     private var nowPlaying: MutableMap<String, String> = mutableMapOf()
     private var guideRequests = 0
+    private var crashReportVisible = false
 
     private val clockFormat = SimpleDateFormat("HH:mm", Locale.ROOT)
     private val clockHandler = Handler(Looper.getMainLooper())
@@ -135,7 +137,9 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         app = com.tvrongo.tv.TvroApplication.from(this)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        setContentView(buildContentView())
+        showCrashReportIfAny() ?: run {
+            setContentView(buildContentView())
+        }
         sidebar.adapter = sidebarAdapter
         sidebar.onItemClickListener = AdapterView.OnItemClickListener { _, _, position, _ ->
             selectEntry(position)
@@ -151,7 +155,59 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (crashReportVisible) return
         channelAdapter.notifyDataSetChanged()
+    }
+
+    /**
+     * Dacă rularea anterioară s-a încheiat cu o eroare, o afișăm pe tot ecranul
+     * (în loc de interfața normală) și oferim posibilitatea de a continua.
+     */
+    private fun showCrashReportIfAny(): Boolean {
+        val report = CrashLog.read(this)
+        if (report.isBlank()) return false
+        crashReportVisible = true
+        val scroll = android.widget.ScrollView(this)
+        scroll.isFocusable = true
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20.dp(), 20.dp(), 20.dp(), 20.dp())
+        }
+        box.addView(TextView(this).apply {
+            text = "Aplicația s-a închis neașteptat. Mai jos este motivul:"
+            textSize = 16f
+            setTextColor(0xFFFFD166.toInt())
+        })
+        box.addView(TextView(this).apply {
+            text = report
+            textSize = 12f
+            setTextColor(0xFFFF6B6B.toInt())
+            typeface = android.graphics.Typeface.MONOSPACE
+            setTextIsSelectable(true)
+        })
+        box.addView(TextView(this).apply {
+            text = "Apasă OK pentru a continua (jurnalul se șterge)."
+            textSize = 15f
+            setTextColor(0xFF7FD8BE.toInt())
+            setPadding(0, 12.dp(), 0, 0)
+        })
+        scroll.addView(box)
+        scroll.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+                true
+            } else if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+                && event.action == KeyEvent.ACTION_UP) {
+                CrashLog.clear(this@MainActivity)
+                crashReportVisible = false
+                setContentView(buildContentView())
+                true
+            } else {
+                false
+            }
+        }
+        setContentView(scroll)
+        scroll.requestFocus()
+        return true
     }
 
     override fun onDestroy() {

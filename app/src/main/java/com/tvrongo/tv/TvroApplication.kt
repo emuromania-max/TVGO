@@ -9,6 +9,7 @@ import com.tvrongo.tv.data.TvronParser
 import com.tvrongo.tv.db.ReminderStore
 import com.tvrongo.tv.notify.NotificationHelper
 import com.tvrongo.tv.notify.ReminderManager
+import com.tvrongo.tv.util.CrashLog
 import com.tvrongo.tv.util.Favorites
 import com.tvrongo.tv.util.ImageLoader
 
@@ -32,6 +33,7 @@ class TvroApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        CrashLog.install(this)
         notifications.ensureChannel()
         reminderStore.clearPast(System.currentTimeMillis())
     }

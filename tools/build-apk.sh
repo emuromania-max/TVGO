@@ -59,8 +59,11 @@ DEX_OUT="$BUILD/dex"
 APK_UNSIGNED="$BUILD/base-unsigned.apk"
 APK="$DIST/TVRON-GO-TV-debug.apk"
 
-rm -rf "$BUILD" "$DIST"
+# Distrugem doar directorul temporar de build, nu tot dist/: în dist/ pot sta
+# și alte APK-uri (de ex. varianta v1.7 pentru Android TV).
+rm -rf "$BUILD"
 mkdir -p "$GEN" "$KOTLIN_OUT" "$R_OUT" "$DEX_OUT" "$DIST"
+rm -f "$APK" "$APK.idsig"
 
 SRC="$ROOT/app/src/main"
 RES="$SRC/res"
