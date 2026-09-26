@@ -14,17 +14,20 @@ for tool in "$JAVA" "$ECJ" "$ANDROID_JAR" "$D8" "$APKSIGNER" "$KEYSTORE"; do
         exit 1
     fi
 done
+rm -rf "$WORK/classes" "$WORK/dex"
 mkdir -p "$WORK/stub-src/com/tvrongo/app/ui" "$WORK/classes" "$WORK/dex"
 cp tools/original-player/PlayerActivity.java.stub "$WORK/stub-src/com/tvrongo/app/ui/PlayerActivity.java"
 echo '==> Compilez selectorul (stub-ul clasei mama nu intra in APK)'
 "$JAVA" -jar "$ECJ" -source 1.8 -target 1.8 -encoding UTF-8 \
     -classpath "$ANDROID_JAR" -d "$WORK/classes" \
     "$WORK/stub-src/com/tvrongo/app/ui/PlayerActivity.java" \
-    tools/original-player/ServerPlayerActivity.java
+    tools/original-player/ServerPlayerActivity.java \
+    tools/original-player/SiteServers.java
+mapfile -t EXTENSION_CLASSES < <(find "$WORK/classes/com/tvrongo/app/ui" \
+    \( -name 'ServerPlayerActivity*.class' -o -name 'SiteServers.class' -o -name 'SiteServers$*.class' \) | sort)
 "$JAVA" -cp "$D8" com.android.tools.r8.D8 --min-api 24 \
     --lib "$ANDROID_JAR" --classpath "$WORK/classes" --output "$WORK/dex" \
-    "$WORK/classes/com/tvrongo/app/ui/ServerPlayerActivity.class" \
-    "$WORK/classes/com/tvrongo/app/ui/ServerPlayerActivity\$1.class"
+    "${EXTENSION_CLASSES[@]}"
 echo '==> Clonare original + redirect player'
 python3 tools/patch-original-player.py --original "$BASE" \
     --extension-dex "$WORK/dex/classes.dex" --out "$WORK/unsigned.apk"

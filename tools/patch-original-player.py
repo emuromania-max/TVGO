@@ -62,8 +62,8 @@ def patch_manifest(blob):
     version = xml.attr(manifest, 'versionCode', NS)
     version.raw_value = NO_ENTRY
     version.data_type = TYPE_INT_DEC
-    version.data = 9  # v1.7 are versionCode 8; adb install -r poate face update
-    put_attr(xml, manifest, 'versionName', '1++')
+    version.data = 10  # mai mare decat v1++ initial (9), permite adb install -r
+    put_attr(xml, manifest, 'versionName', '1++.1')
     return xml.encode()
 
 

@@ -8,82 +8,125 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.HorizontalScrollView;
+import android.webkit.CookieManager;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/**
- * Extensie mica peste playerul TVRON GO v1.7: pastram ExoPlayer, grila si
- * resolverul originale. Candidatii gasiti de resolver sunt afisati in topBar.
- * Folosim reflectie doar pentru membrii privati ai propriei aplicatii; codul
- * de redare si descarcare a serverelor ramane cel din APK-ul de baza.
- */
+/** Extinde playerul original, fara sa inlocuiasca ExoPlayer sau catalogul. */
 public class ServerPlayerActivity extends PlayerActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final List<Object> visible = new ArrayList<>();
-    private LinearLayout serverRow;
-    private TextView message;
-    private int selectedNumber = Integer.MIN_VALUE;
-    private boolean stopped;
+    private final List<SiteServers.Option> siteOptions = new ArrayList<>();
+    private final List<Object> nativeOptions = new ArrayList<>();
+    private TextView dropdown;
+    private View video;
+    private FrameLayout webOverlay;
+    private WebView web;
+    private boolean destroyed;
+    private boolean discoveryFinished;
+    private String channelUrl;
     private int pollCount;
 
-    @Override protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        channelUrl = getIntent().getStringExtra("channel_url");
         try {
             Object binding = field(PlayerActivity.class, this, "b");
             LinearLayout top = (LinearLayout) field(binding.getClass(), binding, "topBar");
             TextView title = (TextView) field(binding.getClass(), binding, "channelTitle");
-            // Castigam loc in bara EXISTENTA, fara sa modificam layout-ul XML.
+            video = (View) field(binding.getClass(), binding, "playerView");
             LinearLayout.LayoutParams titleParams = (LinearLayout.LayoutParams) title.getLayoutParams();
             titleParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
             titleParams.weight = 0;
-            title.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * .28f));
+            title.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * .36f));
             title.setLayoutParams(titleParams);
 
-            serverRow = new LinearLayout(this);
-            serverRow.setOrientation(LinearLayout.HORIZONTAL);
-            serverRow.setGravity(Gravity.CENTER_VERTICAL);
-            message = new TextView(this);
-            message.setText("Se caută serverele…");
-            message.setTextColor(Color.LTGRAY);
-            message.setTextSize(13);
-            serverRow.addView(message);
-            HorizontalScrollView scroll = new HorizontalScrollView(this);
-            scroll.setHorizontalScrollBarEnabled(false);
-            scroll.setFillViewport(false);
-            scroll.addView(serverRow);
-            LinearLayout.LayoutParams slot = new LinearLayout.LayoutParams(0, dp(44), 1);
+            dropdown = new TextView(this);
+            dropdown.setText("Servere: se caută… ▾");
+            dropdown.setTextSize(15);
+            dropdown.setTextColor(Color.WHITE);
+            dropdown.setGravity(Gravity.CENTER);
+            dropdown.setPadding(dp(12), dp(6), dp(12), dp(6));
+            dropdown.setFocusable(true);
+            dropdown.setClickable(true);
+            dropdown.setBackground(background(false));
+            dropdown.setOnFocusChangeListener((view, focused) -> view.setBackground(background(focused)));
+            dropdown.setOnClickListener(view -> showServers());
+            LinearLayout.LayoutParams slot = new LinearLayout.LayoutParams(0, dp(42), 1);
             slot.leftMargin = dp(10);
-            top.addView(scroll, top.indexOfChild(title) + 1, slot);
-            handler.post(poll);
+            top.addView(dropdown, top.indexOfChild(title) + 1, slot);
+            handler.post(pollOriginal);
+            discoverSite();
         } catch (Exception e) {
-            Toast.makeText(this, "Selectorul de servere nu este disponibil", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Meniul de servere nu a putut fi afișat", Toast.LENGTH_SHORT).show();
         }
     }
 
-    // In original lista este atribuita asincron, pe thread-ul UI. O citim pe
-    // thread-ul UI si actualizam si dupa revenirea din background / fallback.
-    private final Runnable poll = new Runnable() {
-        @Override public void run() {
-            if (stopped || serverRow == null) return;
+    /** Nu asteptam resolverul original: acesta elimina optiunile care nu trec
+     * prin regexp-ul vechi din player.php, chiar daca merg in browser. */
+    private void discoverSite() {
+        new Thread(() -> {
+            List<SiteServers.Option> found = new ArrayList<>();
             try {
-                Object value = field(PlayerActivity.class, ServerPlayerActivity.this, "candidates");
-                if (value instanceof List) {
-                    List<?> fresh = (List<?>) value;
-                    if (!sameCandidates(fresh)) render(fresh);
-                    if (fresh.isEmpty() && pollCount > 20) {
-                        message.setText("Nu sunt servere disponibile");
+                if (channelUrl != null && channelUrl.startsWith("https://tvron.me/")) {
+                    String page = fetch(channelUrl, "https://tvron.me/");
+                    String id = SiteServers.embedId(page);
+                    if (id != null) {
+                        String embed = fetch("https://tvron.me/embed_player.php?id=" + id, channelUrl);
+                        found = SiteServers.parse(embed, id);
                     }
-                    // Originalul poate trece automat la urmatorul server.
-                    // Lasam selectorul vizibil si dupa esecul unui flux.
                 }
-            } catch (Exception ignored) {
-                if (pollCount > 20) message.setText("Serverele nu pot fi citite");
+            } catch (Exception ignored) { }
+            final List<SiteServers.Option> result = found;
+            handler.post(() -> {
+                if (destroyed || dropdown == null) return;
+                discoveryFinished = true;
+                siteOptions.clear();
+                siteOptions.addAll(result);
+                updateLabel();
+            });
+        }, "tvron-site-servers").start();
+    }
+
+    private String fetch(String url, String referer) throws Exception {
+        // Folosim acelasi client HTTP din aplicatia originala (User-Agent,
+        // Referer, cookie-uri / strategii de retea), nu un parser de fluxuri.
+        Class<?> api = Class.forName("com.tvrongo.app.data.TvroApiClient");
+        Object instance = api.getField("INSTANCE").get(null);
+        Object result = api.getMethod("getSmart", String.class, String.class)
+            .invoke(instance, url, referer);
+        return result instanceof String ? (String) result : "";
+    }
+
+    /** Lista originala ramane rezerva cand site-ul nu poate fi citit. */
+    private final Runnable pollOriginal = new Runnable() {
+        @Override public void run() {
+            if (destroyed || dropdown == null) return;
+            try {
+                Object raw = field(PlayerActivity.class, ServerPlayerActivity.this, "candidates");
+                if (raw instanceof List && !sameCandidates((List<?>) raw)) {
+                    nativeOptions.clear();
+                    nativeOptions.addAll((List<?>) raw);
+                    updateLabel();
+                }
+            } catch (Exception ignored) { }
+            // Resolverul original poate termina dupa ce utilizatorul a ales
+            // web. Nu lasam un al doilea flux audio pornit in spate.
+            if (webOverlay != null) {
+                releaseNative();
+                hideNativeOverlays();
             }
             pollCount++;
             handler.postDelayed(this, pollCount < 60 ? 500 : 2000);
@@ -91,79 +134,158 @@ public class ServerPlayerActivity extends PlayerActivity {
     };
 
     private boolean sameCandidates(List<?> fresh) {
-        if (fresh.size() != visible.size()) return false;
+        if (fresh.size() != nativeOptions.size()) return false;
         for (int i = 0; i < fresh.size(); i++) {
-            if (fresh.get(i) != visible.get(i)) return false;
+            if (fresh.get(i) != nativeOptions.get(i)) return false;
         }
         return true;
     }
 
-    private void render(List<?> fresh) throws Exception {
-        visible.clear();
-        visible.addAll(fresh);
-        serverRow.removeAllViews();
-        if (visible.isEmpty()) {
-            message.setText("Nu sunt servere disponibile");
-            serverRow.addView(message);
-            return;
-        }
-        int index = 0;
-        for (Object candidate : visible) {
-            final Object choice = candidate;
-            // Numarul este cel dat de site, NU pozitia in lista (pot lipsi 1/3).
-            int number = ((Number) candidate.getClass().getMethod("getServerNumber").invoke(candidate)).intValue();
-            final int serverNumber = number;
-            String label = number > 0 ? "Server " + number : "Rezervă " + (++index);
-            TextView chip = new TextView(this);
-            chip.setText(label);
-            chip.setContentDescription(label + ", selectează pentru redare");
-            chip.setTextColor(Color.WHITE);
-            chip.setTextSize(14);
-            chip.setGravity(Gravity.CENTER);
-            chip.setPadding(dp(12), dp(7), dp(12), dp(7));
-            chip.setFocusable(true);
-            chip.setClickable(true);
-            chip.setBackground(background(number == selectedNumber));
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(38));
-            params.rightMargin = dp(6);
-            serverRow.addView(chip, params);
-            chip.setOnClickListener(view -> select(choice, serverNumber, chip));
-            chip.setOnFocusChangeListener((view, focused) -> {
-                if (focused) view.setBackground(background(true));
-                else view.setBackground(background(serverNumber == selectedNumber));
-            });
-        }
+    private void updateLabel() {
+        if (dropdown == null) return;
+        if (!siteOptions.isEmpty()) dropdown.setText("Servere (" + siteOptions.size() + ") ▾");
+        else if (!nativeOptions.isEmpty()) dropdown.setText("Servere (" + nativeOptions.size() + ") ▾");
+        else dropdown.setText(discoveryFinished ? "Servere indisponibile ▾" : "Servere: se caută… ▾");
     }
 
-    private void select(Object candidate, int number, TextView chip) {
+    private void showServers() {
+        PopupMenu menu = new PopupMenu(this, dropdown);
+        if (!siteOptions.isEmpty()) {
+            // Site-ul decide cate sunt: 2 pe Sport Extra, pana la 4 pe altele.
+            for (int i = 0; i < siteOptions.size(); i++)
+                menu.getMenu().add(0, i, i, siteOptions.get(i).label());
+            menu.setOnMenuItemClickListener(item -> {
+                chooseSite(siteOptions.get(item.getItemId()));
+                return true;
+            });
+        } else if (!nativeOptions.isEmpty()) {
+            for (int i = 0; i < nativeOptions.size(); i++) {
+                int number = number(nativeOptions.get(i));
+                menu.getMenu().add(0, i, i, number > 0 ? "Server " + number : "Rezervă " + (i + 1));
+            }
+            menu.setOnMenuItemClickListener(item -> {
+                Object candidate = nativeOptions.get(item.getItemId());
+                selectNative(candidate);
+                dropdown.setText(item.getTitle() + " ▾");
+                return true;
+            });
+        } else {
+            Toast.makeText(this, discoveryFinished ? "Site-ul nu a trimis servere" : "Se caută serverele…", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        menu.show();
+    }
+
+    private int number(Object candidate) {
+        try { return ((Number) candidate.getClass().getMethod("getServerNumber").invoke(candidate)).intValue(); }
+        catch (Exception ignored) { return 0; }
+    }
+
+    private void chooseSite(SiteServers.Option option) {
+        dropdown.setText(option.label() + " ▾");
+        // Alegerea manuala incarca playerul WEB al serverului exact ca pe site.
+        // Un flux HLS gasit de resolverul vechi poate fi expirat chiar daca
+        // serverul selectat functioneaza in browser (ex. Sport Extra 2).
+        openSitePlayer(option);
+    }
+
+    private boolean selectNative(Object candidate) {
         try {
-            // play(StreamCandidate) este metoda privata din playerul original:
-            // reconfigureaza ExoPlayer, headerele HTTP si fallback-ul.
             Method play = PlayerActivity.class.getDeclaredMethod("play", candidate.getClass());
             play.setAccessible(true);
-            // Permite reselectarea unui server marcat anterior ca esuat de
-            // fallback-ul automat al originalului.
             Object tried = field(PlayerActivity.class, this, "triedServers");
             if (tried instanceof java.util.Set) ((java.util.Set<?>) tried).clear();
             play.invoke(this, candidate);
-            selectedNumber = number;
-            for (int i = 0; i < serverRow.getChildCount(); i++) {
-                View view = serverRow.getChildAt(i);
-                if (view instanceof TextView) view.setBackground(background(view == chip));
-            }
-            Toast.makeText(this, "Se încarcă " + chip.getText(), Toast.LENGTH_SHORT).show();
+            return true;
         } catch (Exception e) {
-            Toast.makeText(this, "Serverul nu a putut fi pornit", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Redarea nativă a eșuat", Toast.LENGTH_SHORT).show();
+            return false;
         }
     }
 
-    private GradientDrawable background(boolean active) {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(active ? Color.rgb(15, 80, 75) : Color.rgb(30, 40, 55));
-        shape.setCornerRadius(dp(7));
-        shape.setStroke(dp(2), active ? Color.rgb(0, 229, 199) : Color.rgb(90, 105, 120));
-        return shape;
+    private void openSitePlayer(SiteServers.Option option) {
+        closeWeb();
+        releaseNative();
+        webOverlay = new FrameLayout(this);
+        webOverlay.setBackgroundColor(Color.BLACK);
+        web = new WebView(this);
+        web.setBackgroundColor(Color.BLACK);
+        web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setMediaPlaybackRequiresUserGesture(false);
+        web.getSettings().setAllowFileAccess(false);
+        web.getSettings().setAllowContentAccess(false);
+        web.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        web.setWebChromeClient(new WebChromeClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String scheme = request.getUrl().getScheme();
+                return !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme));
+            }
+        });
+        webOverlay.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        TextView close = new TextView(this);
+        close.setText("✕ Închide playerul web");
+        close.setTextColor(Color.WHITE);
+        close.setTextSize(15);
+        close.setPadding(dp(12), dp(9), dp(12), dp(9));
+        close.setFocusable(true);
+        close.setBackground(background(false));
+        close.setOnClickListener(view -> {
+            closeWeb();
+            restartNative();
+        });
+        FrameLayout.LayoutParams closeParams = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
+        closeParams.setMargins(dp(8), dp(8), dp(8), dp(8));
+        webOverlay.addView(close, closeParams);
+        // PlayerView este un FrameLayout: suprapunem WebView-ul doar peste video,
+        // fara a reutiliza LayoutParams din ConstraintLayout (ar strica layout-ul).
+        ((ViewGroup) video).addView(webOverlay, new FrameLayout.LayoutParams(-1, -1));
+        hideNativeOverlays();
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Referer", "https://tvron.me/embed_player.php?id=" + option.playerId);
+        web.loadUrl(option.playerUrl(), headers);
+        close.requestFocus();
+    }
+
+    private void hideNativeOverlays() {
+        try {
+            Object binding = field(PlayerActivity.class, this, "b");
+            ((View) field(binding.getClass(), binding, "offlineOverlay")).setVisibility(View.GONE);
+            ((View) field(binding.getClass(), binding, "loadingOverlay")).setVisibility(View.GONE);
+        } catch (Exception ignored) { }
+    }
+
+    private void releaseNative() {
+        try {
+            if (field(PlayerActivity.class, this, "exoPlayer") == null) return;
+            Method release = PlayerActivity.class.getDeclaredMethod("releasePlayer");
+            release.setAccessible(true);
+            release.invoke(this);
+        } catch (Exception ignored) { }
+    }
+
+    private void restartNative() {
+        try {
+            Method start = PlayerActivity.class.getDeclaredMethod("startLoad");
+            start.setAccessible(true);
+            start.invoke(this);
+        } catch (Exception ignored) { }
+    }
+
+    private void closeWeb() {
+        if (web != null) {
+            web.stopLoading();
+            web.loadUrl("about:blank");
+            web.destroy();
+            web = null;
+        }
+        if (webOverlay != null) {
+            ((ViewGroup) video).removeView(webOverlay);
+            webOverlay = null;
+        }
     }
 
     private static Object field(Class<?> owner, Object instance, String name) throws Exception {
@@ -171,12 +293,28 @@ public class ServerPlayerActivity extends PlayerActivity {
         field.setAccessible(true);
         return field.get(instance);
     }
-
+    private GradientDrawable background(boolean focused) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(focused ? Color.rgb(15, 80, 75) : Color.rgb(30, 40, 55));
+        shape.setCornerRadius(dp(7));
+        shape.setStroke(dp(2), focused ? Color.rgb(0, 229, 199) : Color.rgb(90, 105, 120));
+        return shape;
+    }
     private int dp(int value) { return (int) (value * getResources().getDisplayMetrics().density + .5f); }
 
+    @Override public void onBackPressed() {
+        if (webOverlay != null) {
+            closeWeb();
+            restartNative();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
     @Override protected void onDestroy() {
-        stopped = true;
-        handler.removeCallbacks(poll);
+        destroyed = true;
+        handler.removeCallbacks(pollOriginal);
+        closeWeb();
         super.onDestroy();
     }
 }

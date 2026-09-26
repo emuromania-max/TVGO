@@ -26,13 +26,15 @@ assert len(base.read('classes6.dex')) == len(updated.read('classes6.dex'))
 assert hashlib.sha1(updated.read('classes6.dex')[32:]).digest() == updated.read('classes6.dex')[12:32]
 xml = Axml(updated.read('AndroidManifest.xml'))
 assert xml.value(xml.elements('manifest')[0], 'package') == 'com.tvrongo.app'
-assert xml.value(xml.elements('manifest')[0], 'versionCode') == '9'
+assert xml.value(xml.elements('manifest')[0], 'versionCode') == '10'
 actual = [x for x in xml.elements('activity') if xml.value(x, 'name') == 'com.tvrongo.app.ui.ServerPlayerActivity']
 alias = [x for x in xml.elements('activity-alias') if xml.value(x, 'name') == 'com.tvrongo.app.ui.PlayerActivity']
 assert len(actual) == len(alias) == 1
 assert xml.value(alias[0], 'targetActivity') == 'com.tvrongo.app.ui.ServerPlayerActivity'
 assert xml.nodes.index(actual[0]) < xml.nodes.index(alias[0])
-assert b'ServerPlayerActivity' in updated.read('classes8.dex')
+extension = updated.read('classes8.dex')
+assert b'ServerPlayerActivity' in extension and b'SiteServers' in extension
+assert b'SiteServersTest' not in extension
 count, errors = assembler.check_alignment('dist/tvgov1++.apk')
 assert not errors, errors
 print('OK: originalul intact (minus flag final); alias, versiune, semnatura dex, aliniere ZIP (%d intrari)' % count)
