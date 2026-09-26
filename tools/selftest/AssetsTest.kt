@@ -5,6 +5,17 @@ import com.tvrongo.tv.data.StreamResolver
 import com.tvrongo.tv.data.TvroApi
 import com.tvrongo.tv.data.TvronParser
 
+/** API care eșuează instant, ca testul să nu depindă de rețea. */
+private class OfflineApi : TvroApi() {
+    override fun fetchText(
+        url: String,
+        headers: Map<String, String>,
+        maxChars: Int,
+        connectTimeoutMs: Int,
+        readTimeoutMs: Int,
+    ) = TvroApi.Page(-1, null, "offline (test)")
+}
+
 fun main() {
     val assets = AssetsCatalog(Context())
 
@@ -41,6 +52,23 @@ fun main() {
     check("catalog din depozit", catalog.channels.size == channels.size,
         "${catalog.channels.size} vs ${channels.size}")
     check("categoriile depozitului", catalog.categories.size == categories.size)
+
+    // Lista locala trebuie sa apara instant, fara sa se atinga reteaua:
+    // daca loadCatalog() astepta site-ul, televizorul arata un ecran gol.
+    val started = System.currentTimeMillis()
+    val instant = ChannelRepository(TvroApi(), assets, TvronParser()).loadCatalog()
+    val elapsed = System.currentTimeMillis() - started
+    check("lista locala apare instant", elapsed < 500, "${elapsed}ms")
+    check("lista locala e completa", instant.channels.size == channels.size)
+
+    // Reimprospatarea are buget de timp: daca site-ul nu raspunde,
+    // intoarce null si nu blocheaza interfața.
+    val refreshStarted = System.currentTimeMillis()
+    val merged = ChannelRepository(OfflineApi(), assets, TvronParser(), refreshBudgetMs = 700L)
+        .refreshFromSite()
+    val refreshElapsed = System.currentTimeMillis() - refreshStarted
+    check("reimprospatarea respecta bugetul", refreshElapsed < 5_000,
+        "${refreshElapsed}ms, rezultat=${merged?.channels?.size}")
 
     val sample = channels.first { assets.directStreams(it.pageUrl).isNotEmpty() }
     val headers = resolver.streamHeaders(sample)

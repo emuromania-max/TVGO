@@ -1,5 +1,8 @@
 package com.tvrongo.tv.data
 
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+
 /**
  * Aduce fluxurile posibile pentru un canal, în ordinea în care merită încercate:
  *  1. serverele descoperite live în pagina de embed a site-ului
@@ -24,6 +27,13 @@ class StreamResolver(
 
     enum class Source { LIVE, ASSETS, NONE }
 
+    /**
+     * Thread-uri „daemon” pentru testarea în paralel a candidaților.
+     */
+    private val probePool = Executors.newFixedThreadPool(4) { runnable ->
+        Thread(runnable, "tvro-probe").apply { isDaemon = true }
+    }
+
     data class Resolution(
         val candidates: List<ResolvedCandidate>,
         val source: Source,
@@ -41,7 +51,7 @@ class StreamResolver(
         val log = mutableListOf<String>()
 
         fun log(message: String) {
-            log += message
+            synchronized(log) { log += message }
             onLog(message)
         }
 
@@ -50,7 +60,11 @@ class StreamResolver(
         var source = Source.NONE
 
         // ---------------------------------------------------------- 1. live
-        val page = api.fetchText(channel.pageUrl)
+        val page = api.fetchText(
+            url = channel.pageUrl,
+            connectTimeoutMs = 6_000,
+            readTimeoutMs = 10_000,
+        )
         if (!page.ok) {
             log("Pagina canalului ${channel.name}: HTTP ${page.code} ${page.error.orEmpty()}".trim())
         } else {
@@ -61,6 +75,8 @@ class StreamResolver(
                 val embed = api.fetchText(
                     url = "https://tvron.me/embed_player.php?id=$embedId",
                     headers = mapOf("Referer" to channel.pageUrl),
+                    connectTimeoutMs = 6_000,
+                    readTimeoutMs = 10_000,
                 )
                 if (!embed.ok) {
                     log("Embed player: HTTP ${embed.code} ${embed.error.orEmpty()}".trim())
@@ -103,30 +119,40 @@ class StreamResolver(
 
         // --------------------------------------------------------- 3. testare
         val probed = ordered.values.toList()
-        val working = mutableListOf<ResolvedCandidate>()
-        val untried = mutableListOf<ResolvedCandidate>()
-        var tested = 0
-        for (candidate in probed) {
-            if (tested >= MAX_PROBES || working.size >= MAX_WORKING) {
-                untried += candidate
-                continue
+        val toTest = probed.take(MAX_PROBES)
+        val untried = probed.drop(MAX_PROBES)
+
+        // Testăm candidații în paralel: unul după altul, cu 8 s timeout fiecare,
+        // ar însemna până la un minut de așteptare înainte de redare.
+        val deadline = System.currentTimeMillis() + PROBE_BUDGET_MS
+        val working = arrayOfNulls<ResolvedCandidate>(toTest.size)
+        val futures = toTest.mapIndexed { index, candidate ->
+            probePool.submit {
+                if (System.currentTimeMillis() > deadline) return@submit
+                val probe = api.probe(candidate.candidate.url, candidate.candidate.headers)
+                if (probe.ok) {
+                    working[index] = candidate
+                    log("${candidate.label}: OK (${probe.code}, ${probe.elapsedMs} ms)")
+                } else {
+                    log(
+                        "${candidate.label}: eșec " +
+                            "(HTTP ${probe.code} ${probe.contentType.orEmpty()} " +
+                            "${probe.error.orEmpty()})".trim(),
+                    )
+                }
             }
-            tested++
-            val probe = api.probe(candidate.candidate.url, candidate.candidate.headers)
-            if (probe.ok) {
-                working += candidate
-                log("${candidate.label}: OK (${probe.code}, ${probe.elapsedMs} ms)")
+        }
+        futures.forEach { future ->
+            val left = deadline - System.currentTimeMillis()
+            if (left <= 0) {
+                future.cancel(true)
             } else {
-                log(
-                    "${candidate.label}: eșec " +
-                        "(HTTP ${probe.code} ${probe.contentType.orEmpty()} ${probe.error.orEmpty()})"
-                            .trim(),
-                )
+                runCatching { future.get(left, TimeUnit.MILLISECONDS) }
             }
         }
 
         return Resolution(
-            candidates = working + untried,
+            candidates = working.filterNotNull() + untried,
             source = source,
             log = log,
         )
@@ -143,7 +169,7 @@ class StreamResolver(
         /** Câte link-uri testăm înainte să dăm drumul la redare. */
         const val MAX_PROBES = 6
 
-        /** Ne oprim din testat după atâtea linkuri funcționale. */
-        const val MAX_WORKING = 3
+        /** Cât așteptăm în total testarea candidaților. */
+        const val PROBE_BUDGET_MS = 12_000L
     }
 }

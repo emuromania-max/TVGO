@@ -14,7 +14,7 @@ import java.util.zip.GZIPInputStream
  * Referer-ul site-ului, pentru că majoritatea serverelor de flux resping
  * cererile fără aceste headere.
  */
-class TvroApi {
+open class TvroApi {
 
     /** Rezultatul descărcării unei pagini. */
     data class Page(
@@ -39,15 +39,17 @@ class TvroApi {
      * Descarcă o pagină HTML/JSON. Întoarce [Page] cu codul HTTP,
      * corpul (limitat la [maxChars]) sau motivul eșecului.
      */
-    fun fetchText(
+    open fun fetchText(
         url: String,
         headers: Map<String, String> = emptyMap(),
         maxChars: Int = 500_000,
+        connectTimeoutMs: Int = CONNECT_TIMEOUT_MS,
+        readTimeoutMs: Int = READ_TIMEOUT_MS,
     ): Page {
         val started = System.currentTimeMillis()
         var connection: HttpURLConnection? = null
         return try {
-            connection = open(url, headers)
+            connection = open(url, headers, connectTimeoutMs, readTimeoutMs)
             val code = connection.responseCode
             val charset = charsetOf(connection.getHeaderField("Content-Type"))
             val body = if (code in 200..299) {
@@ -105,10 +107,15 @@ class TvroApi {
 
     // ------------------------------------------------------------- intern
 
-    private fun open(url: String, headers: Map<String, String>): HttpURLConnection {
+    private fun open(
+        url: String,
+        headers: Map<String, String>,
+        connectTimeoutMs: Int = CONNECT_TIMEOUT_MS,
+        readTimeoutMs: Int = READ_TIMEOUT_MS,
+    ): HttpURLConnection {
         val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = CONNECT_TIMEOUT_MS
-        connection.readTimeout = READ_TIMEOUT_MS
+        connection.connectTimeout = connectTimeoutMs
+        connection.readTimeout = readTimeoutMs
         connection.instanceFollowRedirects = true
         connection.useCaches = false
         connection.setRequestProperty("User-Agent", USER_AGENT)

@@ -58,6 +58,7 @@ class MainActivity : Activity() {
     private var nowPlaying: MutableMap<String, String> = mutableMapOf()
     private var guideRequests = 0
     private var crashReportVisible = false
+    private var refreshing = false
 
     private val clockFormat = SimpleDateFormat("HH:mm", Locale.ROOT)
     private val clockHandler = Handler(Looper.getMainLooper())
@@ -442,15 +443,68 @@ class MainActivity : Activity() {
 
     // -------------------------------------------------------------- date
 
+    /**
+     * Afișează lista imediat (cea inclusă în aplicație), apoi, dacă e cazul,
+     * o reîmprospătează de pe site în fundal.
+     *
+     * Pe televizor e important ca lista să apară instant: dacă așteptăm
+     * rețeaua înainte de a desena ceva, utilizatorul vede un ecran gol și
+     * crede că aplicația nu funcționează.
+     */
     private fun loadCatalog(forceRefresh: Boolean) {
         loading = true
         emptyView.visibility = View.VISIBLE
         emptyView.text = getString(R.string.loading_channels)
         grid.visibility = View.GONE
         statusLine.text = ""
+
         Bg.compute(
             task = { app.repository.loadCatalog(forceRefresh) },
-            onResult = { result -> showCatalog(result, forceRefresh) },
+            onResult = { result ->
+                showCatalog(result, forceRefresh)
+                refreshInBackground(notifyUser = forceRefresh)
+            },
+        )
+    }
+
+    /**
+     * Reîmprospătare silențioasă: lista locală rămâne afișată, iar canalele
+     * noi apar doar dacă site-ul chiar răspunde (buget ~15 s, în paralel).
+     */
+    private fun refreshInBackground(notifyUser: Boolean) {
+        if (refreshing) return
+        refreshing = true
+        Bg.compute(
+            task = { app.repository.refreshFromSite() },
+            onResult = { merged ->
+                refreshing = false
+                when {
+                    merged == null -> {
+                        statusLine.text = "Site-ul nu a răspuns; rămâne lista inclusă în aplicație."
+                        if (notifyUser) {
+                            Toast.makeText(this, "Reîmprospătare eșuată", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+
+                    merged.channels.size != catalog?.channels?.size ->
+                        showCatalog(merged, notifyUser)
+
+                    else -> {
+                        statusLine.text = merged.note
+                        if (notifyUser) {
+                            Toast.makeText(
+                                this,
+                                merged.note ?: getString(R.string.refresh),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }
+                }
+            },
+            onError = {
+                refreshing = false
+                statusLine.text = "Reîmprospătare eșuată; lista inclusă în aplicație rămâne afișată."
+            },
         )
     }
 

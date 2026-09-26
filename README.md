@@ -273,12 +273,34 @@ dist/
    servere din `serversData`.
 3. Adaugă la coadă fluxurile HLS cunoscute din `assets/streams.json`.
 4. Testează rapid fiecare link (cerere `Range: bytes=0-4095`, maxim 6 probe,
-   se oprește după 3 care funcționează) și pornește primul care răspunde.
+   **în paralel pe 4 thread-uri**, cu un buget total de 12 s) și pornește
+   primul care răspunde.
 5. Dacă fluxul pică în timpul redării, trece automat la serverul următor;
    dacă toate pică, propune playerul web al site-ului.
 
 Serverele de flux verifică `Referer`-ul și `User-Agent`-ul, de aceea
 player-ul trimite headerele din `StreamResolver.streamHeaders()`.
+
+---
+
+## Lista apare instant, reîmprospătarea în fundal
+
+Pe televizor, un ecran gol timp de zeci de secunde arată ca și că aplicația nu
+funcționează. De aceea cele două lucruri sunt separate:
+
+| Etapă | Ce se întâmplă | Cât durează |
+|---|---|---|
+| `ChannelRepository.loadCatalog()` | citește `assets/channels_fallback.json` și desenează lista | **instant** |
+| `ChannelRepository.refreshFromSite()` | descarcă paginile de categorie în paralel (max 4), le îmbină cu lista locală | ≤ 15 s, în fundal |
+
+Dacă site-ul nu răspunde, lista inclusă în aplicație rămâne afișată și interfața
+scrie motivul în linia de stare — aplicația nu se blochează niciodată pe rețea.
+Butonul „Actualizează” forțează o reîmprospătare și arată rezultatul printr-un
+`Toast`.
+
+La fel și la redare: probe-urile pe servere rulează în paralel, cu timeout scurt
+(6 s conectare / 10 s citire pentru pagini, 8 s pentru fluxuri), deci un canal
+pornește în câteva secunde, nu în un minut.
 
 ---
 
