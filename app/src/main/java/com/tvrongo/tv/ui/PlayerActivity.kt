@@ -32,6 +32,9 @@ import com.tvrongo.tv.util.Bg
  * - fallback automat: dacă un server nu răspunde, se încearcă următorul
  * - dacă niciun server nu merge, se poate deschide playerul web al site-ului
  */
+/** Starea unui server din bara de sub video. */
+private enum class ServerState { UNKNOWN, WORKING, FAILED, CURRENT }
+
 class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPreparedListener,
     MediaPlayer.OnErrorListener, MediaPlayer.OnInfoListener, MediaPlayer.OnCompletionListener,
     MediaPlayer.OnVideoSizeChangedListener {
@@ -53,6 +56,14 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
     private var surfaceReady = false
     private var pendingStart = false
     private var destroyed = false
+
+    /** Bara cu serverele disponibile, sub video. */
+    private lateinit var serverBar: LinearLayout
+    private lateinit var serverButton: TextView
+    private lateinit var webButton: TextView
+
+    /** Starea fiecărui server: netestat, funcțional, picat, în redare. */
+    private val serverStates = mutableListOf<ServerState>()
 
     private val hideHandler = Handler(Looper.getMainLooper())
 
@@ -127,7 +138,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             )
         }
 
-        val serverButton = TvUi.chip(
+        serverButton = TvUi.chip(
             context,
             getString(R.string.change_server),
             Color.parseColor("#CC1C2734"),
@@ -139,7 +150,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             nextFocusRightId = ViewIds.playerWebButton
             setOnClickListener { switchToNextServer() }
         }
-        val webButton = TvUi.chip(
+        webButton = TvUi.chip(
             context,
             getString(R.string.open_web_player),
             Color.parseColor("#CC1C2734"),
@@ -173,6 +184,13 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             addView(guideButton)
         }
 
+        serverBar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            id = ViewIds.playerServerBar
+            visibility = View.GONE
+        }
+
         controlsView = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#66000000"))
@@ -180,7 +198,9 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             addView(topRow)
             addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
             addView(statusView)
-            addView(View(context), LinearLayout.LayoutParams(1, 16.dp()))
+            addView(View(context), LinearLayout.LayoutParams(1, 14.dp()))
+            addView(serverBar)
+            addView(View(context), LinearLayout.LayoutParams(1, 14.dp()))
             addView(bottomRow)
             id = ViewIds.playerControls
             isFocusable = false
@@ -288,9 +308,159 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
                     return@compute
                 }
                 candidateIndex = 0
+                rebuildServerBar()
+                applyProbeResults(resolution)
                 startPlayback(candidates[0])
             },
         )
+    }
+
+    /**
+     * Construiește bara de servere de sub video: câte un buton pentru fiecare
+     * server găsit, numerotat 1, 2, 3… Serverele care au răspuns la testare
+     * sunt marcate verde, cele care au picat roșu, iar cel care rulează acum
+     * este evidențiat.
+     */
+    private fun rebuildServerBar() {
+        serverStates.clear()
+        repeat(candidates.size) { serverStates += ServerState.UNKNOWN }
+        serverBar.removeAllViews()
+        if (candidates.isEmpty()) {
+            serverBar.visibility = View.GONE
+            return
+        }
+        serverBar.visibility = View.VISIBLE
+
+        candidates.indices.forEach { index ->
+            val chip = serverChip(index)
+            chip.nextFocusLeftId = if (index > 0) ViewIds.playerServerBar else View.NO_ID
+            chip.nextFocusRightId =
+                if (index < candidates.lastIndex) ViewIds.playerServerBar else View.NO_ID
+            chip.nextFocusDownId = ViewIds.playerServerButton
+            chip.nextFocusUpId = ViewIds.playerServerBar
+            chip.setOnClickListener { playServer(index) }
+            serverBar.addView(chip)
+        }
+        serverButton.nextFocusUpId = ViewIds.playerServerBar
+        webButton.nextFocusUpId = ViewIds.playerServerBar
+        refreshServerBar()
+    }
+
+    /** Un buton din bara de servere: numărul + culoarea stării. */
+    private fun serverChip(index: Int): TextView {
+        val density = resources.displayMetrics.density
+        return TextView(this).apply {
+            id = ViewIds.playerServerBar
+            text = "Server ${index + 1}"
+            textSize = 14f
+            gravity = Gravity.CENTER
+            setPadding((16 * density).toInt(), (9 * density).toInt(), (16 * density).toInt(), (9 * density).toInt())
+            isFocusable = true
+            isClickable = true
+            setOnFocusChangeListener { view, hasFocus -> view.alpha = if (hasFocus) 1f else 0.8f }
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 8f * density
+                setStroke((1.5f * density).toInt(), Color.parseColor("#33404F5A"))
+                setColor(Color.parseColor("#CC0D131A"))
+            }
+        }
+    }
+
+    /** Reîmprospătează culorile butoanelor după starea fiecărui server. */
+    private fun refreshServerBar() {
+        val accent = Color.parseColor("#FF00E5C7")
+        val density = resources.displayMetrics.density
+        for (index in 0 until serverBar.childCount) {
+            val chip = serverBar.getChildAt(index) as? TextView ?: continue
+            val state = serverStates.getOrNull(index) ?: ServerState.UNKNOWN
+            val isCurrent = index == candidateIndex
+            chip.setTextColor(
+                when (state) {
+                    ServerState.WORKING -> Color.parseColor("#FF3DDC97")
+                    ServerState.FAILED -> Color.parseColor("#FFE5484D")
+                    ServerState.CURRENT -> accent
+                    ServerState.UNKNOWN -> Color.parseColor("#FF7C8B99")
+                },
+            )
+            chip.text = buildString {
+                append("Server ")
+                append(index + 1)
+                when (state) {
+                    ServerState.WORKING -> append("  ✓")
+                    ServerState.FAILED -> append("  ✕")
+                    else -> {}
+                }
+                if (isCurrent) append("  ▶")
+            }
+            val background = chip.background as? android.graphics.drawable.GradientDrawable
+            background?.setStroke(
+                (1.5f * density).toInt(),
+                if (isCurrent) accent else Color.parseColor("#33404F5A"),
+            )
+            background?.setColor(
+                if (isCurrent) Color.parseColor("#CC0E3B36") else Color.parseColor("#CC0D131A"),
+            )
+            chip.alpha = if (isCurrent) 1f else 0.8f
+        }
+        serverView.text = if (candidates.isNotEmpty()) {
+            "Server ${candidateIndex + 1} din ${candidates.size}"
+        } else {
+            getString(R.string.stream_problem)
+        }
+    }
+
+    /** Treci direct la serverul [index]. */
+    private fun playServer(index: Int) {
+        if (index !in candidates.indices) return
+        candidateIndex = index
+        markCurrentServer()
+        startPlayback(candidates[index])
+    }
+
+    /** Marchează serverul curent ca fiind cel care rulează. */
+    private fun markCurrentServer() {
+        for (index in serverStates.indices) {
+            if (serverStates[index] == ServerState.CURRENT) serverStates[index] = ServerState.WORKING
+        }
+        if (candidateIndex in serverStates.indices) {
+            serverStates[candidateIndex] = ServerState.CURRENT
+        }
+        refreshServerBar()
+    }
+
+    /**
+     * Marchează din start serverele care au răspuns la testarea rapidă, ca
+     * utilizatorul să vadă imediat care merită încercate.
+     */
+    private fun applyProbeResults(resolution: com.tvrongo.tv.data.StreamResolver.Resolution) {
+        val okLabels = resolution.log
+            .filter { it.contains(": OK (") }
+            .map { it.substringBefore(':') }
+            .toSet()
+        if (okLabels.isEmpty()) return
+        candidates.indices.forEach { index ->
+            val label = resolution.candidates.getOrNull(index)?.label
+            if (label != null && label in okLabels && index in serverStates.indices) {
+                serverStates[index] = ServerState.WORKING
+            }
+        }
+        refreshServerBar()
+    }
+
+    /** Marchează serverul curest ca funcțional (a pornit redarea). */
+    private fun markServerWorking() {
+        if (candidateIndex in serverStates.indices) {
+            serverStates[candidateIndex] = ServerState.CURRENT
+        }
+        refreshServerBar()
+    }
+
+    /** Marchează serverul curent ca picat și trece la următorul. */
+    private fun markServerFailed() {
+        if (candidateIndex in serverStates.indices) {
+            serverStates[candidateIndex] = ServerState.FAILED
+        }
+        refreshServerBar()
     }
 
     private fun startPlayback(candidate: StreamCandidate) {
@@ -323,6 +493,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
 
     private fun onPlaybackFailure(reason: String) {
         if (destroyed) return
+        markServerFailed()
         val next = candidateIndex + 1
         if (next < candidates.size) {
             candidateIndex = next
@@ -359,6 +530,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
     override fun onPrepared(mp: MediaPlayer) {
         if (destroyed) return
         spinner.visibility = View.GONE
+        markServerWorking()
         mp.start()
         pendingStart = false
         updatePlaybackState(PlaybackState.STATE_PLAYING)
@@ -416,6 +588,10 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) {
+            // Navigare pe bara de servere de sub video.
+            if (serverBar.visibility == View.VISIBLE && handleServerBarKey(event)) {
+                return true
+            }
             when (event.keyCode) {
                 KeyEvent.KEYCODE_BACK -> {
                     if (controlsView.visibility == View.VISIBLE && player?.isPlaying == true) {
@@ -441,6 +617,33 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             }
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    /**
+     * Stânga/dreapta mută selecția pe bara de servere, OK pornește serverul
+     * selectat. Întoarce true dacă evenimentul a fost consumat aici.
+     */
+    private fun handleServerBarKey(event: KeyEvent): Boolean {
+        val focused = currentFocus ?: return false
+        if (focused.id != ViewIds.playerServerBar) return false
+        val index = serverBar.indexOfChild(focused)
+        when (event.keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                val next = index + if (event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) 1 else -1
+                if (next in 0 until serverBar.childCount) {
+                    serverBar.getChildAt(next)?.requestFocus()
+                    return true
+                }
+            }
+
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                if (index in candidates.indices) {
+                    playServer(index)
+                    return true
+                }
+            }
+        }
+        return false
     }
 
     private fun openWebPlayer() {

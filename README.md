@@ -283,6 +283,32 @@ dist/
 Serverele de flux verifică `Referer`-ul și `User-Agent`-ul, de aceea
 player-ul trimite headerele din `StreamResolver.streamHeaders()`.
 
+### Bara de servere sub video
+
+În player, sub imagine, apare o bară cu toate serverele găsite pentru canalul
+respectiv: **Server 1, Server 2, Server 3…** câte există.
+
+Fiecare buton arată starea serverului:
+
+| Marcaj | Înseamnă |
+|---|---|
+| `Server 3 ▶` | serverul care rulează acum |
+| `Server 2 ✓` | a răspuns la testarea rapidă, e gata de folosit |
+| `Server 1 ✕` | a picat la testare |
+| `Server 5` | netestat (prea multe servere, s-a atins limita de probe) |
+
+Navigare cu telecomanda:
+
+* **stânga / dreapta** — muți selecția pe bara de servere
+* **OK** — pornești serverul selectat
+* **sus / jos** — treci între bară și butoanele de jos (Schimbă serverul,
+  Player web, Ghid TV)
+
+Serverele se testează **în paralel**, pe 4 thread-uri, cu un buget de 12 s, iar
+limita a crescut de la 6 la **10 servere** testate pe canal. Ordinea de încercare
+rămâne aceeași: întâi serverele live de pe site, apoi fluxurile cunoscute din
+aplicație.
+
 ### Surse fixate pentru anumite canale
 
 Pentru PRO TV se știe, din folosire, că pe tvron.me funcționează doar

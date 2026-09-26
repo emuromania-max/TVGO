@@ -179,8 +179,13 @@ class StreamResolver(
     )
 
     companion object {
-        /** Câte link-uri testăm înainte să dăm drumul la redare. */
-        const val MAX_PROBES = 6
+        /**
+         * Câte link-uri testăm înainte să dăm drumul la redare.
+         *
+         * Ridicat la 10: site-ul poate oferi până la 4 servere live, plus
+         * fluxurile cunoscute din aplicație, și le testăm pe toate în paralel.
+         */
+        const val MAX_PROBES = 10
 
         /** Cât așteptăm în total testarea candidaților. */
         const val PROBE_BUDGET_MS = 12_000L

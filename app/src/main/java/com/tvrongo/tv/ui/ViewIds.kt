@@ -20,4 +20,5 @@ object ViewIds {
     val playerServerButton: Int = View.generateViewId()
     val playerWebButton: Int = View.generateViewId()
     val guideReminderButton: Int = View.generateViewId()
+    val playerServerBar: Int = View.generateViewId()
 }
