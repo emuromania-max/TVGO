@@ -138,9 +138,12 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         app = com.tvrongo.tv.TvroApplication.from(this)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        showCrashReportIfAny() ?: run {
-            setContentView(buildContentView())
+        // Daca rularea anterioara s-a incheiat cu o eroare, afisam doar raportul:
+        // `sidebar` si `grid` nu sunt initializate in acest caz, deci nu le atingem.
+        if (showCrashReportIfAny()) {
+            return
         }
+        setContentView(buildContentView())
         sidebar.adapter = sidebarAdapter
         sidebar.onItemClickListener = AdapterView.OnItemClickListener { _, _, position, _ ->
             selectEntry(position)
