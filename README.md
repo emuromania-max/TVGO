@@ -395,6 +395,20 @@ originalul — de aceea are aceeași ordine de mărime:
 Pachetul e `com.tvrongo.tv`, deci se instalează **alături** de original și nu îl
 înlocuiește pe televizor.
 
+### Merge și pe telefon și pe televizor
+
+| Ce | Valoare în manifest | Efect |
+|---|---|---|
+| `uses-feature android.software.leanback` | `required="false"` | nu cere Leanback → **se instalează pe telefon** |
+| `uses-feature android.hardware.touchscreen` | `required="false"` | nu cere ecran tactil → **se instalează pe TV** |
+| categorii lansator | `LAUNCHER` + `LEANBACK_LAUNCHER` | apare **în ambele lansatoare** |
+| `android:banner` | banner 320×180 | apare în lista de aplicații de pe TV |
+| `android:screenOrientation` | `sensorLandscape` pe toate cele 5 activități | pe telefon pornește landscape, ca pe TV |
+
+Practic: pe TV se folosește cu telecomanda (D-pad + OK), pe telefon merge și
+prin touch — toate vederile sunt `focusable` și `clickable`. Interfața e
+însă gândită pentru ecran lat și telecomandă, de aceea e blocată în landscape.
+
 ### Alinierea la 4 octeți (obligatorie de la Android 11)
 
 De la API 30, `resources.arsc` trebuie să fie **necomprimat și aliniat la 4

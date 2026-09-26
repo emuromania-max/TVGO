@@ -37,8 +37,13 @@ APP_LABEL = 'RoTvEm'
 BANNER_RES = 0x7F08005D
 
 PACKAGE = 'com.tvrongo.tv'
-VERSION_CODE = 19
-VERSION_NAME = '1.9'
+VERSION_CODE = 20
+VERSION_NAME = '1.10'
+
+# android:screenOrientation (0x0101001e), valoarea sensorLandscape = 6.
+# Pe telefon aplicatia pornește landscape, ca pe televizor; pe TV nu schimba nimic.
+ORIENTATION_ATTR = 0x0101001E
+ORIENTATION_SENSOR_LANDSCAPE = 6
 
 MAIN_ACTION = 'android.intent.action.MAIN'
 LAUNCHER = 'android.intent.category.LAUNCHER'
@@ -189,6 +194,10 @@ def patch(data):
     print('  elemente scoase din <application>: %d' % (close_index - open_index - 1))
 
     # --- activitățile noastre ---------------------------------------------
+    # Orientarea landscape pe toate activitățile: interfața e desenată pentru
+    # telecomandă și ecran lat, iar pe telefon ar arăta stramb în portret.
+    add_res_id(axml, 'screenOrientation', ORIENTATION_ATTR)
+
     nodes = []
     for cls, exported, kind in ACTIVITIES:
         attrs = [('name', cls, 'str'), ('exported', exported, 'bool'),
@@ -200,7 +209,10 @@ def patch(data):
                 *make(axml, 'category', [('name', LEANBACK, 'str')]),
                 *make(axml, 'category', [('name', LAUNCHER, 'str')]),
             ])
-        nodes += make(axml, 'activity', attrs, children)
+        activity = make(axml, 'activity', attrs, children)
+        set_attr(axml, activity[0], 'screenOrientation',
+                 ORIENTATION_SENSOR_LANDSCAPE, TYPE_INT_DEC)
+        nodes += activity
 
     # Receiver-e: BootReceiver are două acțiuni, deci le grupăm.
     grouped = {}
