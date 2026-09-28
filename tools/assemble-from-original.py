@@ -154,6 +154,7 @@ def main():
     parser.add_argument('--original', required=True, help='APK-ul original TVRON GO v1.7')
     parser.add_argument('--out', required=True, help='APK-ul de ieșire (nesemnat)')
     parser.add_argument('--banner', help='PNG 320x180 pus peste o resursă drawable nefolosită')
+    parser.add_argument('--assets', help='director cu assets care înlocuiesc assets-urile originale')
     args = parser.parse_args()
 
     original = zipfile.ZipFile(args.original)
@@ -178,6 +179,19 @@ def main():
             and not n.startswith('kotlin/')
             and not n.startswith('okhttp3/')
             and n != 'DebugProbesKt.bin']
+
+    # Assets-urile din repo au prioritate: fără ele, în APK rămâne lista de
+    # fluxuri din original, iar sursele noi (mirror-uri) nu ajung la utilizator.
+    overrides = {}
+    if args.assets:
+        for dirpath, _dirs, files in os.walk(args.assets):
+            for name in sorted(files):
+                full = os.path.join(dirpath, name)
+                arc = 'assets/' + os.path.relpath(full, args.assets).replace(os.sep, '/')
+                with open(full, 'rb') as handle:
+                    overrides[arc] = handle.read()
+        keep = [n for n in keep if n not in overrides]
+        print('    assets înlocuite din repo: %s' % ', '.join(sorted(overrides)))
 
     banner = None
     banner_files = [n for n in keep if n.endswith('/' + BANNER_RESOURCE)]
@@ -204,6 +218,10 @@ def main():
     for name in keep:
         info = original.getinfo(name)
         entries.append((name, original.read(name), info.compress_type == zipfile.ZIP_STORED))
+
+    # 5b. Assets-urile noi sau modificate din repo.
+    for name in sorted(overrides):
+        entries.append((name, overrides[name], True))
 
     # 6. Banner-ul, în locul resursei pe care am înlocuit-o.
     if banner is not None:

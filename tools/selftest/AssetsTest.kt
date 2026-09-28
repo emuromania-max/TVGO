@@ -39,7 +39,32 @@ fun main() {
     check("intrări de flux", streams.isNotEmpty(), "obținut=${streams.size}")
     val totalLinks = streams.values.sumOf { it.size }
     println("     (${streams.size} pagini, $totalLinks link-uri)")
-    check("toate link-urile sunt https", streams.values.flatten().all { it.startsWith("https://") })
+    // Unele oglinzi publice există doar pe HTTP (panoul care servește PRO TV HD).
+    // Sunt acceptate explicit, cu numele gazdei, nu accidental.
+    val httpAllowedHosts = setOf("eb4b8dcf.kablakaka.ru")
+    val httpLinks = streams.values.flatten().filter { !it.startsWith("https://") }
+    check(
+        "link-urile sunt https sau oglinzi http cunoscute",
+        httpLinks.all { url -> httpAllowedHosts.any { host -> url.startsWith("http://$host/") } },
+        "neacceptate: ${httpLinks.filterNot { url -> httpAllowedHosts.any { host -> url.startsWith("http://$host/") } }}",
+    )
+    if (httpLinks.isNotEmpty()) println("     (${httpLinks.size} oglinzi http acceptate)")
+
+    println("== PRO TV: surse multiple, ordonate după stabilitate ==")
+    val proTvChannel = channels.firstOrNull { it.name == "PRO TV" }
+    check("PRO TV există în catalog", proTvChannel != null)
+    val proTvStreams = assets.directStreams(proTvChannel!!.pageUrl)
+    check("PRO TV are cel puțin 3 surse", proTvStreams.size >= 3, "obținut=${proTvStreams.size}")
+    check(
+        "prima sursă PRO TV e cea cu fereastră mare (kablakaka)",
+        proTvStreams.firstOrNull()?.contains("kablakaka") == true,
+        "obținut=${proTvStreams.firstOrNull()}",
+    )
+    check("PRO TV are rezervă pe dokagents 2pro", proTvStreams.any { it.contains("/2pro/") })
+    check(
+        "PRO TV folosește rezervele din aplicație înaintea serverelor site-ului",
+        "pro-tv-hd-live" in StreamResolver.ASSETS_FIRST,
+    )
 
     val withKnown = channels.count { assets.directStreams(it.pageUrl).isNotEmpty() }
     check("cel puțin jumătate din canale au flux cunoscut",

@@ -55,7 +55,12 @@ class StreamResolver(
             onLog(message)
         }
 
-        val ordered = LinkedHashMap<String, ResolvedCandidate>()
+        // Serverele de pe site și fluxurile din aplicație se adună separat,
+        // apoi se așază în ordinea de încercare: pe site primează serverele
+        // lui, dar la canalele unde știm că rezervele din aplicație sunt mai
+        // stabile (fereastră live mai mare), acestea se încearcă primele.
+        val fromSite = LinkedHashMap<String, ResolvedCandidate>()
+        val fromAssets = LinkedHashMap<String, ResolvedCandidate>()
         var servers = mutableListOf<ServerOption>()
         var source = Source.NONE
 
@@ -88,7 +93,7 @@ class StreamResolver(
                         servers += preferredServers(channel, found)
                         source = Source.LIVE
                         found.forEach { option ->
-                            ordered[option.url] = ResolvedCandidate(
+                            fromSite[option.url] = ResolvedCandidate(
                                 label = "Server ${option.number}",
                                 candidate = StreamCandidate(
                                     url = option.url,
@@ -106,15 +111,24 @@ class StreamResolver(
         // --------------------------------------------------------- 2. assets
         val known = assets.directStreams(channel.pageUrl)
         known.forEachIndexed { index, url ->
-            if (ordered.containsKey(url)) return@forEachIndexed
-            ordered[url] = ResolvedCandidate(
-                label = "Server ${servers.size + index + 1}",
+            fromAssets[url] = ResolvedCandidate(
+                label = "Rezervă ${index + 1}",
                 candidate = StreamCandidate(url = url, headers = streamHeaders(channel)),
             )
         }
         if (servers.isEmpty() && known.isNotEmpty() && source == Source.NONE) {
             source = Source.ASSETS
             log("Folosesc fluxurile cunoscute din aplicație (${known.size}).")
+        }
+
+        val ordered = LinkedHashMap<String, ResolvedCandidate>()
+        if (channel.key in ASSETS_FIRST) {
+            log("Pentru ${channel.name} încerc întâi rezervele din aplicație (${fromAssets.size}).")
+            fromAssets.forEach { (url, candidate) -> ordered[url] = candidate }
+            fromSite.forEach { (url, candidate) -> if (!ordered.containsKey(url)) ordered[url] = candidate }
+        } else {
+            fromSite.forEach { (url, candidate) -> ordered[url] = candidate }
+            fromAssets.forEach { (url, candidate) -> if (!ordered.containsKey(url)) ordered[url] = candidate }
         }
 
         // --------------------------------------------------------- 3. testare
@@ -225,5 +239,18 @@ class StreamResolver(
             // PRO TV: pe tvron.me doar serverele 2 și 4 merg.
             "pro-tv-hd-live" to setOf(2, 4),
         )
+
+        /**
+         * Canale pentru care rezervele din aplicație (`assets/streams.json`)
+         * se încearcă **înaintea** serverelor de pe site.
+         *
+         * La PRO TV serverele site-ului sunt fluxuri „mono”, cu fereastră de
+         * doar ~25 s (5 segmente × 5 s) și durate reale neuniforme; pe
+         * televizor, playerul cade repede în afara ferestrei și imaginea se
+         * blochează. Rezerva din aplicație are segmente de 10 s și o fereastră
+         * de ~40 s, deci pornește mai sigur. Dacă și ea pică, se trece automat
+         * la serverele site-ului.
+         */
+        val ASSETS_FIRST: Set<String> = setOf("pro-tv-hd-live")
     }
 }

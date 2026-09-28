@@ -37,8 +37,8 @@ APP_LABEL = 'RoTvEm'
 BANNER_RES = 0x7F08005D
 
 PACKAGE = 'com.tvrongo.tv'
-VERSION_CODE = 21
-VERSION_NAME = '1.12'
+VERSION_CODE = 22
+VERSION_NAME = '1.13'
 
 # android:screenOrientation (0x0101001e), valoarea sensorLandscape = 6.
 # Pe telefon aplicatia pornește landscape, ca pe televizor; pe TV nu schimba nimic.

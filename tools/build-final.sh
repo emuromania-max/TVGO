@@ -88,6 +88,7 @@ python3 "$ROOT/tools/assemble-from-original.py" \
     --manifest "$BUILD/AndroidManifest.xml" \
     --original "$ORIGINAL" \
     --banner "$ROOT/app/src/main/res/drawable-xhdpi/banner.png" \
+    --assets "$ROOT/app/src/main/assets" \
     --out "$BUILD/base-unsigned.apk"
 
 # ------------------------------------------------------------------ semnare

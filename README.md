@@ -40,7 +40,7 @@ cu amintiri și un ecran de diagnostică a conexiunii.
 | Fișier | Descriere |
 |---|---|
 | `dist/tvgov1++.apk` | Update al aplicației originale v1.7, dropdown cu toate serverele din site |
-| `dist/RoTvEm-debug.apk` | APK **compilat și semnat** (v1.8, 10,24 MiB), construit din originalul v1.7, gata de instalat pe Android TV |
+| `dist/RoTvEm-debug.apk` | APK **compilat și semnat** (v1.13, ~11 MiB), construit din originalul v1.7, gata de instalat pe Android TV. PRO TV are acum surse multiple și comutare automată când una se blochează |
 | `dist/TVRON-GO-TV-v1.7-leanback.apk` | TVRON GO v1.7 original, **modificat ca să apară în lista de aplicații de pe Android TV** |
 
 ### Varianta v1.7 pentru Android TV (`dist/TVRON-GO-TV-v1.7-leanback.apk`)
@@ -636,3 +636,67 @@ server, cu starea scisă pe buton (`1. RULEAZĂ ▶`, `2. merge`, `3. picat`).
 
 Scriptul `tools/apply-fixes.py` reaplică toate aceste reparații dacă sandbox-ul se
 resetează, ca să nu se piardă din nou.
+
+
+## v1.13 — PRO TV: sursa schimbată, cu rezerve și comutare automată
+
+### Ce se întâmpla
+
+PRO TV pornea și se bloca după câteva secunde. Cauza nu era internetul, ci
+sursa: fluxurile folosite erau de tip „mono”, cu **fereastră live de doar ~25 s**
+(5 segmente × 5 s, cu durate reale neuniforme). Când playerul rămâne puțin în
+urmă, segmentele pe care le cere nu mai există pe server, iar `MediaPlayer` nu
+raportează nicio eroare — imaginea rămâne înghețată la nesfârșit.
+
+Verificat cu `tools/check-streams.sh` pe un runner GitHub (care are acces la
+internet, spre deosebire de sandbox):
+
+| Sursă | Playlist | Ultimul segment | Verdict |
+|---|---|---|---|
+| `dokagents.site/live/2pro` (serverul 2 al site-ului) | avansează | **403** | inutilizabil de pe IP de datacenter |
+| `dokagents.site/live/protv` | avansează | **403** | la fel |
+| `kablakaka.ru` (PRO TV HD, din lista iptv-org) | avansează | **200**, 320 KB în 0,8 s | **folosită acum** |
+
+### Ce s-a schimbat
+
+1. **Surse multiple pentru PRO TV**, în `app/src/main/assets/streams.json`:
+   `kablakaka` (HD, segmente de 10 s, fereastră de 40 s) → `dokagents 2pro` →
+   `dokagents protv`.
+2. **Rezervele din aplicație se încearcă primele** pentru PRO TV
+   (`StreamResolver.ASSETS_FIRST`); serverele site-ului (adică `play2.php` și
+   `im88.php`, care redirectează tot către dokagents) rămân în listă, dar după
+   ele.
+3. **Testarea candidaților e serioasă** (`TvroApi.probePlaylist`): se descarcă
+   playlist-ul, se numără segmentele și se cere **ultimul segment**. Un server
+   care răspunde 200 la playlist dar dă 403 la segmente nu mai este ales, în loc
+   să „pornească” și apoi să se blocheze.
+4. **Supravegherea redării** (`PlayerActivity`): dacă poziția redării nu
+   avansează 12 s, sau buffering-ul ține 15 s, serverul curent e declarat picat
+   și se trece automat la următorul; după ce lista se termină, se
+   reîmprospătează o dată de la site. Așa, „se blochează” nu mai înseamnă
+   așteptare la nesfârșit.
+5. **Assets-urile din repo ajung în APK** (`assemble-from-original.py --assets`):
+   înainte, în arhivă rămâneau cele din APK-ul original, deci o sursă nouă
+   adăugată în repo nu ajungea niciodată la televizor.
+
+### Cum se verifică sursele (repetabil, fără televizor)
+
+```bash
+tools/check-streams.sh                                        # local, cu curl
+tools/dump-site-servers.sh https://tvron.me/pro-tv-hd-live    # ce servere are site-ul
+```
+
+Pe GitHub: **Actions → Verificare surse HLS → Run workflow**, iar raportul
+ajunge în `reports/stream-report.txt` (commit automat al botului). Așa se vede
+imediat dacă o sursă a murit și trebuie înlocuită.
+
+### Instalare
+
+```bash
+adb install -r dist/RoTvEm-debug.apk     # versionCode 22, versionName 1.13
+```
+
+APK-ul a fost construit și verificat structural (manifest, aliniere, semnătură
+v2/v3, același certificat de debug ca versiunile anterioare), iar sursa
+kablakaka a fost testată de pe un runner GitHub. Nu a fost testat pe un
+televizor fizic în acest mediu.
