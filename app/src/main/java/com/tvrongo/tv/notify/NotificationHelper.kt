@@ -22,7 +22,9 @@ class NotificationHelper(context: Context) {
 
     fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = appContext.getSystemService(NotificationManager::class.java) ?: return
+        // getSystemService(Class) cere Android 6; varianta cu nume de serviciu
+        // merge de la Android 1 și e echivalentă.
+        val manager = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         if (manager.getNotificationChannel(CHANNEL_REMINDERS) != null) return
         val channel = NotificationChannel(
             CHANNEL_REMINDERS,
@@ -62,7 +64,7 @@ class NotificationHelper(context: Context) {
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
             .build()
-        val manager = appContext.getSystemService(NotificationManager::class.java) ?: return
+        val manager = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         manager.notify(notificationId, notification)
     }
 

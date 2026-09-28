@@ -700,3 +700,54 @@ APK-ul a fost construit și verificat structural (manifest, aliniere, semnătur�
 v2/v3, același certificat de debug ca versiunile anterioare), iar sursa
 kablakaka a fost testată de pe un runner GitHub. Nu a fost testat pe un
 televizor fizic în acest mediu.
+
+
+## v1.14 — instalare pe orice televizor (cerință de Android coborâtă la 5.0)
+
+### Simptomul
+
+La instalare: **„Aplicația nu a fost instalată. Există o problemă cu pachetul.”**
+
+### Cauza
+
+APK-ul RoTvEm declara `minSdkVersion=24` (**Android 7.0**), moștenit din APK-ul
+original. Pe orice dispozitiv cu Android 5.x sau 6.x, Android refuză pachetul
+înainte măcar să îl analizeze, cu exact acest mesaj — deși aplicația ar rula.
+Fișierul era în regulă: arhivă validă, `resources.arsc` necomprimat și aliniat,
+fără intrări duplicate, semnături v1 (JAR) + v2 + v3 valide, cheie identică cu
+versiunile 1.8–1.13.
+
+### Ce s-a schimbat
+
+1. `minSdkVersion` coborât de la 24 la **21** (Android 5.0), atât în manifest
+   (`tools/patch-manifest-roTvEm.py`), cât și la compilare (`--min-api`).
+   21 este și pragul de la care Android încarcă nativ mai multe fișiere dex —
+   APK-ul are 8 (al nostru + cele 7 originale), deci sub 21 nu ar porni oricum.
+2. Două apeluri care cereau Android 6/7 au fost înlocuite:
+   - `getSystemService(NotificationManager::class.java)` (Android 6) →
+     `getSystemService(Context.NOTIFICATION_SERVICE)` (merge de la Android 1);
+   - `Map.putIfAbsent` (Android 7) → verificare `containsKey` + atribuire.
+3. Restul codului era deja protejat cu `Build.VERSION.SDK_INT`
+   (canal de notificări pe Android 8+, alarme exacte pe Android 6+/12+,
+   permisiunea de notificări pe Android 13+), iar verificarea claselor
+   compilate arată că nu mai există referințe la API-uri de Java 8.
+
+### Verificat după build
+
+```bash
+aapt2 dump badging dist/RoTvEm-debug.apk | grep -E "package|minSdkVersion"
+# package: name='com.tvrongo.tv' versionCode='23' versionName='1.14'
+# minSdkVersion:'21'
+
+apksigner verify --min-sdk-version 21 dist/RoTvEm-debug.apk
+# v1 (JAR): true, v2: true, v3: true
+```
+
+### Dacă tot nu se instalează
+
+- **Verifică fișierul descărcat**: trebuie să aibă **10,4 MiB**. Dacă are câteva
+  sute de KB, browserul a salvat pagina GitHub (repo-ul e privat, descărcarea
+  cere autentificare), nu APK-ul.
+- **Pe PC**: `adb install -r RoTvEm-1.14-debug.apk` spune codul exact al erorii
+  (`INSTALL_PARSE_FAILED_*`, `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, …).
+- O versiune RoTvEm 1.8–1.13 instalată deja se actualizează direct (aceeași cheie).

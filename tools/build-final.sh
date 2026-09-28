@@ -43,7 +43,7 @@ done
 chmod +x "$JAVA_HOME"/bin/* "$KOTLIN_HOME"/bin/* 2>/dev/null || true
 export PATH="$JAVA_HOME/bin:$KOTLIN_HOME/bin:$PATH"
 
-MIN_SDK=24
+MIN_SDK=21
 PACKAGE="com.tvrongo.tv"
 VERSION_NAME="1.8"
 
