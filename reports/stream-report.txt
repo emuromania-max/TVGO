@@ -2,18 +2,60 @@
 == Verificare surse HLS (fereastră de 12 s între probe) ==
 SURSA                                HTTP  SEG  TARGET SECVENTA       SEGMENT  KB      SEC    FARA-H VERDICT
 --------------------------------------------------------------------------------------------------------------
-PRO TV – dokagents 2pro (headere can 200   5    5      11990->11992 (+2) 403      1       0.3    403    403 (headere insuficiente)
-PRO TV – dokagents 2pro (headere tvr 200   5    5      11992->11995 (+3) 403      1       0.3    403    403 (headere insuficiente)
-PRO TV – dokagents protv (SD)      200   5    5      14924->14926 (+2) 403      1       0.3    403    403 (headere insuficiente)
-PRO TV – dokagents protv fără header 200   5    5      14926->14929 (+3) 403      1       0.3    403    403 (headere insuficiente)
-PRO TV HD – kablakaka (iptv-org)   200   4    10     1325569->1325571 (+2) 200      320     0.7    200    OK
+PRO TV – dokagents 2pro (headere can 200   5    5      12044->12046 (+2) 403      1       0.4    403    403 (headere insuficiente)
+PRO TV – dokagents 2pro (headere tvr 200   5    5      12046->12049 (+3) 403      1       0.6    403    403 (headere insuficiente)
+PRO TV – dokagents protv (SD)      200   5    5      14978->14981 (+3) 403      1       0.4    403    403 (headere insuficiente)
+PRO TV – dokagents protv fără header 200   5    5      14981->14984 (+3) 403      1       0.4    403    403 (headere insuficiente)
+PRO TV HD – kablakaka (iptv-org)   200   4    10     1325597->1325598 (+1) 200      320     0.8    200    OK
 PRO TV – hls.protv.md (Chișinău) 000   -    -      -> (+?)        -        -       -      -      HTTP 000
 PRO TV HD – oficial vid.hls.protv.ro 503   -    -      -> (+?)        -        -       -      -      HTTP 503
 PRO TV – oficial CME/Voyo          403   -    -      -> (+?)        -        -       -      -      HTTP 403
-TVR 1                                200   3    12     122861->122862 (+1) 200      5963    5.3    200    OK
-Kanal D                              200   5    5      16638->16639 (+1) 403      1       0.3    403    403 (headere insuficiente)
-Digi Sport 1                         200   5    5      16696->16698 (+2) 403      1       0.3    403    403 (headere insuficiente)
-Antena 1                             200   5    5      16672->16675 (+3) 403      1       0.3    403    403 (headere insuficiente)
+TVR 1                                200   3    12     122888->122889 (+1) 200      5467    10.3   200    OK
+Kanal D                              200   5    5      16697->16699 (+2) 403      1       0.4    403    403 (headere insuficiente)
+Digi Sport 1                         200   5    5      16752->16754 (+2) 403      1       0.4    403    403 (headere insuficiente)
+Antena 1                             200   5    5      16728->16730 (+2) 403      1       0.4    403    403 (headere insuficiente)
+PRO TV HD – kablakaka (fără headere) 200   4    10     1325612->1325614 (+2) 200      320     0.8    200    OK
+PRO TV MD – 188.138.235.61         000   -    -      -> (+?)        -        -       -      -      HTTP 000
+PRO TV MD – 78.109.108.62          000   -    -      -> (+?)        -        -       -      -      HTTP 000
+PRO TV – panel 77.89.204.105 (a00x) 000   -    -      -> (+?)        -        -       -      -      HTTP 000
+PRO TV – panel 77.89.204.105 (a01q) 000   -    -      -> (+?)        -        -       -      -      HTTP 000
+PRO TV – panel 79.114.34.202 (a02y) 000   -    -      -> (+?)        -        -       -      -      HTTP 000
+PRO TV News – stream1.protv.ro     000   -    -      -> (+?)        -        -       -      -      HTTP 000
+PRO TV – hlsrundle (2022)          000   -    -      -> (+?)        -        -       -      -      HTTP 000
 --------------------------------------------------------------------------------------------------------------
-Total: 12 surse verificate, 2 OK.
+Total: 20 surse verificate, 3 OK.
 Raport complet: /home/runner/work/TVGO/TVGO/reports/stream-report.txt
+
+== Serverele site-ului pentru canalele urmărite ==
+==================================================================
+Canal: https://tvron.me/pro-tv-hd-live
+  embed id: 94
+  serversData:
+    serversData = [{"nr":1,"file":"cGxheTIucGhw"}
+    {"nr":2,"file":"cGxheTQucGhw"}
+    {"nr":3,"file":"ZW1iZWQucGhw"}
+    {"nr":4,"file":"aW04OC5waHA"}]
+==================================================================
+Canal: https://tvron.me/cha-canald-gratis
+  embed id: 93
+  serversData:
+    serversData = [{"nr":1,"file":"cGxheTIucGhw"}
+    {"nr":2,"file":"cGxheTQucGhw"}
+    {"nr":3,"file":"aW04OC5waHA"}
+    {"nr":4,"file":"aW03Ny5waHA"}]
+==================================================================
+Canal: https://tvron.me/dgspo123
+  embed id: 46
+  serversData:
+    serversData = [{"nr":1,"file":"cGxheTIucGhw"}
+    {"nr":2,"file":"aW04OC5waHA"}
+    {"nr":3,"file":"aW03Ny5waHA"}]
+==================================================================
+Canal: https://tvron.me/antena-1-hd
+  embed id: 95
+  serversData:
+    serversData = [{"nr":1,"file":"cGxheTIucGhw"}
+    {"nr":2,"file":"cGxheTQucGhw"}
+    {"nr":3,"file":"aW04OC5waHA"}
+    {"nr":4,"file":"aW03Ny5waHA"}]
+==================================================================
