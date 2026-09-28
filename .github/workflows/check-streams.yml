@@ -1,0 +1,38 @@
+name: Verificare surse HLS
+
+# Rulează tools/check-streams.sh pe un runner GitHub (care are acces la
+# internet, spre deosebire de sandbox), ca să se vadă care surse sunt vii:
+# playlist-ul avansează și ultimul segment se descarcă (cu/fără headere).
+#
+# Se poate porni manual din fila Actions -> „Verificare surse HLS” -> Run
+# workflow, sau automat când se schimbă lista de candidați.
+
+on:
+  push:
+    branches: ["arena/**", "main"]
+    paths:
+      - "tools/check-streams.sh"
+      - "tools/stream-candidates.txt"
+      - ".github/workflows/check-streams.yml"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verifică sursele
+        run: bash tools/check-streams.sh --seconds 12 | tee stream-report.txt
+
+      - name: Rezumat în sumarul jobului
+        if: always()
+        run: |
+          {
+            echo '## Verificare surse HLS'
+            echo
+            echo '```'
+            cat stream-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
