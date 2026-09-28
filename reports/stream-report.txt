@@ -1,0 +1,19 @@
+
+== Verificare surse HLS (fereastră de 12 s între probe) ==
+SURSA                                HTTP  SEG  TARGET SECVENTA       SEGMENT  KB      SEC    FARA-H VERDICT
+--------------------------------------------------------------------------------------------------------------
+PRO TV – dokagents 2pro (headere can 200   5    5      11990->11992 (+2) 403      1       0.3    403    403 (headere insuficiente)
+PRO TV – dokagents 2pro (headere tvr 200   5    5      11992->11995 (+3) 403      1       0.3    403    403 (headere insuficiente)
+PRO TV – dokagents protv (SD)      200   5    5      14924->14926 (+2) 403      1       0.3    403    403 (headere insuficiente)
+PRO TV – dokagents protv fără header 200   5    5      14926->14929 (+3) 403      1       0.3    403    403 (headere insuficiente)
+PRO TV HD – kablakaka (iptv-org)   200   4    10     1325569->1325571 (+2) 200      320     0.7    200    OK
+PRO TV – hls.protv.md (Chișinău) 000   -    -      -> (+?)        -        -       -      -      HTTP 000
+PRO TV HD – oficial vid.hls.protv.ro 503   -    -      -> (+?)        -        -       -      -      HTTP 503
+PRO TV – oficial CME/Voyo          403   -    -      -> (+?)        -        -       -      -      HTTP 403
+TVR 1                                200   3    12     122861->122862 (+1) 200      5963    5.3    200    OK
+Kanal D                              200   5    5      16638->16639 (+1) 403      1       0.3    403    403 (headere insuficiente)
+Digi Sport 1                         200   5    5      16696->16698 (+2) 403      1       0.3    403    403 (headere insuficiente)
+Antena 1                             200   5    5      16672->16675 (+3) 403      1       0.3    403    403 (headere insuficiente)
+--------------------------------------------------------------------------------------------------------------
+Total: 12 surse verificate, 2 OK.
+Raport complet: /home/runner/work/TVGO/TVGO/reports/stream-report.txt
