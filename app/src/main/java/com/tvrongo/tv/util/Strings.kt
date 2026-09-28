@@ -34,6 +34,8 @@ object Strings {
     const val BUFFERING = "Se încarcă imaginea…"
     const val STREAM_FAILED_ALL =
         "Niciun server nu a răspuns. Poți încerca playerul web al site-ului."
+    const val STREAM_STALLED = "Fluxul s-a blocat; încerc alt server…"
+    const val RETRYING_SERVERS = "Reîmprospătez lista de servere…"
     const val OPEN_WEB_PLAYER = "Deschide playerul web"
     const val CHANGE_SERVER = "Schimbă serverul"
     const val CHANNEL_UNAVAILABLE = "Canalul nu răspunde în momentul acesta."

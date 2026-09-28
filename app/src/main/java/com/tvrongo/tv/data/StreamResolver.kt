@@ -30,7 +30,7 @@ class StreamResolver(
     /**
      * Thread-uri „daemon” pentru testarea în paralel a candidaților.
      */
-    private val probePool = Executors.newFixedThreadPool(4) { runnable ->
+    private val probePool = Executors.newFixedThreadPool(6) { runnable ->
         Thread(runnable, "tvro-probe").apply { isDaemon = true }
     }
 
@@ -124,21 +124,43 @@ class StreamResolver(
 
         // Testăm candidații în paralel: unul după altul, cu 8 s timeout fiecare,
         // ar însemna până la un minut de așteptare înainte de redare.
+        //
+        // Pentru playlist-uri (.m3u8) testarea e mai amănunțită: se descarcă
+        // playlist-ul, se numără segmentele și se cere ultimul segment. Un
+        // server care răspunde 200 la playlist dar nu mai are segmente vii
+        // (sau le dă 403 fără Referer/Origin) este exact cel care „pornește și
+        // se blochează” — de aceea nu se mai acceptă doar după codul HTTP.
         val deadline = System.currentTimeMillis() + PROBE_BUDGET_MS
         val working = arrayOfNulls<ResolvedCandidate>(toTest.size)
         val futures = toTest.mapIndexed { index, candidate ->
             probePool.submit {
                 if (System.currentTimeMillis() > deadline) return@submit
-                val probe = api.probe(candidate.candidate.url, candidate.candidate.headers)
-                if (probe.ok) {
-                    working[index] = candidate
-                    log("${candidate.label}: OK (${probe.code}, ${probe.elapsedMs} ms) ${candidate.candidate.url}")
+                val url = candidate.candidate.url
+                val headers = candidate.candidate.headers
+                if (url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+                    val playlist = api.probePlaylist(url, headers)
+                    if (playlist.ok) {
+                        working[index] = candidate
+                        log(
+                            "${candidate.label}: OK (${playlist.segments} segmente × " +
+                                "${playlist.targetDuration} s = ${playlist.windowSeconds} s fereastră, " +
+                                "segment HTTP ${playlist.segmentCode}) $url",
+                        )
+                    } else {
+                        log("${candidate.label}: eșec (${playlist.error.orEmpty()}) $url".trim())
+                    }
                 } else {
-                    log(
-                        "${candidate.label}: eșec " +
-                            "(HTTP ${probe.code} ${probe.contentType.orEmpty()} " +
-                            "${probe.error.orEmpty()}) ${candidate.candidate.url}".trim(),
-                    )
+                    val probe = api.probe(url, headers)
+                    if (probe.ok) {
+                        working[index] = candidate
+                        log("${candidate.label}: OK (${probe.code}, ${probe.elapsedMs} ms) $url")
+                    } else {
+                        log(
+                            "${candidate.label}: eșec " +
+                                "(HTTP ${probe.code} ${probe.contentType.orEmpty()} " +
+                                "${probe.error.orEmpty()}) $url".trim(),
+                        )
+                    }
                 }
             }
         }

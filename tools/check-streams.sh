@@ -117,8 +117,8 @@ printf '%-36s %-5s %-4s %-6s %-14s %-8s %-7s %-6s %-6s %s\n' \
     "SURSA" "HTTP" "SEG" "TARGET" "SECVENTA" "SEGMENT" "KB" "SEC" "FARA-H" "VERDICT"
 printf '%s\n' "--------------------------------------------------------------------------------------------------------------"
 
-REPORT="$ROOT/build/stream-report.txt"
-mkdir -p "$ROOT/build"
+REPORT="${REPORT:-$ROOT/reports/stream-report.txt}"
+mkdir -p "$(dirname "$REPORT")"
 {
     echo "Raport surse HLS — $(date -u '+%Y-%m-%d %H:%M UTC')"
     echo
