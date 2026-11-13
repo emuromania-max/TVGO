@@ -36,6 +36,7 @@ extension = updated.read('classes8.dex')
 assert b'ServerPlayerActivity' in extension and b'SiteServers' in extension and b'DirectHls' in extension
 assert b'ExtraSources' in extension and b'streams_extra.json' in extension and b'extra_sources.json' in extension
 assert b'2pro/mono.m3u8' in extension and b'Origin' in extension and b'Referer' in extension
+assert b'Sursa ' in extension and b'extractStreamUrls' in extension and b'player.php' in extension
 assert b'SiteServersTest' not in extension and b'ExtraSourcesTest' not in extension
 with open('app/src/main/assets/streams_extra.json', 'rb') as handle:
     assert updated.read('assets/streams_extra.json') == handle.read()

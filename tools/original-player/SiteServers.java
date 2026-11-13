@@ -82,4 +82,29 @@ public final class SiteServers {
         }
         return null;
     }
+
+    // ------------------------------------------------- URL-uri directe
+
+    private static final Pattern STREAM_URL = Pattern.compile(
+        "https?://[^\\s\"'<>\\\\]+?(?:\\.m3u8|\\.mpd|proxy\\.php\\?[^\\s\"'<>\\\\]*|stream\\.php\\?[^\\s\"'<>\\\\]*)",
+        Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Toate URL-urile de stream gasite intr-un HTML (pagina canalului, embed,
+     * player.php). Sunt sursele reale ale site-ului, numite „Sursa N” in meniu.
+     */
+    public static List<String> extractStreamUrls(String html) {
+        LinkedHashMap<String, Boolean> found = new LinkedHashMap<>();
+        if (html == null) return new ArrayList<>();
+        Matcher match = STREAM_URL.matcher(html);
+        while (match.find()) {
+            String url = match.group().trim();
+            // curatam caractere lipite de regex (virgule/paranteze de JS)
+            while (url.length() > 0 && ",)]};'\"".indexOf(url.charAt(url.length() - 1)) >= 0) {
+                url = url.substring(0, url.length() - 1);
+            }
+            if (url.startsWith("http")) found.put(url, Boolean.TRUE);
+        }
+        return new ArrayList<>(found.keySet());
+    }
 }

@@ -72,6 +72,22 @@ class TvronParser {
         return result
     }
 
+    /**
+     * Toate URL-urile de stream găsite într-un HTML (pagina canalului, embed,
+     * player.php). Sunt sursele reale ale site-ului — numerotate „Sursa N”.
+     */
+    fun extractStreamUrls(html: String): List<String> {
+        val found = LinkedHashSet<String>()
+        STREAM_URL_REGEX.findAll(html).forEach { match ->
+            var url = match.value
+            while (url.isNotEmpty() && ",)]};'\"".contains(url.last())) {
+                url = url.dropLast(1)
+            }
+            if (url.startsWith("http")) found.add(url)
+        }
+        return found.toList()
+    }
+
     // ------------------------------------------------------------- programe
 
     /**
@@ -263,6 +279,10 @@ class TvronParser {
 
     companion object {
         private val EMBED_ID_REGEX = Regex("""embed_player\.php\?id=(\d+)""")
+        private val STREAM_URL_REGEX = Regex(
+            """https?://[^\s"'<>\\]+?(?:\.m3u8|\.mpd|proxy\.php\?[^\s"'<>\\]*|stream\.php\?[^\s"'<>\\]*)""",
+            RegexOption.IGNORE_CASE,
+        )
         private val SERVERS_KEYS = listOf("serversData", "servers =", "var servers", "\"servers\"")
         private val PROGRAMS_KEYS = listOf(
             "programsData", "programList", "\"programs\"", "var programs", "programs =",

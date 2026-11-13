@@ -36,6 +36,15 @@ fun main() {
     val servers2 = parser.servers(embed2)
     check("2 servere din array-uri", servers2.size == 2, "obținut=${servers2.size}")
 
+    // Import direct din paginile site-ului: URL-uri de stream din HTML.
+    val messy = """<script>var s={file:"https://dokagents.site/live/2pro/mono.m3u8"};""" +
+        """var a='https://akamed.site/proxy.php?id=x';</script>"""
+    val extracted = parser.extractStreamUrls(messy)
+    check("URL-uri de stream extrase din HTML", extracted.size == 2, "obținut=$extracted")
+    check("m3u8 extras", extracted.any { it.endsWith("2pro/mono.m3u8") })
+    check("proxy.php extras", extracted.any { it.contains("proxy.php?id=x") })
+    check("fără URL-uri de pagină", parser.extractStreamUrls("""<a href="https://x.example/page.html">""").isEmpty())
+
     println("== 4. grila de program (JSON) ==")
     val now = System.currentTimeMillis()
     val calendar = java.util.Calendar.getInstance().apply { timeInMillis = now }

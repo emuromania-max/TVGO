@@ -43,6 +43,7 @@ public class ServerPlayerActivity extends PlayerActivity {
     private final List<SiteServers.Option> siteOptions = new ArrayList<>();
     private final List<Object> nativeOptions = new ArrayList<>();
     private final List<ExtraSources.Entry> extraOptions = new ArrayList<>();
+    private final List<ExtraSources.Entry> extractedOptions = new ArrayList<>();
     private TextView dropdown;
     private View video;
     private FrameLayout webOverlay;
@@ -91,29 +92,64 @@ public class ServerPlayerActivity extends PlayerActivity {
     }
 
     /** Nu asteptam resolverul original: acesta elimina optiunile care nu trec
-     * prin regexp-ul vechi din player.php, chiar daca merg in browser. */
+     * prin regexp-ul vechi din player.php, chiar daca merg in browser.
+     *
+     * Import din site: pe langa lista serversData, extragem TOATE URL-urile
+     * de stream din pagina canalului, din embed si din paginile player.php
+     * ale fiecarui server — acestea devin „Sursa 1, Sursa 2…” in meniu. */
     private void discoverSite() {
         new Thread(() -> {
             List<SiteServers.Option> found = new ArrayList<>();
+            List<String> direct = new ArrayList<>();
             try {
                 if (channelUrl != null && channelUrl.startsWith("https://tvron.me/")) {
                     String page = fetch(channelUrl, "https://tvron.me/");
+                    collect(direct, SiteServers.extractStreamUrls(page));
                     String id = SiteServers.embedId(page);
                     if (id != null) {
                         String embed = fetch("https://tvron.me/embed_player.php?id=" + id, channelUrl);
+                        collect(direct, SiteServers.extractStreamUrls(embed));
                         found = SiteServers.parse(embed, id);
+                        // paginile player.php ale serverelor contin URL-ul real al fluxului
+                        int limit = Math.min(found.size(), 6);
+                        for (int i = 0; i < limit; i++) {
+                            try {
+                                String player = fetch(found.get(i).playerUrl(),
+                                    "https://tvron.me/embed_player.php?id=" + id);
+                                collect(direct, SiteServers.extractStreamUrls(player));
+                            } catch (Exception ignored) { }
+                        }
                     }
                 }
             } catch (Exception ignored) { }
-            final List<SiteServers.Option> result = found;
+            // eliminam duplicatele fata de sursele deja cunoscute
+            List<String> known = new ArrayList<>();
+            for (ExtraSources.Entry entry : ExtraSources.load(
+                    this, channelUrl == null ? "" : channelUrl)) known.add(entry.url);
+            List<ExtraSources.Entry> extracted = new ArrayList<>();
+            int number = 1;
+            for (String url : direct) {
+                if (known.contains(url)) continue;
+                known.add(url);
+                extracted.add(new ExtraSources.Entry("Sursa " + number, url, false));
+                number++;
+            }
+            final List<SiteServers.Option> resultOptions = found;
+            final List<ExtraSources.Entry> resultExtracted = extracted;
             handler.post(() -> {
                 if (destroyed || dropdown == null) return;
                 discoveryFinished = true;
                 siteOptions.clear();
-                siteOptions.addAll(result);
+                siteOptions.addAll(resultOptions);
+                extractedOptions.clear();
+                extractedOptions.addAll(resultExtracted);
                 updateLabel();
             });
         }, "tvron-site-servers").start();
+    }
+
+    private void collect(List<String> into, List<String> found) {
+        for (String url : found) if (!into.contains(url)) into.add(url);
     }
 
     /** Sursele suplimentare (candidati din APK + cele adaugate de utilizator). */
@@ -174,29 +210,51 @@ public class ServerPlayerActivity extends PlayerActivity {
 
     private void updateLabel() {
         if (dropdown == null) return;
-        int total = siteOptions.size() + extraOptions.size() + nativeOptions.size();
+        int total = siteOptions.size() + extraOptions.size() + extractedOptions.size() + nativeOptions.size();
         if (total > 0) dropdown.setText("Servere (" + total + ") ▾");
         else dropdown.setText(discoveryFinished ? "Surse: niciuna — adaugă ▾" : "Servere: se caută… ▾");
+    }
+
+    /** Toate suplimentarele, in ordine: candidati/adaugate, apoi cele importate din site. */
+    private List<ExtraSources.Entry> allExtras() {
+        List<ExtraSources.Entry> all = new ArrayList<>(extraOptions);
+        all.addAll(extractedOptions);
+        return all;
     }
 
     private void showServers() {
         PopupMenu menu = new PopupMenu(this, dropdown);
         final List<Object> picks = new ArrayList<>();
+        final List<String> pickLabels = new ArrayList<>();
         int order = 0;
+        // 1. principale: serverele de pe site (Server 1, Server 2…)
         for (int i = 0; i < siteOptions.size(); i++) {
             menu.getMenu().add(1, order, order, siteOptions.get(i).label());
             picks.add(siteOptions.get(i));
+            pickLabels.add(siteOptions.get(i).label());
             order++;
         }
-        for (ExtraSources.Entry entry : extraOptions) {
-            menu.getMenu().add(2, order, order, ExtraSources.menuLabel(entry));
+        // 2. suplimentare: „Sursa 1, Sursa 2…” — candidati, adaugate de utilizator,
+        //    sau importate din site; numerotate secvential per canal.
+        List<ExtraSources.Entry> extras = allExtras();
+        for (int i = 0; i < extras.size(); i++) {
+            ExtraSources.Entry entry = extras.get(i);
+            String label = "Sursa " + (i + 1);
+            if (entry.user && entry.label != null && !entry.label.startsWith("Sursa")) {
+                label += " · " + entry.label;
+            }
+            menu.getMenu().add(2, order, order, label);
             picks.add(entry);
+            pickLabels.add(label);
             order++;
         }
+        // 3. rezervele resolverului original
         for (int i = 0; i < nativeOptions.size(); i++) {
             int number = number(nativeOptions.get(i));
-            menu.getMenu().add(3, order, order, number > 0 ? "Rezervă " + number : "Rezervă " + (i + 1));
+            String label = number > 0 ? "Rezervă " + number : "Rezervă " + (i + 1);
+            menu.getMenu().add(3, order, order, label);
             picks.add(nativeOptions.get(i));
+            pickLabels.add(label);
             order++;
         }
         boolean hasUserExtras = !ExtraSources.userEntries(this, channelUrl == null ? "" : channelUrl).isEmpty();
@@ -207,17 +265,18 @@ public class ServerPlayerActivity extends PlayerActivity {
         }
         menu.getMenu().add(4, order, order, "➕ Adaugă sursă…");
         picks.add("add");
-        if (siteOptions.isEmpty() && extraOptions.isEmpty() && nativeOptions.isEmpty()) {
+        if (siteOptions.isEmpty() && extras.isEmpty() && nativeOptions.isEmpty()) {
             Toast.makeText(this,
                 discoveryFinished ? "Nicio sursă găsită — poți adăuga una manual" : "Se caută serverele…",
                 Toast.LENGTH_SHORT).show();
         }
         menu.setOnMenuItemClickListener(item -> {
-            Object pick = picks.get(item.getItemId());
+            int index = item.getItemId();
+            Object pick = picks.get(index);
             if ("add".equals(pick)) { showAddDialog(); return true; }
             if ("delete".equals(pick)) { showDeleteDialog(); return true; }
             if (pick instanceof ExtraSources.Entry) {
-                chooseExtra((ExtraSources.Entry) pick);
+                chooseExtra((ExtraSources.Entry) pick, pickLabels.get(index));
                 return true;
             }
             if (pick instanceof SiteServers.Option) {
@@ -228,7 +287,7 @@ public class ServerPlayerActivity extends PlayerActivity {
             directExtra = null;
             closeWeb();
             selectNative(pick);
-            dropdown.setText(item.getTitle() + " ▾");
+            dropdown.setText(pickLabels.get(index) + " ▾");
             return true;
         });
         menu.show();
@@ -276,9 +335,10 @@ public class ServerPlayerActivity extends PlayerActivity {
         }
     }
 
-    /** O sursa suplimentara (adaugata sau candidat): HLS direct, apoi web. */
-    private void chooseExtra(final ExtraSources.Entry entry) {
-        dropdown.setText(entry.label + " ▾");
+    /** O sursa suplimentara (adaugata, candidat sau importata din site):
+     *  HLS direct, apoi playerul web ca rezerva. */
+    private void chooseExtra(final ExtraSources.Entry entry, String shown) {
+        dropdown.setText(shown + " ▾");
         closeWeb();
         releaseNative();
         directOption = null;
@@ -295,7 +355,7 @@ public class ServerPlayerActivity extends PlayerActivity {
                 }));
             setExoPlayer(player);
             hideNativeOverlays();
-            dropdown.setText(entry.label + " ▶ ▾");
+            dropdown.setText(shown + " ▶ ▾");
         } catch (Exception error) {
             directExtra = null;
             openWeb(entry.url, "https://tvron.me/");

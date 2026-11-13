@@ -28,6 +28,19 @@ public class SiteServersTest {
             "{\"nr\":1,\"file\":\"duplicate\"}]", "1").size() == 1, "deduplicare");
         check(SiteServers.parse("serversData=[{\"nr\":1,\"file\":\"x\"}]", "abc").isEmpty(),
             "id player invalid");
-        System.out.println("OK: descoperire site 2/4 servere, numere pastrate, codificare player.php");
+
+        // 2. extragerea URL-urilor directe din paginile site-ului (import „Sursa N”)
+        String messy = "<script>var s={file:\"https://dokagents.site/live/2pro/mono.m3u8\"};" +
+            "var a='https://akamed.site/proxy.php?id=x', b=\"https://x.example/stream.php?id=y\";" +
+            "var bad = 'https://x.example/page.html';</script>";
+        List<String> urls = SiteServers.extractStreamUrls(messy);
+        check(urls.size() == 3, "trei URL-uri de stream gasite, pagina .html exclusa, obtinut=" + urls);
+        check(urls.contains("https://dokagents.site/live/2pro/mono.m3u8"), "m3u8 extras");
+        check(urls.contains("https://akamed.site/proxy.php?id=x"), "proxy.php extras");
+        check(urls.contains("https://x.example/stream.php?id=y"), "stream.php extras");
+        check(SiteServers.extractStreamUrls("https://a.example/a.m3u8 https://a.example/a.m3u8").size() == 1,
+            "deduplicare");
+        check(SiteServers.extractStreamUrls(null).isEmpty(), "html null");
+        System.out.println("OK: descoperire site 2/4 servere, numere pastrate, codificare player.php, import URL-uri directe");
     }
 }

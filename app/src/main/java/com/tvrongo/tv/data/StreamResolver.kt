@@ -58,6 +58,9 @@ class StreamResolver(
         val ordered = LinkedHashMap<String, ResolvedCandidate>()
         var servers = mutableListOf<ServerOption>()
         var source = Source.NONE
+        var embedIdRef: String? = null
+        var embedBody = ""
+        var foundServers: List<ServerOption> = emptyList()
 
         // ---------------------------------------------------------- 1. live
         val page = api.fetchText(
@@ -69,6 +72,7 @@ class StreamResolver(
             log("Pagina canalului ${channel.name}: HTTP ${page.code} ${page.error.orEmpty()}".trim())
         } else {
             val embedId = parser.embedId(page.body.orEmpty())
+            embedIdRef = embedId
             if (embedId.isNullOrBlank()) {
                 log("Nu am găsit embed_player pe pagina canalului.")
             } else {
@@ -81,7 +85,9 @@ class StreamResolver(
                 if (!embed.ok) {
                     log("Embed player: HTTP ${embed.code} ${embed.error.orEmpty()}".trim())
                 } else {
-                    val found = parser.servers(embed.body.orEmpty())
+                    embedBody = embed.body.orEmpty()
+                    val found = parser.servers(embedBody)
+                    foundServers = found
                     if (found.isEmpty()) {
                         log("Embed player: nicio listă de servere găsită.")
                     } else {
@@ -130,6 +136,58 @@ class StreamResolver(
         }
         if (extras.isNotEmpty()) {
             log("Surse suplimentare: ${extras.size} (${extras.count { it.fromUser }} adăugate de utilizator).")
+        }
+
+        // ------------------------------- 2c. import direct din paginile site-ului
+        // URL-urile reale ale fluxurilor — din pagina canalului, din embed și din
+        // paginile player.php ale serverelor — devin „Sursa N” suplimentare,
+        // numerotate după candidați. Site-ul este sursa lor de adevăr.
+        val siteUrls = LinkedHashSet<String>()
+        parser.extractStreamUrls(page.body.orEmpty()).forEach { siteUrls.add(it) }
+        if (embedBody.isNotBlank()) {
+            parser.extractStreamUrls(embedBody).forEach { siteUrls.add(it) }
+            val embedId = embedIdRef
+            if (embedId != null) {
+                foundServers.take(6).forEach { option ->
+                    val playerUrl = "https://tvron.me/player.php?id=$embedId&f=" +
+                        java.net.URLEncoder.encode(option.url, "UTF-8")
+                    val playerPage = api.fetchText(
+                        url = playerUrl,
+                        headers = mapOf("Referer" to channel.pageUrl),
+                        connectTimeoutMs = 5_000,
+                        readTimeoutMs = 8_000,
+                    )
+                    if (playerPage.ok) {
+                        parser.extractStreamUrls(playerPage.body.orEmpty()).forEach { siteUrls.add(it) }
+                    }
+                }
+            }
+        }
+        var nextExtra = extras.size + 1
+        val firstImported = nextExtra
+        siteUrls.forEach { url ->
+            if (ordered.containsKey(url)) return@forEach
+            ordered[url] = ResolvedCandidate(
+                label = "Sursa $nextExtra",
+                candidate = StreamCandidate(url = url, headers = streamHeaders(channel)),
+            )
+            nextExtra++
+        }
+        val imported = nextExtra - firstImported
+        if (imported > 0) {
+            log("Import din site: $imported URL-uri directe (Sursa $firstImported…${nextExtra - 1}).")
+        }
+
+        // Numerotare finală: ce funcționează e „Server N” (principal),
+        // tot ce e suplimentar devine „Sursa 1, Sursa 2…” per canal.
+        var extraNumber = 1
+        ordered.replaceAll { _, candidate ->
+            if (candidate.label.startsWith("Server")) {
+                candidate
+            } else {
+                val suffix = if (candidate.label.startsWith("Sursa")) "" else " · ${candidate.label}"
+                candidate.copy(label = "Sursa ${extraNumber++}$suffix")
+            }
         }
 
         // --------------------------------------------------------- 3. testare

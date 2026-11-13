@@ -12,9 +12,12 @@ adb install -r 'dist/tvgov1++.apk'
 
 Lângă numele canalului este un **dropdown „Servere (N) ▾”**, nu un șir de butoane. Selectorul citește direct lista `serversData` din embed-ul tvron.me și afișează *toate* opțiunile găsite, chiar dacă resolverul v1.7 nu a reușit să extragă un flux video dintr-una dintre ele (de exemplu, Sport Extra Server 1 / Server 2). Pot fi 2, 4 etc., în funcție de site; numerele sale sunt păstrate. La alegerea unui server din dropdown se deschide **pagina player.php pentru exact acel server** într-un WebView cu JavaScript, ca în browser, nu un URL vechi sau fluxul altui server. Închiderea playerului web reia redarea nativă. Dacă site-ul nu poate fi citit, lista de candidați din resolverul original rămâne ca rezervă. **PRO TV → Server 2** folosește acum direct fluxul HLS comunicat din Network (`https://dokagents.site/live/2pro/mono.m3u8`) prin Media3, cu `Origin: https://tvron.me` și `Referer: https://tvron.me/` pentru playlist și segmente. Dacă Media3 raportează eroare, încearcă playerul web. **Server 4 nu este mapat la adresa `.htm`** raportată ulterior: aceea este o pagină intermediară de pe alt domeniu, nu un playlist HLS verificat. Prezența unui server în meniu **nu garantează** că este funcțional pe dispozitivul tău: site-ul, streamul și WebView-ul Android TV pot avea restricții proprii.
 
-**Din versiunea `1++.3` meniul include și surse suplimentare pentru același canal**, nu doar serverele de pe site:
-* **candidați incluși în APK** — `assets/streams_extra.json` (126 de URL-uri probabile pentru canale fără surse sau cu o singură sursă, etichetați „Candidat N · furnizor (netestat)”);
-* **surse adăugate de tine** — „➕ Adaugă sursă…” din meniul „Servere (N) ▾” (etichetă + URL), salvate în `filesDir/extra_sources.json` și păstrate între reporniri; se pot șterge cu „🗑 Șterge o sursă adăugată…”;
+**Din versiunea `1++.3` meniul include și surse suplimentare pentru același canal**, nu doar serverele de pe site. Sursele sunt **numerotate per canal**:
+* **principale** — serverele de pe site: „Server 1, Server 2…” (numerotate ca pe site);
+* **suplimentare** — „Sursa 1, Sursa 2, Sursa 3…”, din trei locuri:
+  * **import direct din site** — aplicația extrage *toate* URL-urile de stream din pagina canalului, din `embed_player` și din paginile `player.php` ale fiecărui server (acestea sunt sursele reale ale site-ului, cu numele „Sursa N”);
+  * **candidați incluși în APK** — `assets/streams_extra.json` (883 de URL-uri probabile, până la 8 pe canal, acoperind **toate cele 128 de canale**; variante cross-provider derivate din sursele cunoscute + ghiciri după nume);
+  * **surse adăugate de tine** — „➕ Adaugă sursă…” din meniul „Servere (N) ▾” (etichetă + URL), salvate în `filesDir/extra_sources.json` și păstrate între reporniri; se pot șterge cu „🗑 Șterge o sursă adăugată…”;
 * fiecare sursă suplimentară se redă **HLS direct** (cu headerele site-ului), iar dacă eșuează se deschide **playerul web** ca rezervă — exact ca la serverele de pe site.
 
 `assets/streams.json` rămâne **nemodificat** (aceeași regulă ca înainte: fără URL-uri neverificate în lista originală); candidații stau în fișierul separat `streams_extra.json`, iar sursele tale în fișierul de utilizator — ambele complet selectabile în dropdown.
@@ -321,8 +324,9 @@ dist/
 3. Adaugă la coadă fluxurile HLS cunoscute din `assets/streams.json`.
 3b. Adaugă **sursele suplimentare** ale canalului: candidații din
    `assets/streams_extra.json` plus cele adăugate de utilizator în
-   `filesDir/extra_sources.json` (aceleași fișiere ca la `tvgov1++`),
-   cu etichetele lor („Candidat 1 · akamed (netestat)” etc.).
+   `filesDir/extra_sources.json` (aceleași fișiere ca la `tvgov1++`).
+3c. **Importă direct din site** URL-urile de stream găsite în pagina canalului,
+   în embed și în paginile `player.php` ale serverelor — numerotate „Sursa N”.
 4. Testează rapid fiecare link (cerere `Range: bytes=0-4095`, maxim 6 probe,
    **în paralel pe 4 thread-uri**, cu un buget total de 12 s) și pornește
    primul care răspunde.
@@ -675,10 +679,11 @@ iar tu alegi manual care se redă (butonul **Surse** din player, listă radio cu
    sau fișiere JSON exportate anterior. Exportul JSON funcționează global sau per canal.
 
 **✅ Candidați de surse (netestați)** — fișierul `streams_candidates.json` conține
-126 de URL-uri probabile pentru canalele care nu aveau surse (generate după modelele
-furnizorilor deja cunoscuți: `dokagents.site`, `akamed.site` etc.). Sunt marcate în
-interfață ca **„candidat"** — testează-le cu butonul „Testează" și șterge-le pe cele moarte.
-Cu acestea, **87 din 128 canale au acum cel puțin 2 surse posibile** (înainte: 5).
+883 de URL-uri probabile (până la 8 pe canal, toate cele 128 de canale; variante
+cross-provider derivate din sursele cunoscute + ghiciri după nume), etichetate
+**„Sursa 1, Sursa 2…”** per canal. Sunt marcate în interfață cu originea
+**„candidat"** — testează-le cu butonul „Testează" și șterge-le pe cele moarte.
+Cu acestea, **toate cele 128 de canale au acum cel puțin 2 surse posibile** (înainte: 5).
 
 **✅ Program TV + remindere** — grila canalului din tvron.me, cu clopoțel pentru
 anunțuri cu 5 minute înainte de începerea emisiunii.
