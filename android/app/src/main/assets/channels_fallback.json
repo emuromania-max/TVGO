@@ -1,0 +1,770 @@
+[
+ {
+  "n": "TVR 1",
+  "l": "https://tvron.me/uploads/webp/tvr-1.webp",
+  "u": "https://tvron.me/ch-tvr-1-hd-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Antena 1",
+  "l": "https://tvron.me/uploads/webp/antena-1.webp",
+  "u": "https://tvron.me/antena-1-hd",
+  "c": "tv-generale"
+ },
+ {
+  "n": "PRO TV",
+  "l": "https://tvron.me/uploads/webp/pro-tv.webp",
+  "u": "https://tvron.me/pro-tv-hd-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Kanal D",
+  "l": "https://tvron.me/uploads/webp/kanal-d.webp",
+  "u": "https://tvron.me/cha-canald-gratis",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Prima TV",
+  "l": "https://tvron.me/uploads/webp/prima-tv.webp",
+  "u": "https://tvron.me/ch-prima-tv-hd-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "National TV",
+  "l": "https://tvron.me/uploads/webp/national-tv.webp",
+  "u": "https://tvron.me/ch-national-tv-e-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "TVR 2 HD",
+  "l": "https://tvron.me/uploads/webp/tvr-2-hd.webp",
+  "u": "https://tvron.me/ch-tvr-2-hd-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "PRO Cinema",
+  "l": "https://tvron.me/uploads/webp/pro-cinema.webp",
+  "u": "https://tvron.me/pro-cinema-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Happy Channel",
+  "l": "https://tvron.me/uploads/webp/happy-channel.webp",
+  "u": "https://tvron.me/ch-happy-channel-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Acasă",
+  "l": "https://tvron.me/uploads/webp/acasa.webp",
+  "u": "https://tvron.me/acasa-tv-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Acasă Gold",
+  "l": "https://tvron.me/uploads/webp/acasa-gold.webp",
+  "u": "https://tvron.me/ch-acasa-gold-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Kanal D2",
+  "l": "https://tvron.me/uploads/webp/kanal-d2.webp",
+  "u": "https://tvron.me/kanal-d2-hd-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "National 24 Plus",
+  "l": "https://tvron.me/uploads/webp/national-24-plus.webp",
+  "u": "https://tvron.me/ch-national-24-plus",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Antena Stars",
+  "l": "https://tvron.me/uploads/webp/antena-stars.webp",
+  "u": "https://tvron.me/antena-stars-hd-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "TVR 3",
+  "l": "https://tvron.me/uploads/webp/tvr-3.webp",
+  "u": "https://tvron.me/ch-tvr-3-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Comedy Play",
+  "l": "https://tvron.me/uploads/webp/comedy-play.webp",
+  "u": "https://tvron.me/ch-comedy-play-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "TVR Internațional",
+  "l": "https://tvron.me/uploads/webp/tvr-international.webp",
+  "u": "https://tvron.me/ch-tvr-international-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Mireasa TV",
+  "l": "https://tvron.me/uploads/webp/mireasa-tv.webp",
+  "u": "https://tvron.me/mireasa-tv",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Arges TV",
+  "l": "https://tvron.me/uploads/webp/arges-tv.webp",
+  "u": "https://tvron.me/ch-arges-tv-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Catine.ro",
+  "l": "https://tvron.me/uploads/webp/catinero.webp",
+  "u": "https://tvron.me/ch-catine-ro-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "RO-TV Valencia",
+  "l": "https://tvron.me/uploads/webp/ro-tv-valencia.webp",
+  "u": "https://tvron.me/ch-ro-tv-valencia-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "MediCOOL TV",
+  "l": "https://tvron.me/uploads/webp/medicool-tv.webp",
+  "u": "https://tvron.me/medicool-tv",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Hello Taste",
+  "l": "https://tvron.me/uploads/webp/hello-taste.webp",
+  "u": "https://tvron.me/ch-hello-taste-live",
+  "c": "tv-generale"
+ },
+ {
+  "n": "Antena 3 CNN",
+  "l": "https://tvron.me/uploads/webp/antena-3-cnn.webp",
+  "u": "https://tvron.me/ch-antena-3-cnn-live",
+  "c": "stiri"
+ },
+ {
+  "n": "Realitatea Plus",
+  "l": "https://tvron.me/uploads/webp/realitatea-plus.webp",
+  "u": "https://tvron.me/ch-realitatea-tv-plus-live",
+  "c": "stiri"
+ },
+ {
+  "n": "România TV",
+  "l": "https://tvron.me/uploads/webp/romania-tv.webp",
+  "u": "https://tvron.me/ch-romania-tv-live",
+  "c": "stiri"
+ },
+ {
+  "n": "Prima News",
+  "l": "https://tvron.me/uploads/webp/prima-news.webp",
+  "u": "https://tvron.me/ch-prima-news-live",
+  "c": "stiri"
+ },
+ {
+  "n": "Digi 24",
+  "l": "https://tvron.me/uploads/webp/digi-24.webp",
+  "u": "https://tvron.me/ch-digi-24-live",
+  "c": "stiri"
+ },
+ {
+  "n": "Metropola TV",
+  "l": "https://tvron.me/uploads/webp/metropola-tv.webp",
+  "u": "https://tvron.me/ch-metropola-tv-live",
+  "c": "stiri"
+ },
+ {
+  "n": "CNN",
+  "l": "https://tvron.me/uploads/webp/cnn.webp",
+  "u": "https://tvron.me/ch-cnn-live",
+  "c": "stiri"
+ },
+ {
+  "n": "BBC News",
+  "l": "https://tvron.me/uploads/webp/bbc-news.webp",
+  "u": "https://tvron.me/ch-bbc-news-live",
+  "c": "stiri"
+ },
+ {
+  "n": "B1 TV",
+  "l": "https://tvron.me/uploads/webp/b1-tv.webp",
+  "u": "https://tvron.me/ch-b1-tv-live",
+  "c": "stiri"
+ },
+ {
+  "n": "Nasul TV",
+  "l": "https://tvron.me/uploads/webp/nasul-tv.webp",
+  "u": "https://tvron.me/ch-nasul-tv-live",
+  "c": "stiri"
+ },
+ {
+  "n": "Smart TV",
+  "l": "https://tvron.me//default/webp/5343-smart-tv.webp",
+  "u": "https://tvron.me/ch-smart-tv-live",
+  "c": "stiri"
+ },
+ {
+  "n": "Digi Sport 1",
+  "l": "https://tvron.me/uploads/webp/digi-sport-1.webp",
+  "u": "https://tvron.me/dgspo123",
+  "c": "sport"
+ },
+ {
+  "n": "Digi Sport 2",
+  "l": "https://tvron.me/uploads/webp/digi-sport-2.webp",
+  "u": "https://tvron.me/dg-spro-2",
+  "c": "sport"
+ },
+ {
+  "n": "Digi Sport 3",
+  "l": "https://tvron.me/uploads/webp/digi-sport-3.webp",
+  "u": "https://tvron.me/ch-sport-3-tv-live",
+  "c": "sport"
+ },
+ {
+  "n": "Digi Sport 4",
+  "l": "https://tvron.me/uploads/webp/digi-sport-4.webp",
+  "u": "https://tvron.me/dgsp4",
+  "c": "sport"
+ },
+ {
+  "n": "Prima Sport 1",
+  "l": "https://tvron.me/uploads/webp/prima-sport-1.webp",
+  "u": "https://tvron.me/pmspo12345",
+  "c": "sport"
+ },
+ {
+  "n": "Prima Sport 2",
+  "l": "https://tvron.me/uploads/webp/prima-sport-2.webp",
+  "u": "https://tvron.me/pri-spt-2",
+  "c": "sport"
+ },
+ {
+  "n": "Sport Extra",
+  "l": "https://tvron.me/uploads/webp/sport-extra.webp",
+  "u": "https://tvron.me/ch-sport-extra-hd-live",
+  "c": "sport"
+ },
+ {
+  "n": "Prima Sport 3",
+  "l": "https://tvron.me/uploads/webp/prima-sport-3.webp",
+  "u": "https://tvron.me/e-sport-3-live",
+  "c": "sport"
+ },
+ {
+  "n": "Prima Sport 4",
+  "l": "https://tvron.me/uploads/webp/prima-sport-4.webp",
+  "u": "https://tvron.me/e-sport-4-live",
+  "c": "sport"
+ },
+ {
+  "n": "Prima Sport 5",
+  "l": "https://tvron.me/uploads/webp/prima-sport-5.webp",
+  "u": "https://tvron.me/e-sport-5-live",
+  "c": "sport"
+ },
+ {
+  "n": "Pro Arena",
+  "l": "https://tvron.me/uploads/webp/pro-arena.webp",
+  "u": "https://tvron.me/sprt-live",
+  "c": "sport"
+ },
+ {
+  "n": "EuroSport 1",
+  "l": "https://tvron.me/uploads/webp/eurosport-1.webp",
+  "u": "https://tvron.me/euro-sport-live",
+  "c": "sport"
+ },
+ {
+  "n": "EuroSport 2",
+  "l": "https://tvron.me/uploads/webp/eurosport-2.webp",
+  "u": "https://tvron.me/euro-sport-2-live",
+  "c": "sport"
+ },
+ {
+  "n": "Prima PPV 1",
+  "l": "https://tvron.me//default/webp/6454-ppv-1.webp",
+  "u": "https://tvron.me/ch-prima-ppv-1-live",
+  "c": "sport"
+ },
+ {
+  "n": "Prima PPV 2",
+  "l": "https://tvron.me//default/webp/634523-ppv-2.webp",
+  "u": "https://tvron.me/ch-prima-ppv-2-live",
+  "c": "sport"
+ },
+ {
+  "n": "Prima PPV 3",
+  "l": "https://tvron.me//default/webp/6574-ppv-3.webp",
+  "u": "https://tvron.me/ch-prima-ppv-3-live",
+  "c": "sport"
+ },
+ {
+  "n": "TVR Sport",
+  "l": "https://tvron.me/uploads/webp/tvr-sport.webp",
+  "u": "https://tvron.me/ch-tvr-sport-live",
+  "c": "sport"
+ },
+ {
+  "n": "AMC",
+  "l": "https://tvron.me/uploads/webp/amc.webp",
+  "u": "https://tvron.me/ch-amc-hd-live",
+  "c": "filme"
+ },
+ {
+  "n": "HBO",
+  "l": "https://tvron.me/uploads/webp/hbo.webp",
+  "u": "https://tvron.me/ch-hbo",
+  "c": "filme"
+ },
+ {
+  "n": "HBO 2",
+  "l": "https://tvron.me/uploads/webp/hbo-2.webp",
+  "u": "https://tvron.me/ch-hbo-2-live",
+  "c": "filme"
+ },
+ {
+  "n": "HBO 3",
+  "l": "https://tvron.me/uploads/webp/hbo-3.webp",
+  "u": "https://tvron.me/ch-hbo-3-live",
+  "c": "filme"
+ },
+ {
+  "n": "Cinemaraton",
+  "l": "https://tvron.me/uploads/webp/cinemaraton.webp",
+  "u": "https://tvron.me/ch-cinemaraton-live",
+  "c": "filme"
+ },
+ {
+  "n": "Film Now",
+  "l": "https://tvron.me/uploads/webp/film-now.webp",
+  "u": "https://tvron.me/film-now",
+  "c": "filme"
+ },
+ {
+  "n": "Warner TV",
+  "l": "https://tvron.me//chsvg/34-warnertv.svg",
+  "u": "https://tvron.me/warner-tv-live",
+  "c": "filme"
+ },
+ {
+  "n": "Cinemaraton Plus",
+  "l": "https://tvron.me/uploads/cinemaraton-plus.webp",
+  "u": "https://tvron.me/cinemaraton-plus",
+  "c": "filme"
+ },
+ {
+  "n": "Prima Comedy",
+  "l": "https://tvron.me/uploads/prima-comedy.webp",
+  "u": "https://tvron.me/prima-comedy",
+  "c": "filme"
+ },
+ {
+  "n": "Nostalgia TV",
+  "l": "https://tvron.me/uploads/webp/nostalgia-tv.webp",
+  "u": "https://tvron.me/nostalgia-tv",
+  "c": "filme"
+ },
+ {
+  "n": "Filmbox Stars",
+  "l": "https://tvron.me/uploads/filmbox-stars.webp",
+  "u": "https://tvron.me/ch-filmbox-stars-gratis-online",
+  "c": "filme"
+ },
+ {
+  "n": "Film Mania",
+  "l": "https://tvron.me/uploads/webp/film-mania.webp",
+  "u": "https://tvron.me/ch-film-mania-gratis-live",
+  "c": "filme"
+ },
+ {
+  "n": "FilmBox Hits",
+  "l": "https://tvron.me/uploads/filmbox-hits.webp",
+  "u": "https://tvron.me/filmbox-premium",
+  "c": "filme"
+ },
+ {
+  "n": "Dizi",
+  "l": "https://tvron.me/uploads/webp/dizi.webp",
+  "u": "https://tvron.me/dizi",
+  "c": "filme"
+ },
+ {
+  "n": "Cinemax",
+  "l": "https://tvron.me/uploads/webp/cinemax.webp",
+  "u": "https://tvron.me/ch-cinemax-live",
+  "c": "filme"
+ },
+ {
+  "n": "Cinemax 2",
+  "l": "https://tvron.me/uploads/webp/cinemax-2.webp",
+  "u": "https://tvron.me/ch-cinemax-2-live",
+  "c": "filme"
+ },
+ {
+  "n": "FilmBox One",
+  "l": "https://tvron.me/uploads/filmbox-one.webp",
+  "u": "https://tvron.me/ch-filmbox-live",
+  "c": "filme"
+ },
+ {
+  "n": "Viasat Epic Drama",
+  "l": "https://tvron.me//default/webp/1467-epic-drama-hd.webp",
+  "u": "https://tvron.me/epic-drama",
+  "c": "filme"
+ },
+ {
+  "n": "Film Cafe",
+  "l": "https://tvron.me/uploads/webp/film-cafe.webp",
+  "u": "https://tvron.me/film-cafe",
+  "c": "filme"
+ },
+ {
+  "n": "Viasat Kino",
+  "l": "https://tvron.me/uploads/webp/viasat-kino.webp",
+  "u": "https://tvron.me/tv-1000-live",
+  "c": "filme"
+ },
+ {
+  "n": "BBC First",
+  "l": "https://tvron.me/uploads/webp/bbc-first.webp",
+  "u": "https://tvron.me/ch-bbc-first-live",
+  "c": "filme"
+ },
+ {
+  "n": "Bollywood Clasic",
+  "l": "https://tvron.me/uploads/webp/bollywood-clasic.webp",
+  "u": "https://tvron.me/ch-bollywood-clasic-live",
+  "c": "filme"
+ },
+ {
+  "n": "AXN HD",
+  "l": "https://tvron.me/uploads/webp/axn-hd.webp",
+  "u": "https://tvron.me/axn-hd-live",
+  "c": "filme"
+ },
+ {
+  "n": "AXN White",
+  "l": "https://tvron.me/uploads/webp/axn-white.webp",
+  "u": "https://tvron.me/ch-axn-white-live",
+  "c": "filme"
+ },
+ {
+  "n": "AXN Spin",
+  "l": "https://tvron.me/uploads/webp/axn-spin.webp",
+  "u": "https://tvron.me/ch-axn-spin-live",
+  "c": "filme"
+ },
+ {
+  "n": "AXN Black",
+  "l": "https://tvron.me/uploads/webp/axn-black.webp",
+  "u": "https://tvron.me/ch-axn-black-live",
+  "c": "filme"
+ },
+ {
+  "n": "SkyShowTime 1",
+  "l": "https://tvron.me/uploads/webp/skyshowtime-1.webp",
+  "u": "https://tvron.me/sky-show-time-1-live",
+  "c": "filme"
+ },
+ {
+  "n": "SkyShowTime 2",
+  "l": "https://tvron.me/uploads/webp/skyshowtime-2.webp",
+  "u": "https://tvron.me/sky-show-time-2-live",
+  "c": "filme"
+ },
+ {
+  "n": "Comedy Central",
+  "l": "https://tvron.me/uploads/webp/comedy-central.webp",
+  "u": "https://tvron.me/ch-comedy-central-live",
+  "c": "filme"
+ },
+ {
+  "n": "Diva",
+  "l": "https://tvron.me/uploads/webp/diva.webp",
+  "u": "https://tvron.me/ch-diva-live",
+  "c": "filme"
+ },
+ {
+  "n": "Minimax",
+  "l": "https://tvron.me/uploads/webp/minimax.webp",
+  "u": "https://tvron.me/minimax",
+  "c": "copii"
+ },
+ {
+  "n": "Nickelodeon",
+  "l": "https://tvron.me/uploads/webp/nickelodeon.webp",
+  "u": "https://tvron.me/ch-nickelodeon-live",
+  "c": "copii"
+ },
+ {
+  "n": "Disney Junior",
+  "l": "https://tvron.me/uploads/webp/disney-junior.webp",
+  "u": "https://tvron.me/ch-disney-junior-live",
+  "c": "copii"
+ },
+ {
+  "n": "Disney Channel",
+  "l": "https://tvron.me/uploads/webp/disney-channel.webp",
+  "u": "https://tvron.me/ch-disney-channel-live",
+  "c": "copii"
+ },
+ {
+  "n": "Nicktoons",
+  "l": "https://tvron.me/uploads/webp/nicktoons.webp",
+  "u": "https://tvron.me/ch-nicktoons-live",
+  "c": "copii"
+ },
+ {
+  "n": "Nick Jr.",
+  "l": "https://tvron.me/uploads/webp/nick-jr.webp",
+  "u": "https://tvron.me/ch-nick-jr-live",
+  "c": "copii"
+ },
+ {
+  "n": "Cartoon Network",
+  "l": "https://tvron.me/uploads/webp/cartoon-network.webp",
+  "u": "https://tvron.me/ch-cartoon-network",
+  "c": "copii"
+ },
+ {
+  "n": "Cartoonito",
+  "l": "https://tvron.me/uploads/webp/cartoonito.webp",
+  "u": "https://tvron.me/ch-cartoonito-live",
+  "c": "copii"
+ },
+ {
+  "n": "Jimjam",
+  "l": "https://tvron.me/uploads/webp/jimjam.webp",
+  "u": "https://tvron.me/ch-jimjam-live",
+  "c": "copii"
+ },
+ {
+  "n": "Duck TV",
+  "l": "https://tvron.me/uploads/webp/duck-tv.webp",
+  "u": "https://tvron.me/ch-duck-tv-live",
+  "c": "copii"
+ },
+ {
+  "n": "Exploris",
+  "l": "https://tvron.me/uploads/webp/exploris.webp",
+  "u": "https://tvron.me/exploris",
+  "c": "documentare"
+ },
+ {
+  "n": "Digi World",
+  "l": "https://tvron.me/uploads/webp/digi-world.webp",
+  "u": "https://tvron.me/digi-world",
+  "c": "documentare"
+ },
+ {
+  "n": "Digi Life",
+  "l": "https://tvron.me/uploads/webp/digi-life.webp",
+  "u": "https://tvron.me/digi-life",
+  "c": "documentare"
+ },
+ {
+  "n": "Digi Animal World",
+  "l": "https://tvron.me/uploads/webp/digi-animal-world.webp",
+  "u": "https://tvron.me/digi-animal-world",
+  "c": "documentare"
+ },
+ {
+  "n": "History",
+  "l": "https://tvron.me/uploads/webp/history.webp",
+  "u": "https://tvron.me/ch-history-channel-live",
+  "c": "documentare"
+ },
+ {
+  "n": "National Geographic",
+  "l": "https://tvron.me/uploads/webp/national-geographic.webp",
+  "u": "https://tvron.me/ch-national-geographic-live",
+  "c": "documentare"
+ },
+ {
+  "n": "TLC",
+  "l": "https://tvron.me/uploads/webp/tlc.webp",
+  "u": "https://tvron.me/ch-tlc-live",
+  "c": "documentare"
+ },
+ {
+  "n": "BBC Earth",
+  "l": "https://tvron.me/uploads/webp/bbc-earth.webp",
+  "u": "https://tvron.me/ch-bbc-earth-live",
+  "c": "documentare"
+ },
+ {
+  "n": "ID Investigation Discovery",
+  "l": "https://tvron.me/uploads/webp/id-investigation-discovery.webp",
+  "u": "https://tvron.me/investigation-discovery",
+  "c": "documentare"
+ },
+ {
+  "n": "Crime & Investigation",
+  "l": "https://tvron.me/uploads/webp/crime-investigation.webp",
+  "u": "https://tvron.me/ch-crime-investigation",
+  "c": "documentare"
+ },
+ {
+  "n": "Discovery Channel",
+  "l": "https://tvron.me/uploads/webp/discovery-channel.webp",
+  "u": "https://tvron.me/discovery-channel-live",
+  "c": "documentare"
+ },
+ {
+  "n": "National Geographic Wild",
+  "l": "https://tvron.me/uploads/webp/national-geographic-wild.webp",
+  "u": "https://tvron.me/ch-national-geographic-wild-live",
+  "c": "documentare"
+ },
+ {
+  "n": "Viasat Explore",
+  "l": "https://tvron.me/uploads/webp/viasat-explore.webp",
+  "u": "https://tvron.me/ch-viasat-explore-live",
+  "c": "documentare"
+ },
+ {
+  "n": "Viasat Nature",
+  "l": "https://tvron.me/uploads/webp/viasat-nature.webp",
+  "u": "https://tvron.me/ch-viasat-nature-live",
+  "c": "documentare"
+ },
+ {
+  "n": "Viasat History",
+  "l": "https://tvron.me/uploads/webp/viasat-history.webp",
+  "u": "https://tvron.me/ch-viasat-history-live",
+  "c": "documentare"
+ },
+ {
+  "n": "HGTV",
+  "l": "https://tvron.me/uploads/webp/hgtv.webp",
+  "u": "https://tvron.me/ch-hgtv-live",
+  "c": "documentare"
+ },
+ {
+  "n": "Rapsodia TV",
+  "l": "https://tvron.me/uploads/webp/rapsodia-tv.webp",
+  "u": "https://tvron.me/live-rapsodia-tv",
+  "c": "muzica"
+ },
+ {
+  "n": "Taraf TV",
+  "l": "https://tvron.me/uploads/webp/taraf-tv.webp",
+  "u": "https://tvron.me/taraf-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Music Channel",
+  "l": "https://tvron.me/uploads/webp/music-channel.webp",
+  "u": "https://tvron.me/ch-music-channel-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Favorit",
+  "l": "https://tvron.me/uploads/webp/favorit.webp",
+  "u": "https://tvron.me/ch-favorit-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "KISS TV",
+  "l": "https://tvron.me/uploads/webp/kiss-tv.webp",
+  "u": "https://tvron.me/ch-kiss-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "ZU TV",
+  "l": "https://tvron.me/uploads/webp/zu-tv.webp",
+  "u": "https://tvron.me/ch-zu-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Etno TV",
+  "l": "https://tvron.me/uploads/webp/etno-tv.webp",
+  "u": "https://tvron.me/ch-etno-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Balcan Music TV",
+  "l": "https://tvron.me/uploads/webp/balcan-music-tv.webp",
+  "u": "https://tvron.me/ch-balcan-music-tv",
+  "c": "muzica"
+ },
+ {
+  "n": "Rock TV",
+  "l": "https://tvron.me/uploads/webp/rock-tv.webp",
+  "u": "https://tvron.me/ch-rock-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Atomic TV",
+  "l": "https://tvron.me/uploads/webp/atomic-tv.webp",
+  "u": "https://tvron.me/ch-atomic-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "U TV",
+  "l": "https://tvron.me/uploads/webp/u-tv.webp",
+  "u": "https://tvron.me/ch-u-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Impact Tv Dance",
+  "l": "https://tvron.me//default/webp/444-impact-tv.webp",
+  "u": "https://tvron.me/ch-impact-tv-dance-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Impact TV Manele",
+  "l": "https://tvron.me//default/webp/444-impact-tv.webp",
+  "u": "https://tvron.me/ch-impact-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "MAGIC TV",
+  "l": "https://tvron.me/uploads/webp/magic-tv.webp",
+  "u": "https://tvron.me/ch-magic-tv-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Mooz Dance",
+  "l": "https://tvron.me/uploads/webp/mooz-dance.webp",
+  "u": "https://tvron.me/mooz-dance",
+  "c": "muzica"
+ },
+ {
+  "n": "Mooz Hits",
+  "l": "https://tvron.me/uploads/webp/mooz-hits.webp",
+  "u": "https://tvron.me/ch-mooz-hits-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Mooz Ro",
+  "l": "https://tvron.me/uploads/webp/mooz-ro.webp",
+  "u": "https://tvron.me/ch-mooz-ro-live",
+  "c": "muzica"
+ },
+ {
+  "n": "Credo TV",
+  "l": "https://tvron.me/uploads/webp/credo-tv.webp",
+  "u": "https://tvron.me/ch-credo-tv-live",
+  "c": "lifestyle"
+ },
+ {
+  "n": "Speranta TV",
+  "l": "https://tvron.me/uploads/webp/speranta-tv.webp",
+  "u": "https://tvron.me/ch-speranta-tv-live",
+  "c": "lifestyle"
+ },
+ {
+  "n": "TV Paprika",
+  "l": "https://tvron.me/uploads/webp/tv-paprika.webp",
+  "u": "https://tvron.me/ch-tv-paprika-live",
+  "c": "lifestyle"
+ },
+ {
+  "n": "Tv Arad",
+  "l": "https://tvron.me/uploads/webp/tv-arad.webp",
+  "u": "https://tvron.me/ch-tv-arad-live",
+  "c": "lifestyle"
+ }
+]

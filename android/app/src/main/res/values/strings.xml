@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TVRON GO</string>
+    <string name="search_hint">Caută un canal…</string>
+    <string name="empty_channels">Niciun canal găsit</string>
+
+    <!-- Categorii -->
+    <string name="cat_tv_generale">TV General</string>
+    <string name="cat_stiri">Știri</string>
+    <string name="cat_sport">Sport</string>
+    <string name="cat_filme">Filme</string>
+    <string name="cat_copii">Copii</string>
+    <string name="cat_documentare">Documentare</string>
+    <string name="cat_muzica">Muzică</string>
+    <string name="cat_lifestyle">Lifestyle</string>
+
+    <!-- Acțiuni -->
+    <string name="action_sources">Gestionează sursele</string>
+    <string name="action_schedule">Program TV</string>
+    <string name="action_open_site">Deschide pe tvron.me</string>
+    <string name="action_refresh">Reîncarcă</string>
+    <string name="action_diag">Diagnoză</string>
+    <string name="action_web">Deschide tvron.me</string>
+    <string name="action_export">Exportă sursele (JSON)</string>
+    <string name="action_import_json">Importă surse (JSON)</string>
+    <string name="action_import_m3u">Importă din M3U</string>
+    <string name="action_try_remote">Verifică surse noi pe tvron.me</string>
+    <string name="action_save">Salvează</string>
+    <string name="action_test">Testează</string>
+    <string name="action_delete">Șterge</string>
+    <string name="action_test_all">Testează toate sursele</string>
+    <string name="action_export_channel">Exportă acest canal (JSON)</string>
+    <string name="action_restore">Restaură sursele implicite</string>
+
+    <!-- Toast -->
+    <string name="toast_exported">Exportate %d surse</string>
+    <string name="toast_exported_channel">Canalul a fost exportat</string>
+    <string name="toast_import_fail">Nu s-a putut citi fișierul</string>
+    <string name="toast_imported">Importate %d surse</string>
+    <string name="toast_m3u_imported">M3U: %1$d surse potrivite cu canale, %2$d rânduri fără canal potrivit (potrivirea se face după nume)</string>
+    <string name="toast_remote_none">Nu s-au găsit canale noi pe tvron.me (site indisponibil sau format schimbat). Lista din aplicație rămâne neschimbată.</string>
+    <string name="toast_remote_found">tvron.me răspunde: %d canale identificate în pagină</string>
+
+    <!-- Player -->
+    <string name="player_loading">Se încarcă sursa…</string>
+    <string name="player_no_sources">Acest canal nu are nicio sursă. Deschide „Surse" și adaugă un URL de stream sau extrage surse din tvron.me.</string>
+    <string name="player_sources_btn">Surse (%1$d/%2$d)</string>
+    <string name="player_pick_source">Alege sursa de redare</string>
+    <string name="player_trying_next">Sursa nu răspunde, încerc: %s</string>
+    <string name="player_source_failed">Sursa „%1$s" a eșuat (%2$s). Alege alta din lista de surse.</string>
+    <string name="player_all_failed">Toate sursele au eșuat (%s). Deschide lista de surse pentru a adăuga sau testa surse.</string>
+
+    <!-- Origine surse -->
+    <string name="origin_bundled">inclusă</string>
+    <string name="origin_candidate">candidat</string>
+    <string name="origin_user">adaugată</string>
+    <string name="origin_extracted">extrasă</string>
+
+    <!-- Manager surse -->
+    <string name="sources_title">Surse — %s</string>
+    <string name="sources_add">Adaugă sursă</string>
+    <string name="sources_edit">Editează sursa</string>
+    <string name="sources_label_hint">Etichetă (ex. „Server 1")</string>
+    <string name="sources_url_hint">URL stream (.m3u8, proxy.php…)</string>
+    <string name="sources_url_invalid">URL invalid — trebuie să înceapă cu http:// sau https://</string>
+    <string name="sources_delete_title">Ștergi sursa?</string>
+    <string name="sources_delete_msg">Sursa „%s" va fi eliminată din lista acestui canal.</string>
+    <string name="sources_builtin_hint">Sursele incluse în aplicație se pot șterge sau înlocui, dar nu edita. Adaugă o sursă nouă.</string>
+    <string name="sources_empty">Nicio sursă pentru acest canal. Apasă + pentru a adăuga una sau „Extrage din tvron.me".</string>
+
+    <!-- Testare -->
+    <string name="test_ok">OK · %1$dms · %2$s</string>
+    <string name="test_fail">EȘEC · %s</string>
+    <string name="test_all_done">Test terminat: %1$d din %2$d surse funcționale</string>
+
+    <!-- Extrage -->
+    <string name="extract_fail_title">Nu s-a putut accesa tvron.me</string>
+    <string name="extract_fail_msg">Pagina canalului nu a putut fi descărcată (rețea sau site indisponibil). Poți încerca direct în WebView sau adăuga surse manual.</string>
+    <string name="extract_done">Găsite %1$d URL-uri de stream în pagină; %2$d surse noi adăugate</string>
+
+    <!-- Program TV -->
+    <string name="schedule_title">Program — %s</string>
+    <string name="schedule_empty">Nu s-a găsit grila pentru acest canal. Deschide pagina în WebView și revino.</string>
+    <string name="schedule_no_time">Ora acestui program nu a putut fi determinată</string>
+    <string name="reminder_set">Reminder setat — vei fi anunțat cu 5 minute înainte</string>
+    <string name="reminder_cancelled">Reminder anulat</string>
+    <string name="notif_permission_denied">Fără permisiunea de notificări, reminderele nu vor apărea</string>
+
+    <!-- Notificări -->
+    <string name="notif_channel_name">Remindere emisiuni</string>
+    <string name="notif_channel_desc">Anunțuri când începe un program din grila TVRON</string>
+    <string name="notif_program_title">Începe „%s"</string>
+    <string name="notif_program_text">Pe %s — atinge pentru a deschide canalul</string>
+
+    <!-- Diagnoză -->
+    <string name="diag_title">Diagnoză</string>
+    <string name="diag_copied">Log copiat în clipboard</string>
+    <string name="diag_run">Rulează teste</string>
+    <string name="diag_copy">Copiază log</string>
+</resources>

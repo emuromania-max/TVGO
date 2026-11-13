@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_search"
+        android:icon="@android:drawable/ic_menu_search"
+        android:title="@string/search_hint"
+        app:actionViewClass="androidx.appcompat.widget.SearchView"
+        app:showAsAction="always|collapseActionView" />
+
+    <item
+        android:id="@+id/action_refresh"
+        android:icon="@android:drawable/ic_menu_rotate"
+        android:title="@string/action_refresh"
+        app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_try_remote"
+        android:title="@string/action_try_remote"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_import_m3u"
+        android:title="@string/action_import_m3u"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_import_json"
+        android:title="@string/action_import_json"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_export"
+        android:title="@string/action_export"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_web"
+        android:title="@string/action_web"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_diag"
+        android:title="@string/action_diag"
+        app:showAsAction="never" />
+</menu>

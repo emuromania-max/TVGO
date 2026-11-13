@@ -1,0 +1,259 @@
+{
+ "https://tvron.me/ch-tvr-1-hd-live": [
+  "https://tvr-1.lg.mncdn.com/tvr1/smil:tvr1.smil/chunklist_b5160000.m3u8"
+ ],
+ "https://tvron.me/antena-1-hd": [
+  "https://dokagents.site/live/antena12/mono.m3u8",
+  "https://live4dai.antenaplay.ro/live2_sdi14/live2_sdi14_600k.m3u8"
+ ],
+ "https://tvron.me/pro-tv-hd-live": [
+  "https://dokagents.site/live/protv/mono.m3u8"
+ ],
+ "https://tvron.me/cha-canald-gratis": [
+  "https://dokagents.site/live/kanald/mono.m3u8",
+  "https://stream1.kanald.ro/iphone/knd-live.m3u8"
+ ],
+ "https://tvron.me/ch-prima-tv-hd-live": [
+  "https://dokagents.site/live/primatv/mono.m3u8"
+ ],
+ "https://tvron.me/ch-national-tv-e-live": [
+  "https://dokagents.site/live/nationaltv/mono.m3u8",
+  "https://hls01ns.antenaplay.ro/hls/national-tv-sd/index.m3u8"
+ ],
+ "https://tvron.me/ch-tvr-2-hd-live": [
+  "https://tvr-2.lg.mncdn.com/tvr2/smil:tvr2.smil/chunklist_b5160000.m3u8"
+ ],
+ "https://tvron.me/pro-cinema-live": [
+  "https://dokagents.site/live/procinema/mono.m3u8"
+ ],
+ "https://tvron.me/ch-happy-channel-live": [
+  "https://dokagents.site/live/happy/mono.m3u8"
+ ],
+ "https://tvron.me/acasa-tv-live": [
+  "https://akamed.site/proxy.php?id=acasatv"
+ ],
+ "https://tvron.me/kanal-d2-hd-live": [
+  "https://akamed.site/proxy.php?id=kanald2",
+  "https://stream2.kanald.ro/iphone/knd2-live.m3u8"
+ ],
+ "https://tvron.me/antena-stars-hd-live": [
+  "https://dokagents.site/live/antenastars/mono.m3u8"
+ ],
+ "https://tvron.me/ch-tvr-3-live": [
+  "https://tvr-3.lg.mncdn.com/tvr3/smil:tvr3.smil/chunklist_b5160000.m3u8"
+ ],
+ "https://tvron.me/mireasa-tv": [
+  "https://stream1.antenaplay.ro/live/MireasaExtra/chunklist.m3u8"
+ ],
+ "https://tvron.me/ch-arges-tv-live": [
+  "https://btutzctahuf0wjoq.cdn.streamingserver.io/hls/yjvam8hlp2g3u08z02tv0yz66rq3cy.m3u8"
+ ],
+ "https://tvron.me/ch-ro-tv-valencia-live": [
+  "https://rotv.romediavalencia.com:3839/live/rotvlive.m3u8"
+ ],
+ "https://tvron.me/ch-antena-3-cnn-live": [
+  "https://dokagents.site/live/antena3/mono.m3u8"
+ ],
+ "https://tvron.me/ch-realitatea-tv-plus-live": [
+  "https://dokagents.site/live/realitateatv/mono.m3u8"
+ ],
+ "https://tvron.me/ch-romania-tv-live": [
+  "https://dokagents.site/live/romaniatv/mono.m3u8"
+ ],
+ "https://tvron.me/ch-digi-24-live": [
+  "https://akamed.site/proxy.php?id=digi24",
+  "https://edge-ar.rcs-rds.ro/digi24ar/index.m3u8"
+ ],
+ "https://tvron.me/ch-metropola-tv-live": [
+  "https://akamed.site/proxy.php?id=metro"
+ ],
+ "https://tvron.me/ch-cnn-live": [
+  "https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8"
+ ],
+ "https://tvron.me/ch-smart-tv-live": [
+  "https://stream-aleph.m.ro/Aleph/Smartv.stream/chunklist.m3u8"
+ ],
+ "https://tvron.me/dgspo123": [
+  "https://dokagents.site/live/digisport1/mono.m3u8"
+ ],
+ "https://tvron.me/dg-spro-2": [
+  "https://dokagents.site/live/digisport2/mono.m3u8"
+ ],
+ "https://tvron.me/ch-sport-3-tv-live": [
+  "https://dokagents.site/live/digisport3/mono.m3u8"
+ ],
+ "https://tvron.me/dgsp4": [
+  "https://dokagents.site/live/digisport4/mono.m3u8"
+ ],
+ "https://tvron.me/pmspo12345": [
+  "https://dokagents.site/live/pr1/mono.m3u8"
+ ],
+ "https://tvron.me/pri-spt-2": [
+  "https://dokagents.site/live/pr2/mono.m3u8"
+ ],
+ "https://tvron.me/e-sport-3-live": [
+  "https://dokagents.site/live/pr3/mono.m3u8"
+ ],
+ "https://tvron.me/e-sport-4-live": [
+  "https://dokagents.site/live/pr4/mono.m3u8"
+ ],
+ "https://tvron.me/e-sport-5-live": [
+  "https://dokagents.site/live/pr5/mono.m3u8"
+ ],
+ "https://tvron.me/sprt-live": [
+  "https://dokagents.site/live/proarena/mono.m3u8"
+ ],
+ "https://tvron.me/euro-sport-live": [
+  "https://dokagents.site/live/eurosport/mono.m3u8"
+ ],
+ "https://tvron.me/euro-sport-2-live": [
+  "https://dokagents.site/live/eurosport2/mono.m3u8"
+ ],
+ "https://tvron.me/ch-amc-hd-live": [
+  "https://dokagents.site/live/amc/mono.m3u8"
+ ],
+ "https://tvron.me/ch-hbo": [
+  "https://dokagents.site/live/hbo/mono.m3u8"
+ ],
+ "https://tvron.me/ch-hbo-3-live": [
+  "https://dokagents.site/live/hbo3/mono.m3u8"
+ ],
+ "https://tvron.me/ch-cinemaraton-live": [
+  "https://dokagents.site/live/cinemaraton/mono.m3u8"
+ ],
+ "https://tvron.me/warner-tv-live": [
+  "https://akamed.site/proxy.php?id=warnertv"
+ ],
+ "https://tvron.me/cinemaraton-plus": [
+  "https://dokagents.site/live/cinemaratonplus/mono.m3u8"
+ ],
+ "https://tvron.me/prima-comedy": [
+  "https://dokagents.site/live/primacomedy/mono.m3u8"
+ ],
+ "https://tvron.me/nostalgia-tv": [
+  "https://dokagents.site/live/nostalgiatv/mono.m3u8"
+ ],
+ "https://tvron.me/ch-film-mania-gratis-live": [
+  "https://dokagents.site/live/filmmania/mono.m3u8"
+ ],
+ "https://tvron.me/dizi": [
+  "https://dokagents.site/live/dizi/mono.m3u8"
+ ],
+ "https://tvron.me/ch-cinemax-live": [
+  "https://akamed.site/proxy.php?id=cn1"
+ ],
+ "https://tvron.me/ch-cinemax-2-live": [
+  "https://akamed.site/proxy.php?id=cn2"
+ ],
+ "https://tvron.me/ch-filmbox-live": [
+  "https://akamed.site/proxy.php?id=filmbox"
+ ],
+ "https://tvron.me/epic-drama": [
+  "https://akamed.site/proxy.php?id=epicd"
+ ],
+ "https://tvron.me/film-cafe": [
+  "https://akamed.site/proxy.php?id=filmcafe"
+ ],
+ "https://tvron.me/tv-1000-live": [
+  "https://akamed.site/proxy.php?id=viasatkino"
+ ],
+ "https://tvron.me/ch-bollywood-clasic-live": [
+  "https://akamed.site/proxy.php?id=bolly"
+ ],
+ "https://tvron.me/axn-hd-live": [
+  "https://akamed.site/proxy.php?id=axn"
+ ],
+ "https://tvron.me/ch-axn-spin-live": [
+  "https://akamed.site/proxy.php?id=axns"
+ ],
+ "https://tvron.me/minimax": [
+  "https://akamed.site/stream.php?id=minimax"
+ ],
+ "https://tvron.me/ch-disney-junior-live": [
+  "https://akamed.site/stream.php?id=disneyj"
+ ],
+ "https://tvron.me/ch-nicktoons-live": [
+  "https://akamed.site/proxy.php?id=nicktoons"
+ ],
+ "https://tvron.me/ch-cartoonito-live": [
+  "https://akamed.site/stream.php?id=cartoonito"
+ ],
+ "https://tvron.me/ch-duck-tv-live": [
+  "https://mmm-dk.otteravision.com/DexaYJdJXkLqFxTK_DuckTVHDSAMS/DuckTVHDSAMS.stream/DuckTVHDSAMS/DuckTVHDSAMS_360p_AAC.stream/chunks.m3u8"
+ ],
+ "https://tvron.me/exploris": [
+  "https://dokagents.site/live/exploris/mono.m3u8"
+ ],
+ "https://tvron.me/digi-world": [
+  "https://dokagents.site/live/digiworld/mono.m3u8"
+ ],
+ "https://tvron.me/digi-life": [
+  "https://dokagents.site/live/digilife/mono.m3u8"
+ ],
+ "https://tvron.me/digi-animal-world": [
+  "https://dokagents.site/live/digianimalw/mono.m3u8"
+ ],
+ "https://tvron.me/ch-history-channel-live": [
+  "https://dokagents.site/live/history/mono.m3u8"
+ ],
+ "https://tvron.me/ch-tlc-live": [
+  "https://akamed.site/proxy.php?id=tlc"
+ ],
+ "https://tvron.me/discovery-channel-live": [
+  "https://dokagents.site/live/discovery/mono.m3u8"
+ ],
+ "https://tvron.me/ch-viasat-explore-live": [
+  "https://akamed.site/stream.php?id=viaexp"
+ ],
+ "https://tvron.me/ch-viasat-nature-live": [
+  "https://akamed.site/stream.php?id=vianat"
+ ],
+ "https://tvron.me/ch-viasat-history-live": [
+  "https://akamed.site/stream.php?id=viahy"
+ ],
+ "https://tvron.me/taraf-tv-live": [
+  "https://akamed.site/stream.php?id=trf"
+ ],
+ "https://tvron.me/ch-music-channel-live": [
+  "https://akamed.site/stream.php?id=mch"
+ ],
+ "https://tvron.me/ch-favorit-tv-live": [
+  "https://akamed.site/stream.php?id=fh"
+ ],
+ "https://tvron.me/ch-kiss-tv-live": [
+  "https://tv.broadcasting.ro/kisstv/a629c031-2170-4ee9-a36d-87a891aa3131_output_0.m3u8"
+ ],
+ "https://tvron.me/ch-etno-tv-live": [
+  "https://akamed.site/stream.php?id=etno"
+ ],
+ "https://tvron.me/ch-balcan-music-tv": [
+  "https://akamed.site/stream.php?id=balkanm"
+ ],
+ "https://tvron.me/ch-rock-tv-live": [
+  "https://tv.broadcasting.ro/rocktv/85c83a80-4f71-4f2d-a8d6-43f676896bcb_output_0.m3u8"
+ ],
+ "https://tvron.me/ch-atomic-tv-live": [
+  "https://atomic.streamnet.ro/atomictv.m3u8"
+ ],
+ "https://tvron.me/ch-u-tv-live": [
+  "https://akamed.site/stream.php?id=utv"
+ ],
+ "https://tvron.me/ch-impact-tv-dance-live": [
+  "https://online.tvimpact.live/hls/dancetv.m3u8"
+ ],
+ "https://tvron.me/ch-impact-tv-live": [
+  "https://online.tvimpact.live/hls/impact_tv.m3u8"
+ ],
+ "https://tvron.me/ch-magic-tv-live": [
+  "https://tv.broadcasting.ro/magictv/925f90db-5c88-4190-a53d-5163cdffe6f4_output_0.m3u8"
+ ],
+ "https://tvron.me/ch-credo-tv-live": [
+  "https://d2gn5z9j34fx7w.cloudfront.net/ctv/livecredo/chunklist.m3u8"
+ ],
+ "https://tvron.me/ch-speranta-tv-live": [
+  "https://jstre.am/live/jsl:2gNjpghXRLE.m3u8"
+ ],
+ "https://tvron.me/ch-tv-arad-live": [
+  "https://live.djemba.ro/memfs/1b01c281-126d-4787-9d51-9e06c96bb9f9.m3u8"
+ ]
+}
