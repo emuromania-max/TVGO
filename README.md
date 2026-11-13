@@ -16,7 +16,7 @@ Lângă numele canalului este un **dropdown „Servere (N) ▾”**, nu un șir 
 * **principale** — serverele de pe site: „Server 1, Server 2…” (numerotate ca pe site);
 * **suplimentare** — „Sursa 1, Sursa 2, Sursa 3…”, din trei locuri:
   * **import direct din site** — aplicația extrage *toate* URL-urile de stream din pagina canalului, din `embed_player` și din paginile `player.php` ale fiecărui server (acestea sunt sursele reale ale site-ului, cu numele „Sursa N”);
-  * **candidați incluși în APK** — `assets/streams_extra.json` (883 de URL-uri probabile, până la 8 pe canal, acoperind **toate cele 128 de canale**; variante cross-provider derivate din sursele cunoscute + ghiciri după nume);
+  * **candidați incluși în APK** — `assets/streams_extra.json` (190 de URL-uri, „Sursa 1…N” per canal: potriviri reale din lista iptv-org/iptv pentru 42 de canale + candidați de rezervă pentru restul);
   * **surse adăugate de tine** — „➕ Adaugă sursă…” din meniul „Servere (N) ▾” (etichetă + URL), salvate în `filesDir/extra_sources.json` și păstrate între reporniri; se pot șterge cu „🗑 Șterge o sursă adăugată…”;
 * fiecare sursă suplimentară se redă **HLS direct** (cu headerele site-ului), iar dacă eșuează se deschide **playerul web** ca rezervă — exact ca la serverele de pe site.
 
@@ -50,7 +50,7 @@ cu amintiri și un ecran de diagnostică a conexiunii.
 | Fișier | Descriere |
 |---|---|
 | `dist/tvgov1++.apk` | Update al aplicației originale v1.7 (`1++.3`), dropdown cu toate serverele din site + surse suplimentare selectabile (candidați + „Adaugă sursă…”) |
-| `dist/RoTvEm-debug.apk` | APK **compilat și semnat** (v1.8, 10,24 MiB), construit din originalul v1.7, gata de instalat pe Android TV |
+| `dist/RoTvEm-debug.apk` | **APK-ul recomandat** (v1.15, ~10,4 MiB), construit din originalul v1.7 (`com.tvrongo.tv`, minSdk 21), gata de instalat pe Android TV. PRO TV are surse multiple și comutare automată când una se blochează |
 | `dist/TVRON-GO-TV-v1.7-leanback.apk` | TVRON GO v1.7 original, **modificat ca să apară în lista de aplicații de pe Android TV** |
 
 ### Varianta v1.7 pentru Android TV (`dist/TVRON-GO-TV-v1.7-leanback.apk`)
@@ -679,11 +679,9 @@ iar tu alegi manual care se redă (butonul **Surse** din player, listă radio cu
    sau fișiere JSON exportate anterior. Exportul JSON funcționează global sau per canal.
 
 **✅ Candidați de surse (netestați)** — fișierul `streams_candidates.json` conține
-883 de URL-uri probabile (până la 8 pe canal, toate cele 128 de canale; variante
-cross-provider derivate din sursele cunoscute + ghiciri după nume), etichetate
-**„Sursa 1, Sursa 2…”** per canal. Sunt marcate în interfață cu originea
+190 de URL-uri (potriviri reale din lista iptv-org/iptv + candidați de rezervă),
+etichetate **„Sursa 1, Sursa 2…”** per canal. Sunt marcate în interfață cu originea
 **„candidat"** — testează-le cu butonul „Testează" și șterge-le pe cele moarte.
-Cu acestea, **toate cele 128 de canale au acum cel puțin 2 surse posibile** (înainte: 5).
 
 **✅ Program TV + remindere** — grila canalului din tvron.me, cu clopoțel pentru
 anunțuri cu 5 minute înainte de începerea emisiunii.
@@ -746,3 +744,140 @@ android/
     ├── assets/          canale + surse + candidați (JSON)
     └── res/             layout-uri, texte (română), pictograme
 ```
+
+## v1.13 — PRO TV: sursa schimbată, cu rezerve și comutare automată
+
+### Ce se întâmpla
+
+PRO TV pornea și se bloca după câteva secunde. Cauza nu era internetul, ci
+sursa: fluxurile folosite erau de tip „mono”, cu **fereastră live de doar ~25 s**
+(5 segmente × 5 s, cu durate reale neuniforme). Când playerul rămâne puțin în
+urmă, segmentele pe care le cere nu mai există pe server, iar `MediaPlayer` nu
+raportează nicio eroare — imaginea rămâne înghețată la nesfârșit.
+
+Verificat cu `tools/check-streams.sh` pe un runner GitHub (care are acces la
+internet, spre deosebire de sandbox):
+
+| Sursă | Playlist | Ultimul segment | Verdict |
+|---|---|---|---|
+| `dokagents.site/live/2pro` (serverul 2 al site-ului) | avansează | **403** | inutilizabil de pe IP de datacenter |
+| `dokagents.site/live/protv` | avansează | **403** | la fel |
+| `kablakaka.ru` (PRO TV HD, din lista iptv-org) | avansează | **200**, 320 KB în 0,8 s | **folosită acum** |
+
+### Ce s-a schimbat
+
+1. **Surse multiple pentru PRO TV**, în `app/src/main/assets/streams.json`:
+   `kablakaka` (HD, segmente de 10 s, fereastră de 40 s) → `dokagents 2pro` →
+   `dokagents protv`.
+2. **Rezervele din aplicație se încearcă primele** pentru PRO TV
+   (`StreamResolver.ASSETS_FIRST`); serverele site-ului (adică `play2.php` și
+   `im88.php`, care redirectează tot către dokagents) rămân în listă, dar după
+   ele.
+3. **Testarea candidaților e serioasă** (`TvroApi.probePlaylist`): se descarcă
+   playlist-ul, se numără segmentele și se cere **ultimul segment**. Un server
+   care răspunde 200 la playlist dar dă 403 la segmente nu mai este ales, în loc
+   să „pornească” și apoi să se blocheze.
+4. **Supravegherea redării** (`PlayerActivity`): dacă poziția redării nu
+   avansează 12 s, sau buffering-ul ține 15 s, serverul curent e declarat picat
+   și se trece automat la următorul; după ce lista se termină, se
+   reîmprospătează o dată de la site. Așa, „se blochează” nu mai înseamnă
+   așteptare la nesfârșit.
+5. **Assets-urile din repo ajung în APK** (`assemble-from-original.py --assets`):
+   înainte, în arhivă rămâneau cele din APK-ul original, deci o sursă nouă
+   adăugată în repo nu ajungea niciodată la televizor.
+
+### Cum se verifică sursele (repetabil, fără televizor)
+
+```bash
+tools/check-streams.sh                                        # local, cu curl
+tools/dump-site-servers.sh https://tvron.me/pro-tv-hd-live    # ce servere are site-ul
+```
+
+Pe GitHub: **Actions → Verificare surse HLS → Run workflow**, iar raportul
+ajunge în `reports/stream-report.txt` (commit automat al botului). Așa se vede
+imediat dacă o sursă a murit și trebuie înlocuită.
+
+### Instalare
+
+```bash
+adb install -r dist/RoTvEm-debug.apk     # versionCode 22, versionName 1.13
+```
+
+APK-ul a fost construit și verificat structural (manifest, aliniere, semnătură
+v2/v3, același certificat de debug ca versiunile anterioare), iar sursa
+kablakaka a fost testată de pe un runner GitHub. Nu a fost testat pe un
+televizor fizic în acest mediu.
+
+
+## v1.14 — instalare pe orice televizor (cerință de Android coborâtă la 5.0)
+
+### Simptomul
+
+La instalare: **„Aplicația nu a fost instalată. Există o problemă cu pachetul.”**
+
+### Cauza
+
+APK-ul RoTvEm declara `minSdkVersion=24` (**Android 7.0**), moștenit din APK-ul
+original. Pe orice dispozitiv cu Android 5.x sau 6.x, Android refuză pachetul
+înainte măcar să îl analizeze, cu exact acest mesaj — deși aplicația ar rula.
+Fișierul era în regulă: arhivă validă, `resources.arsc` necomprimat și aliniat,
+fără intrări duplicate, semnături v1 (JAR) + v2 + v3 valide, cheie identică cu
+versiunile 1.8–1.13.
+
+### Ce s-a schimbat
+
+1. `minSdkVersion` coborât de la 24 la **21** (Android 5.0), atât în manifest
+   (`tools/patch-manifest-roTvEm.py`), cât și la compilare (`--min-api`).
+   21 este și pragul de la care Android încarcă nativ mai multe fișiere dex —
+   APK-ul are 8 (al nostru + cele 7 originale), deci sub 21 nu ar porni oricum.
+2. Două apeluri care cereau Android 6/7 au fost înlocuite:
+   - `getSystemService(NotificationManager::class.java)` (Android 6) →
+     `getSystemService(Context.NOTIFICATION_SERVICE)` (merge de la Android 1);
+   - `Map.putIfAbsent` (Android 7) → verificare `containsKey` + atribuire.
+3. Restul codului era deja protejat cu `Build.VERSION.SDK_INT`
+   (canal de notificări pe Android 8+, alarme exacte pe Android 6+/12+,
+   permisiunea de notificări pe Android 13+), iar verificarea claselor
+   compilate arată că nu mai există referințe la API-uri de Java 8.
+
+### Verificat după build
+
+```bash
+aapt2 dump badging dist/RoTvEm-debug.apk | grep -E "package|minSdkVersion"
+# package: name='com.tvrongo.tv' versionCode='23' versionName='1.14'
+# minSdkVersion:'21'
+
+apksigner verify --min-sdk-version 21 dist/RoTvEm-debug.apk
+# v1 (JAR): true, v2: true, v3: true
+```
+
+### Dacă tot nu se instalează
+
+- **Verifică fișierul descărcat**: trebuie să aibă **10,4 MiB**. Dacă are câteva
+  sute de KB, browserul a salvat pagina GitHub (repo-ul e privat, descărcarea
+  cere autentificare), nu APK-ul.
+- **Pe PC**: `adb install -r RoTvEm-1.14-debug.apk` spune codul exact al erorii
+  (`INSTALL_PARSE_FAILED_*`, `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, …).
+- O versiune RoTvEm 1.8–1.13 instalată deja se actualizează direct (aceeași cheie).
+
+## v1.15 — o singură aplicație, cu toate sursele la un loc
+
+Livrat ca răspuns la cererea „dă-mi link la una funcțională”: **un singur APK**,
+linia RoTvEm (`dist/RoTvEm-debug.apk`, `com.tvrongo.tv`, minSdk 21), cu:
+
+1. **Meniu „Servere (N) ▾”** — „Server N” (serverele principale de pe site) și
+   **„Sursa 1, Sursa 2…”** (sursele suplimentare, numerotate per canal).
+2. **Surse suplimentare reale** în `assets/streams_extra.json` (190 de surse,
+   84 de canale): potriviri din lista publică **iptv-org/iptv → streams/ro.m3u**
+   (42 de canale cu fluxuri românești reale, inclusiv AntenaPlay, tvr-*.mncdn,
+   kablakaka), plus candidați de rezervă pentru canalele pay (HBO, Digi Sport…).
+   Intrările pot specifica „ua” (User-Agent) când serverul îl cere.
+3. **Import din site** — URL-urile de stream găsite în pagina canalului, în
+   embed și în paginile `player.php` ale serverelor devin „Sursa N”.
+4. **Verificare reală la pornire** (v1.13/1.14): playlist-ul se descarcă și se
+   cere ultimul segment; sursele care merg sunt încercate primele, iar dacă
+   imaginea se blochează 12 s se comută automat la următoarea.
+5. **User-Agent per sursă** — sursele care cer un UA anume (ex. Antena 3) sunt
+   redate corect (câmp „ua” în `streams_extra.json` / `extra_sources.json`).
+
+Instalare: descarcă `RoTvEm-1.15-debug.apk` din release-ul **v1.15** și
+instalează-l (se actualizează peste RoTvEm 1.8–1.14, aceeași cheie).

@@ -37,8 +37,19 @@ APP_LABEL = 'RoTvEm'
 BANNER_RES = 0x7F08005D
 
 PACKAGE = 'com.tvrongo.tv'
-VERSION_CODE = 21
-VERSION_NAME = '1.12'
+VERSION_CODE = 24
+VERSION_NAME = '1.15'
+
+# Cerința de Android coboară de la 7.0 (24) la 5.0 (21).
+#
+# Motivul e instalarea: cu minSdkVersion=24, orice televizor sau telefon mai
+# vechi de Android 7.0 refuză pachetul cu „există o problemă cu pachetul”,
+# deși aplicația ar merge. Codul nostru folosește doar API-uri de la 21 în sus
+# (MediaSession, PendingIntent, WebView), iar apelurile de pe versiuni mai noi
+# (canal de notificări, alarme exacte) sunt deja protejate cu verificări
+# Build.VERSION.SDK_INT. 21 e și pragul de la care Android încarcă nativ mai
+# multe fișiere dex — APK-ul are 8, deci sub 21 nu ar porni oricum.
+MIN_SDK = 21
 
 # android:screenOrientation (0x0101001e), valoarea sensorLandscape = 6.
 # Pe telefon aplicatia pornește landscape, ca pe televizor; pe TV nu schimba nimic.
@@ -238,6 +249,14 @@ def patch(data):
             version_code.data_type = TYPE_INT_DEC
             version_code.raw_value = NO_ENTRY
             version_code.data = VERSION_CODE
+    # <uses-sdk>: aceeași cerință de Android ca mai sus.
+    for uses_sdk in axml.elements('uses-sdk'):
+        min_sdk = axml.attr(uses_sdk, 'minSdkVersion', ANDROID_NS)
+        if min_sdk is not None:
+            min_sdk.data_type = TYPE_INT_DEC
+            min_sdk.raw_value = NO_ENTRY
+            min_sdk.data = MIN_SDK
+
     # banner-ul are nevoie de un id de resursă care nu e în manifestul original
     add_res_id(axml, 'banner', 0x0101003D)
     set_attr(axml, app, 'banner', BANNER_RES, TYPE_REFERENCE)

@@ -1,3790 +1,1012 @@
 {
- "https://tvron.me/ch-tvr-1-hd-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/tvr1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=tvr1"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=tvr1"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/tvr-1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=tvr-1"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=tvr-1"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/tvr1tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=tvr1tv"
-  }
- ],
- "https://tvron.me/antena-1-hd": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=antena12"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=antena12"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/antena1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=antena1"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=antena1"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/a1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=a1"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=a1"
-  }
- ],
- "https://tvron.me/pro-tv-hd-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=protv"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=protv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/pro/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=pro"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=pro"
-  }
- ],
- "https://tvron.me/cha-canald-gratis": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=kanald"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=kanald"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/knd/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=knd"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=knd"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/kanaldtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=kanaldtv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=kanaldtv"
-  }
- ],
- "https://tvron.me/ch-prima-tv-hd-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=primatv"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=primatv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/prima/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=prima"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=prima"
-  }
- ],
- "https://tvron.me/ch-national-tv-e-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=nationaltv"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=nationaltv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/national/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=national"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=national"
-  }
- ],
- "https://tvron.me/ch-tvr-2-hd-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/tvr2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/tvr2hdtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=tvr2hdtv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=tvr2hdtv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/tvr2hd/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/proxy.php?id=tvr2hd"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/stream.php?id=tvr2hd"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=tvr2"
-  }
- ],
- "https://tvron.me/pro-cinema-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=procinema"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=procinema"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/procinematv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=procinematv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=procinematv"
-  }
- ],
- "https://tvron.me/ch-happy-channel-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=happy"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=happy"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/happychannel/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=happychannel"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=happychannel"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/happychanneltv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=happychanneltv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=happychanneltv"
-  }
- ],
- "https://tvron.me/acasa-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/acasatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=acasatv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/acasa/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=acasa"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=acasa"
-  }
- ],
- "https://tvron.me/ch-acasa-gold-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=acasagold"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/acasagold/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=acasagold"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/acasa2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=acasa2"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=acasa2"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/acasagoldtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=acasagoldtv"
-  }
- ],
- "https://tvron.me/kanal-d2-hd-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/kanald2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=kanald2"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/knd2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=knd2"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=knd2"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/kanald2tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=kanald2tv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=kanald2tv"
-  }
- ],
- "https://tvron.me/ch-national-24-plus": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/national24plus/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=n24plus"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=national24plus"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=national24plus"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/n24plus/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=n24plus"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/national24/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=national24"
-  }
- ],
- "https://tvron.me/antena-stars-hd-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=antenastars"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=antenastars"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/stars/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=stars"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=stars"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/antenastarstv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=antenastarstv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=antenastarstv"
-  }
- ],
- "https://tvron.me/ch-tvr-3-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/tvr3/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=tvr3"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=tvr3"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/tvr3tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=tvr3tv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=tvr3tv"
-  }
- ],
- "https://tvron.me/ch-comedy-play-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/comedyplay/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=comedyplay"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=comedyplay"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/comedy/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=comedy"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=comedy"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/comedyplaytv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=comedyplaytv"
-  }
- ],
- "https://tvron.me/ch-tvr-international-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/tvrinternational/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=tvri"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=tvrinternational"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=tvrinternational"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/tvri/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=tvri"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/tvrinternationaltv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=tvrinternationaltv"
-  }
- ],
- "https://tvron.me/mireasa-tv": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/mireasa/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=mireasa"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=mireasa"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/mireasatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=mireasatv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=mireasatv"
-  }
- ],
- "https://tvron.me/ch-arges-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/argestv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=argestv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=argestv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/arges/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=arges"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=arges"
-  }
- ],
- "https://tvron.me/ch-catine-ro-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/catine/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=catine"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/catinerotv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=catinerotv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=catinerotv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/catinero/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=catinero"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=catinero"
-  }
- ],
- "https://tvron.me/ch-ro-tv-valencia-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/rotv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=rotv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=rotv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/valencia/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=valencia"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=valencia"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/rotvvalencia/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=rotvvalencia"
-  }
- ],
- "https://tvron.me/medicool-tv": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/medicool/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=medicool"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=medicool"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/medicooltv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=medicooltv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=medicooltv"
-  }
- ],
- "https://tvron.me/ch-hello-taste-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/hellotaste/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=hellotaste"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=hellotaste"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/taste/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=taste"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=taste"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/hellotastetv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=hellotastetv"
-  }
- ],
- "https://tvron.me/ch-antena-3-cnn-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=antena3"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=antena3"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/antena3cnn/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=antena3cnn"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=antena3cnn"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/antena3cnntv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=antena3cnntv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=antena3cnntv"
-  }
- ],
- "https://tvron.me/ch-realitatea-tv-plus-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=realitateatv"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=realitateatv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/realitatea/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=realitatea"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=realitatea"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/realitateaplustv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=realitateaplustv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=realitateaplustv"
-  }
- ],
- "https://tvron.me/ch-romania-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=romaniatv"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=romaniatv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/rtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=rtv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=rtv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/romania/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=romania"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=romania"
-  }
- ],
- "https://tvron.me/ch-prima-news-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/primanews/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=primanews"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=primanews"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/primatvnews/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=primatvnews"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=primatvnews"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/primanewstv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=primanewstv"
-  }
- ],
- "https://tvron.me/ch-digi-24-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/digi24/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=digi24"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/digi24tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=digi24tv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=digi24tv"
-  }
- ],
- "https://tvron.me/ch-metropola-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/metro/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=metro"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/metropola/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=metropola"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=metropola"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/metropolatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=metropolatv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=metropolatv"
-  }
- ],
- "https://tvron.me/ch-cnn-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/cnn/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=cnn"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=cnn"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/cnntv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=cnntv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=cnntv"
-  }
- ],
- "https://tvron.me/ch-bbc-news-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/bbcnews/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=bbcnews"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=bbcnews"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/bbc/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=bbc"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=bbc"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/bbcnewstv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=bbcnewstv"
-  }
- ],
- "https://tvron.me/ch-b1-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/b1tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=b1tv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=b1tv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/b1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=b1"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=b1"
-  }
- ],
- "https://tvron.me/ch-nasul-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/nasultv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=nasultv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=nasultv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/nasul/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=nasul"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=nasul"
-  }
- ],
- "https://tvron.me/ch-smart-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/smarttv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=smarttv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=smarttv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/smart/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=smart"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=smart"
-  }
- ],
- "https://tvron.me/dgspo123": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=digisport1"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=digisport1"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/digisport1tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=digisport1tv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=digisport1tv"
-  }
- ],
- "https://tvron.me/dg-spro-2": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=digisport2"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=digisport2"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/ds2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=ds2"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=ds2"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/digisport2tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=digisport2tv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=digisport2tv"
-  }
- ],
- "https://tvron.me/ch-sport-3-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=digisport3"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=digisport3"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/ds3/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=ds3"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=ds3"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/digisport3tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=digisport3tv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=digisport3tv"
-  }
- ],
- "https://tvron.me/dgsp4": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=digisport4"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=digisport4"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/ds4/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=ds4"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=ds4"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/digisport4tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=digisport4tv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=digisport4tv"
-  }
- ],
- "https://tvron.me/pmspo12345": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=pr1"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=pr1"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=prima1"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/prima1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=prima1"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/primasport1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=primasport1"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=primasport1"
-  }
- ],
- "https://tvron.me/pri-spt-2": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=pr2"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=pr2"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=prima2"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/prima2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=prima2"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/primasport2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=primasport2"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=primasport2"
-  }
- ],
- "https://tvron.me/ch-sport-extra-hd-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/sportextra/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=sportextra"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=sportextra"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/sportextratv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=sportextratv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=sportextratv"
-  }
- ],
- "https://tvron.me/e-sport-3-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=pr3"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=pr3"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=prima3"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/prima3/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=prima3"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/primasport3/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=primasport3"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=primasport3"
-  }
- ],
- "https://tvron.me/e-sport-4-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=pr4"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=pr4"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=prima4"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/prima4/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=prima4"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/primasport4/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=primasport4"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=primasport4"
-  }
- ],
- "https://tvron.me/e-sport-5-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=pr5"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=pr5"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=prima5"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/prima5/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=prima5"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/primasport5/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=primasport5"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=primasport5"
-  }
- ],
- "https://tvron.me/sprt-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=proarena"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=proarena"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/prosport/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=prosport"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=prosport"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/proarenatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=proarenatv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=proarenatv"
-  }
- ],
- "https://tvron.me/euro-sport-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=eurosport"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=eurosport"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/eurosport1tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=eurosport1tv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=eurosport1tv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/eurosport1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=eurosport1"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=eurosport1"
-  }
- ],
- "https://tvron.me/euro-sport-2-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=eurosport2"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=eurosport2"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/eurosport2tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=eurosport2tv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=eurosport2tv"
-  }
- ],
- "https://tvron.me/ch-prima-ppv-1-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/ppv1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=ppv1"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/primappv1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=primappv1"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=primappv1"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/primappv1tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=primappv1tv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=primappv1tv"
-  }
- ],
- "https://tvron.me/ch-prima-ppv-2-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/ppv2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=ppv2"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/primappv2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=primappv2"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=primappv2"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/primappv2tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=primappv2tv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=primappv2tv"
-  }
- ],
- "https://tvron.me/ch-prima-ppv-3-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/ppv3/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=ppv3"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/primappv3tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=primappv3tv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=primappv3tv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/primappv3/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=primappv3"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=primappv3"
-  }
- ],
- "https://tvron.me/ch-tvr-sport-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/tvrsport/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=tvrsport"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=tvrsport"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/tvrsporttv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=tvrsporttv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=tvrsporttv"
-  }
- ],
- "https://tvron.me/ch-amc-hd-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=amc"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=amc"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/amctv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=amctv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=amctv"
-  }
- ],
- "https://tvron.me/ch-hbo": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=hbo"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=hbo"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/hbotv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=hbotv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=hbotv"
-  }
- ],
- "https://tvron.me/ch-hbo-2-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/hbo2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=hbo2"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=hbo2"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/hbo2tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=hbo2tv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=hbo2tv"
-  }
- ],
- "https://tvron.me/ch-hbo-3-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=hbo3"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=hbo3"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/hbo3tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=hbo3tv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=hbo3tv"
-  }
- ],
- "https://tvron.me/ch-cinemaraton-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=cinemaraton"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=cinemaraton"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/cinemaratontv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=cinemaratontv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=cinemaratontv"
-  }
- ],
- "https://tvron.me/film-now": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/filmnow/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=filmnow"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=filmnow"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/film/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=film"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=film"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/filmnowtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=filmnowtv"
-  }
- ],
- "https://tvron.me/warner-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/warnertv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=warnertv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/warner/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=warner"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=warner"
-  }
- ],
- "https://tvron.me/cinemaraton-plus": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=cinemaratonplus"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=cinemaratonplus"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/cinemaraton2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=cinemaraton2"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=cinemaraton2"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/cinemaratonplustv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=cinemaratonplustv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=cinemaratonplustv"
-  }
- ],
- "https://tvron.me/prima-comedy": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=primacomedy"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=primacomedy"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/primacomedytv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=primacomedytv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=primacomedytv"
-  }
- ],
- "https://tvron.me/nostalgia-tv": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=nostalgiatv"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=nostalgiatv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/nostalgia/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=nostalgia"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=nostalgia"
-  }
- ],
- "https://tvron.me/ch-filmbox-stars-gratis-online": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/stream.php?id=filmboxs"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/filmboxstars/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=filmboxstars"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=filmboxstars"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/filmboxs/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/proxy.php?id=filmboxs"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/filmboxstarstv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=filmboxstarstv"
-  }
- ],
- "https://tvron.me/ch-film-mania-gratis-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=filmmania"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=filmmania"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/filmmaniatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=filmmaniatv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=filmmaniatv"
-  }
- ],
- "https://tvron.me/filmbox-premium": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/stream.php?id=filmboxh"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/filmboxhits/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=filmboxhits"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=filmboxhits"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/filmboxh/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/proxy.php?id=filmboxh"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/filmboxhitstv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=filmboxhitstv"
-  }
- ],
- "https://tvron.me/dizi": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=dizi"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=dizi"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/dizitv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=dizitv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=dizitv"
-  }
- ],
- "https://tvron.me/ch-cinemax-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/cn1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=cn1"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/cinemax/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=cinemax"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=cinemax"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/cinemaxtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=cinemaxtv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=cinemaxtv"
-  }
- ],
- "https://tvron.me/ch-cinemax-2-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/cn2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=cn2"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/cinemax2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=cinemax2"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=cinemax2"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/cinemax2tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=cinemax2tv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=cinemax2tv"
-  }
- ],
- "https://tvron.me/ch-filmbox-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/filmbox/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=filmbox"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/filmboxonetv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=filmboxonetv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=filmboxonetv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/filmboxone/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=filmboxone"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=filmboxone"
-  }
- ],
- "https://tvron.me/epic-drama": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/epicd/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=epicd"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/viasatepicdramatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=viasatepicdramatv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=viasatepicdramatv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/viasatepicdrama/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=viasatepicdrama"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=viasatepicdrama"
-  }
- ],
- "https://tvron.me/film-cafe": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/filmcafe/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=filmcafe"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/filmcafetv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=filmcafetv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=filmcafetv"
-  }
- ],
- "https://tvron.me/tv-1000-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/viasatkino/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=viasatkino"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/viasatkinotv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=viasatkinotv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=viasatkinotv"
-  }
- ],
- "https://tvron.me/ch-bbc-first-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/bbcfirst/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=bbcfirst"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=bbcfirst"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/bbc/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=bbc"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=bbc"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/bbcfirsttv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=bbcfirsttv"
-  }
- ],
- "https://tvron.me/ch-bollywood-clasic-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/bolly/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=bolly"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/bollywoodclasic/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=bollywoodclasic"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=bollywoodclasic"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/bollyclasic/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=bollyclasic"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=bollyclasic"
-  }
- ],
- "https://tvron.me/axn-hd-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/axn/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=axn"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/axnhdtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=axnhdtv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=axnhdtv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/axnhd/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=axnhd"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=axnhd"
-  }
- ],
- "https://tvron.me/ch-axn-white-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=axnw"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/axnwhite/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/axnw/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=axnw"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=axnwhite"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=axnwhite"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/axnwhitetv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=axnwhitetv"
-  }
- ],
- "https://tvron.me/ch-axn-spin-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/axns/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=axns"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/axnspin/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=axnspin"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=axnspin"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/axnspintv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=axnspintv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=axnspintv"
-  }
- ],
- "https://tvron.me/ch-axn-black-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=axnb"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/axnblack/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/axnb/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=axnb"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=axnblack"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=axnblack"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/axnblacktv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=axnblacktv"
-  }
- ],
- "https://tvron.me/sky-show-time-1-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/skyshowtime1/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=sst1"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=skyshowtime1"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=skyshowtime1"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/skyshowtime1tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/proxy.php?id=skyshowtime1tv"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/stream.php?id=skyshowtime1tv"
-  }
- ],
- "https://tvron.me/sky-show-time-2-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/skyshowtime2/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=sst2"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=skyshowtime2"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=skyshowtime2"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/skyshowtime2tv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/proxy.php?id=skyshowtime2tv"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/stream.php?id=skyshowtime2tv"
-  }
- ],
- "https://tvron.me/ch-comedy-central-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/comedycentral/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=comedy"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=comedycentral"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=comedycentral"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/comedy/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=comedy"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/comedycentraltv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=comedycentraltv"
-  }
- ],
- "https://tvron.me/ch-diva-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/diva/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=diva"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=diva"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/divatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=divatv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=divatv"
-  }
- ],
- "https://tvron.me/minimax": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/minimax/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=minimax"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/minimaxtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=minimaxtv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=minimaxtv"
-  }
- ],
- "https://tvron.me/ch-nickelodeon-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=nick"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/nickelodeon/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=nickelodeon"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=nickelodeon"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/nick/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=nick"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/nickelodeontv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=nickelodeontv"
-  }
- ],
- "https://tvron.me/ch-disney-junior-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/disneyj/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=disneyj"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/disneyjunior/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=disneyjunior"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=disneyjunior"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/disneyjuniortv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=disneyjuniortv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=disneyjuniortv"
-  }
- ],
- "https://tvron.me/ch-disney-channel-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=disney"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/disney/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=disney"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/disneychannel/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=disneychannel"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=disneychannel"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/disneychanneltv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=disneychanneltv"
-  }
- ],
- "https://tvron.me/ch-nicktoons-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/nicktoons/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=nicktoons"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/nicktoonstv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=nicktoonstv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=nicktoonstv"
-  }
- ],
- "https://tvron.me/ch-nick-jr-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=nickjr"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/nickjr/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=nickjr"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/nickjrtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=nickjrtv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=nickjrtv"
-  }
- ],
- "https://tvron.me/ch-cartoon-network": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=cartoonnetwork"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/cartoonnetwork/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=cartoonnetwork"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/cn/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=cn"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=cn"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/cartoon/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=cartoon"
-  }
- ],
- "https://tvron.me/ch-cartoonito-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/cartoonito/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=cartoonito"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/cartoonitotv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=cartoonitotv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=cartoonitotv"
-  }
- ],
- "https://tvron.me/ch-jimjam-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=jimjam"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/jimjam/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=jimjam"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/jimjamtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=jimjamtv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=jimjamtv"
-  }
- ],
- "https://tvron.me/ch-duck-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/ducktv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=ducktv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=ducktv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/duck/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=duck"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=duck"
-  }
- ],
- "https://tvron.me/exploris": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=exploris"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=exploris"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/exploristv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=exploristv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=exploristv"
-  }
- ],
- "https://tvron.me/digi-world": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=digiworld"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=digiworld"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/digiworldtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=digiworldtv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=digiworldtv"
-  }
- ],
- "https://tvron.me/digi-life": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=digilife"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=digilife"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/digilifetv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=digilifetv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=digilifetv"
-  }
- ],
- "https://tvron.me/digi-animal-world": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=digianimalw"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=digianimalw"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/digianimalworld/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=digianimalworld"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=digianimalworld"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/digianimalworldtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=digianimalworldtv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=digianimalworldtv"
-  }
- ],
- "https://tvron.me/ch-history-channel-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=history"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=history"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/historytv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=historytv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=historytv"
-  }
- ],
- "https://tvron.me/ch-national-geographic-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/natgeo/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=natgeo"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=natgeo"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/nationalgeographic/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=nationalgeographic"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=nationalgeographic"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/nationalgeographictv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=nationalgeographictv"
-  }
- ],
- "https://tvron.me/ch-tlc-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/tlc/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=tlc"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/tlctv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=tlctv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=tlctv"
-  }
- ],
- "https://tvron.me/ch-bbc-earth-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/bbcearth/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=bbcearth"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=bbcearth"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/bbc/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=bbc"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=bbc"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/bbcearthtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=bbcearthtv"
-  }
- ],
- "https://tvron.me/investigation-discovery": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/investigation/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=investigation"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/idinvestigationdiscoverytv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=idinvestigationdiscoverytv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=idinvestigationdiscoverytv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/idinvestigationdiscovery/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=idinvestigationdiscovery"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=idinvestigationdiscovery"
-  }
- ],
- "https://tvron.me/ch-crime-investigation": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/crime/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=crime"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/crimeampinvestigationtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=crimeampinvestigationtv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=crimeampinvestigationtv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/crimeampinvestigation/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=crimeampinvestigation"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=crimeampinvestigation"
-  }
- ],
- "https://tvron.me/discovery-channel-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=discovery"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/stream.php?id=discovery"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/discoverychanneltv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=discoverychanneltv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=discoverychanneltv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/discoverychannel/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=discoverychannel"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=discoverychannel"
-  }
- ],
- "https://tvron.me/ch-national-geographic-wild-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/natgeowild/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=natgeowild"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=natgeowild"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/ngwild/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=ngwild"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=ngwild"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/nationalgeographicwild/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=nationalgeographicwild"
-  }
- ],
- "https://tvron.me/ch-viasat-explore-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/viaexp/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=viaexp"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/viasatexplore/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=viasatexplore"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=viasatexplore"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/viasatexploretv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=viasatexploretv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=viasatexploretv"
-  }
- ],
- "https://tvron.me/ch-viasat-nature-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/vianat/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=vianat"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/viasatnature/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=viasatnature"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=viasatnature"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/viasatnaturetv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=viasatnaturetv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=viasatnaturetv"
-  }
- ],
- "https://tvron.me/ch-viasat-history-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/viahy/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=viahy"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/viasathistory/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=viasathistory"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=viasathistory"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/viasathistorytv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=viasathistorytv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=viasathistorytv"
-  }
- ],
- "https://tvron.me/ch-hgtv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/hgtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=hgtv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=hgtv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/hg/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=hg"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=hg"
-  }
- ],
- "https://tvron.me/live-rapsodia-tv": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/rapsodia/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=rapsodia"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=rapsodia"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/rapsodiatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=rapsodiatv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=rapsodiatv"
-  }
- ],
- "https://tvron.me/taraf-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/trf/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=trf"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/taraf/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=taraf"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=taraf"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/taraftv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=taraftv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=taraftv"
-  }
- ],
- "https://tvron.me/ch-music-channel-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/mch/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=mch"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/musicchannel/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=musicchannel"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=musicchannel"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/musicchanneltv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=musicchanneltv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=musicchanneltv"
-  }
- ],
- "https://tvron.me/ch-favorit-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/fh/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=fh"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/favorit/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=favorit"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=favorit"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/favorittv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=favorittv"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=favorittv"
-  }
- ],
- "https://tvron.me/ch-kiss-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=kisstv"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/kisstv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=kisstv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/kiss/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=kiss"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=kiss"
-  }
- ],
- "https://tvron.me/ch-zu-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/zutv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=zutv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=zutv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/zu/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=zu"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=zu"
-  }
- ],
- "https://tvron.me/ch-etno-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/etno/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=etno"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/etnotv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=etnotv"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=etnotv"
-  }
- ],
- "https://tvron.me/ch-balcan-music-tv": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/balkanm/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=balkanm"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/balcanm/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=balcanm"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=balcanm"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://dokagents.site/live/balcanmusic/mono.m3u8"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://akamed.site/proxy.php?id=balcanmusic"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/stream.php?id=balcanmusic"
-  }
- ],
- "https://tvron.me/ch-rock-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/rocktv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=rocktv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=rocktv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/rock/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=rock"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=rock"
-  }
- ],
- "https://tvron.me/ch-atomic-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://akamed.site/proxy.php?id=atomic"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://dokagents.site/live/atomic/mono.m3u8"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=atomic"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/atomictv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=atomictv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=atomictv"
-  }
- ],
- "https://tvron.me/ch-u-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/utv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=utv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://dokagents.site/live/u/mono.m3u8"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/proxy.php?id=u"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/stream.php?id=u"
-  }
- ],
- "https://tvron.me/ch-impact-tv-dance-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/dancetv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=dancetv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=dancetv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/impactdance/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=impactdance"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=impactdance"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/impacttvdance/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=impacttvdance"
-  }
- ],
- "https://tvron.me/ch-impact-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/impacttvmanele/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=impacttvmanele"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=impacttvmanele"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/impacttvmaneletv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=impacttvmaneletv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=impacttvmaneletv"
-  }
- ],
- "https://tvron.me/ch-magic-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/magictv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=magictv"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=magictv"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/magic/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=magic"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=magic"
-  }
- ],
- "https://tvron.me/mooz-dance": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/moozdance/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=mooz"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=moozdance"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=moozdance"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/mooz/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=mooz"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/moozdancetv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=moozdancetv"
-  }
- ],
- "https://tvron.me/ch-mooz-hits-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/moozhits/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=moozh"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=moozhits"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=moozhits"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/moozh/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=moozh"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/moozhitstv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=moozhitstv"
-  }
- ],
- "https://tvron.me/ch-mooz-ro-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/moozro/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=moozro"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=moozro"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/moozrotv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=moozrotv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=moozrotv"
-  }
- ],
- "https://tvron.me/ch-credo-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/credo/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=credo"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=credo"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/credotv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=credotv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=credotv"
-  }
- ],
- "https://tvron.me/ch-speranta-tv-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/speranta/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=speranta"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=speranta"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/sperantatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=sperantatv"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=sperantatv"
-  }
- ],
- "https://tvron.me/ch-tv-paprika-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/tvpaprika/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=paprika"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/proxy.php?id=tvpaprika"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://akamed.site/stream.php?id=tvpaprika"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://dokagents.site/live/paprika/mono.m3u8"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=paprika"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/tvpaprikatv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=tvpaprikatv"
-  }
- ],
- "https://tvron.me/ch-tv-arad-live": [
-  {
-   "label": "Sursa 1",
-   "url": "https://dokagents.site/live/tvarad/mono.m3u8"
-  },
-  {
-   "label": "Sursa 2",
-   "url": "https://akamed.site/proxy.php?id=tvarad"
-  },
-  {
-   "label": "Sursa 3",
-   "url": "https://akamed.site/stream.php?id=tvarad"
-  },
-  {
-   "label": "Sursa 4",
-   "url": "https://dokagents.site/live/arad/mono.m3u8"
-  },
-  {
-   "label": "Sursa 5",
-   "url": "https://akamed.site/proxy.php?id=arad"
-  },
-  {
-   "label": "Sursa 6",
-   "url": "https://akamed.site/stream.php?id=arad"
-  },
-  {
-   "label": "Sursa 7",
-   "url": "https://dokagents.site/live/tvaradtv/mono.m3u8"
-  },
-  {
-   "label": "Sursa 8",
-   "url": "https://akamed.site/proxy.php?id=tvaradtv"
-  }
- ]
+  "https://tvron.me/antena-1-hd": [
+    {
+      "label": "Sursa 1",
+      "url": "https://live77cdn2.antenaplay.ro/live2_aws4_sdi01/live2_aws4_sdi01_5000k.m3u8"
+    }
+  ],
+  "https://tvron.me/antena-stars-hd-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://live77cdn2.antenaplay.ro/live2_aws4_sdi10/live2_aws4_sdi10_5000k.m3u8"
+    }
+  ],
+  "https://tvron.me/axn-hd-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2246/2246.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2246.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2246/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-amc-hd-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-amc-hd-live/ch-amc-hd-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-amc-hd-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-amc-hd-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-antena-3-cnn-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://live3vox.antenaplay.ro/a3free/a3free.m3u8",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live77cdn2.antenaplay.ro/live2_aws4_sdi02/live2_aws4_sdi02_5000k.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-arges-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://btutzctahuf0wjoq.cdn.streamingserver.io/hls/yjvam8hlp2g3u08z02tv0yz66rq3cy.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-atomic-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://atomic.streamnet.ro/atomictv.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-axn-spin-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2249/2249.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2249.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2249/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-balcan-music-tv": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-balcan-music-tv/ch-balcan-music-tv.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-balcan-music-tv.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-balcan-music-tv/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-cartoonito-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-cartoonito-live/ch-cartoonito-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-cartoonito-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-cartoonito-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-cinemaraton-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://hls02ns.antenaplay.ro/hls/cinemaraton-plus-hd/index.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-cinemax-2-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-cinemax-2-live/ch-cinemax-2-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-cinemax-2-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-cinemax-2-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-cinemax-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-cinemax-live/ch-cinemax-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-cinemax-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-cinemax-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-cnn-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-cnn-live/ch-cnn-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-cnn-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-cnn-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-credo-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://651c69fa2ff4e.streamlock.net/ctv/_definst_/livecredo/playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://5bb3298db4821.streamlock.net/ctv/livecredo/playlist.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-digi-24-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://edge-ar.rcs-rds.ro/digi24ar/index.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-disney-junior-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://atlantida1.aquax1.cfd/disjr/usergendxvoq4rnd.m3u8",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 VLC/3.0.18 LibVLC/3.0.18"
+    }
+  ],
+  "https://tvron.me/ch-duck-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-duck-tv-live/ch-duck-tv-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-duck-tv-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-duck-tv-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-etno-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://hls02ns.antenaplay.ro/hls/etno-tv-sd/index.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-favorit-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://hls02ns.antenaplay.ro/hls/favorit-sd/index.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-film-mania-gratis-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-film-mania-gratis-live/ch-film-mania-gratis-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-film-mania-gratis-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-film-mania-gratis-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-filmbox-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-filmbox-live/ch-filmbox-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-filmbox-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-filmbox-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-happy-channel-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://live77cdn2.antenaplay.ro/live2_aws4_sdi12/live2_aws4_sdi12_5000k.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-hbo": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2243/2243.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2243.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2243/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-hbo-3-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2245/2245.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2245.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2245/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-history-channel-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-history-channel-live/ch-history-channel-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-history-channel-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-history-channel-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-impact-tv-dance-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://online.tvimpact.live/hls/dancetv.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-impact-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://live.tvimpact.ro:8088/hevc/index.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-kiss-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://tv.broadcasting.ro/kisstv/a629c031-2170-4ee9-a36d-87a891aa3131.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-magic-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://tv.broadcasting.ro/magictv/925f90db-5c88-4190-a53d-5163cdffe6f4.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-metropola-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://www.livemetropolatv.ro/MetropolaTV/Metro/playlist.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-music-channel-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2256/2256.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2256.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2256/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-national-tv-e-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://hls01ns.antenaplay.ro/hls/national-tv-sd/index.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-realitatea-tv-plus-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://stream.realitatea.net/realitatea/plus_md/ts:playlist.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-ro-tv-valencia-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://rotv.romediavalencia.com:3839/live/rotvlive.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-rock-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://tv.broadcasting.ro/rocktv/85c83a80-4f71-4f2d-a8d6-43f676896bcb.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-romania-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://hls01ns.antenaplay.ro/hls/romania-tv-sd/index.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-smart-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-smart-tv-live/ch-smart-tv-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-smart-tv-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-smart-tv-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-speranta-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://jstre.am/live/jsl:2gNjpghXRLE.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-sport-3-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-sport-3-tv-live/ch-sport-3-tv-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-sport-3-tv-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-sport-3-tv-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-tlc-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-tlc-live/ch-tlc-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-tlc-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-tlc-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-tv-arad-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://live.djemba.ro/memfs/1b01c281-126d-4787-9d51-9e06c96bb9f9.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-tvr-1-hd-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://tvr-1.lg.mncdn.com/tvr1/smil:tvr1.smil/playlist.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-tvr-2-hd-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://tvr-2.lg.mncdn.com/tvr2/smil:tvr2.smil/playlist.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-tvr-3-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://tvr-3.lg.mncdn.com/tvr3/smil:tvr3.smil/playlist.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-u-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vip-acasatv.online:25463/lrZuGxAuP3/6782859900/714.m3u8"
+    }
+  ],
+  "https://tvron.me/ch-viasat-explore-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-viasat-explore-live/ch-viasat-explore-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-viasat-explore-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-viasat-explore-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-viasat-history-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-viasat-history-live/ch-viasat-history-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-viasat-history-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-viasat-history-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-viasat-nature-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-viasat-nature-live/ch-viasat-nature-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-viasat-nature-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-viasat-nature-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/cha-canald-gratis": [
+    {
+      "label": "Sursa 1",
+      "url": "https://stream1.kanald.ro/iphone/knd-live.m3u8"
+    }
+  ],
+  "https://tvron.me/cinemaraton-plus": [
+    {
+      "label": "Sursa 1",
+      "url": "https://hls02ns.antenaplay.ro/hls/cinemaraton-plus-hd/index.m3u8"
+    }
+  ],
+  "https://tvron.me/dg-spro-2": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2215/2215.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2215.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2215/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/dgsp4": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2218/2218.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2218.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2218/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/dgspo123": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2214/2214.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2214.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2214/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    },
+    {
+      "label": "Sursa 4",
+      "url": "https://vid.hls.protv.ro/2215/2215.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 5",
+      "url": "https://live.dokagents.com/live/2215.m3u8"
+    },
+    {
+      "label": "Sursa 6",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2215/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    },
+    {
+      "label": "Sursa 7",
+      "url": "https://vid.hls.protv.ro/2216/2216.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 8",
+      "url": "https://live.dokagents.com/live/2216.m3u8"
+    },
+    {
+      "label": "Sursa 9",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2216/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/digi-animal-world": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/digi-animal-world/digi-animal-world.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/digi-animal-world.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/digi-animal-world/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/digi-life": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2226/2226.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2226.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2226/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/digi-world": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2225/2225.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2225.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2225/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/dizi": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/dizi/dizi.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/dizi.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/dizi/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/e-sport-3-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2221/2221.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2221.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2221/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/e-sport-4-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2222/2222.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2222.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2222/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/e-sport-5-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2223/2223.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2223.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2223/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/epic-drama": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/epic-drama/epic-drama.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/epic-drama.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/epic-drama/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/euro-sport-2-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2228/2228.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2228.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2228/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/euro-sport-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2227/2227.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2227.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2227/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/film-cafe": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/film-cafe/film-cafe.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/film-cafe.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/film-cafe/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/kanal-d2-hd-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://stream2.kanald.ro/iphone/knd2-live.m3u8"
+    }
+  ],
+  "https://tvron.me/minimax": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/minimax/minimax.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/minimax.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/minimax/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/mireasa-tv": [
+    {
+      "label": "Sursa 1",
+      "url": "https://stream1.antenaplay.ro/live/MireasaExtra/playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live77cdn2.antenaplay.ro/live2_mireasaunu/live2_mireasaunu.m3u8"
+    }
+  ],
+  "https://tvron.me/nostalgia-tv": [
+    {
+      "label": "Sursa 1",
+      "url": "https://hls02ns.antenaplay.ro/hls/nostalgia-hd/index.m3u8"
+    }
+  ],
+  "https://tvron.me/pmspo12345": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2219/2219.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2219.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2219/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    },
+    {
+      "label": "Sursa 4",
+      "url": "https://vid.hls.protv.ro/2220/2220.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 5",
+      "url": "https://live.dokagents.com/live/2220.m3u8"
+    },
+    {
+      "label": "Sursa 6",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2220/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    },
+    {
+      "label": "Sursa 7",
+      "url": "https://vid.hls.protv.ro/2221/2221.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 8",
+      "url": "https://live.dokagents.com/live/2221.m3u8"
+    },
+    {
+      "label": "Sursa 9",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2221/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    },
+    {
+      "label": "Sursa 10",
+      "url": "https://vid.hls.protv.ro/2222/2222.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 11",
+      "url": "https://live.dokagents.com/live/2222.m3u8"
+    },
+    {
+      "label": "Sursa 12",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2222/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    },
+    {
+      "label": "Sursa 13",
+      "url": "https://vid.hls.protv.ro/2223/2223.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 14",
+      "url": "https://live.dokagents.com/live/2223.m3u8"
+    },
+    {
+      "label": "Sursa 15",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2223/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/pri-spt-2": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2220/2220.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2220.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2220/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/prima-comedy": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/prima-comedy/prima-comedy.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/prima-comedy.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/prima-comedy/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/sprt-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/sprt-live/sprt-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/sprt-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/sprt-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/taraf-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://hls02ns.antenaplay.ro/hls/taraf-tv-sd/index.m3u8"
+    }
+  ],
+  "https://tvron.me/tv-1000-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2254/2254.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2254.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2254/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/warner-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/warner-tv-live/warner-tv-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/warner-tv-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/warner-tv-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/pro-tv-hd-live": [
+    {
+      "label": "Sursa 1",
+      "url": "http://eb4b8dcf.kablakaka.ru/iptv/3KZ2W9GEEY49ZV/6997/index.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-ro-protv/live_fullhd?offsetSeconds=0"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "https://vid.hls.protv.ro/pro-tv-hd-live/pro-tv-hd-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 4",
+      "url": "https://live.dokagents.com/live/pro-tv-hd-live.m3u8"
+    },
+    {
+      "label": "Sursa 5",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/4322/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    },
+    {
+      "label": "Sursa 6",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/pro-tv-hd-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-prima-tv-hd-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2238/2238.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2238.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2238/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/pro-cinema-live": [
+    {
+      "label": "Sursa 1",
+      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-ro-procinema/live_fullhd?offsetSeconds=0"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://vid.hls.protv.ro/pro-cinema-live/pro-cinema-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "https://live.dokagents.com/live/pro-cinema-live.m3u8"
+    },
+    {
+      "label": "Sursa 4",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/pro-cinema-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/acasa-tv-live": [
+    {
+      "label": "Sursa 1",
+      "url": "http://rpprod.hbbtv.cdn.cra.cz:8080/hbbTV/cme-ro-pro2/live_fullhd?offsetSeconds=0"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://vid.hls.protv.ro/2225/2225.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "https://live.dokagents.com/live/2225.m3u8"
+    },
+    {
+      "label": "Sursa 4",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2225/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-bollywood-clasic-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/2231/2231.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/2231.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/2231/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/ch-nicktoons-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/ch-nicktoons-live/ch-nicktoons-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/ch-nicktoons-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/ch-nicktoons-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/exploris": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/exploris/exploris.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/exploris.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/exploris/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ],
+  "https://tvron.me/discovery-channel-live": [
+    {
+      "label": "Sursa 1",
+      "url": "https://vid.hls.protv.ro/discovery-channel-live/discovery-channel-live.playlist.m3u8"
+    },
+    {
+      "label": "Sursa 2",
+      "url": "https://live.dokagents.com/live/discovery-channel-live.m3u8"
+    },
+    {
+      "label": "Sursa 3",
+      "url": "http://eb4b8dcf.kablakaka.ru:33384/iptv/3KZ2W9GEEY49ZV/discovery-channel-live/index.m3u8?token=FsLInV3a5MyXyQ&expires=2147483647"
+    }
+  ]
 }

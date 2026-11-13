@@ -128,7 +128,9 @@ class AssetsCatalog(context: Context) {
                                 .trim().takeIf { it.isNotBlank() } ?: return@mapNotNull null
                             val label = item.optString("label").ifEmpty { item.optString("l") }
                                 .trim().ifEmpty { autoLabel(url) }
-                            LabeledUrl(label = label, url = url, fromUser = fromUser)
+                            val ua = item.optString("ua").ifEmpty { item.optString("userAgent") }
+                                .trim().takeIf { it.isNotBlank() }
+                            LabeledUrl(label = label, url = url, fromUser = fromUser, userAgent = ua)
                         }
                         else -> null
                     }

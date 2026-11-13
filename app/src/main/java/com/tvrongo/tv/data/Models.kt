@@ -20,6 +20,7 @@ data class LabeledUrl(
     val label: String,
     val url: String,
     val fromUser: Boolean = false,
+    val userAgent: String? = null,
 )
 
 /** Un server de flux descoperit în pagina de embed. */

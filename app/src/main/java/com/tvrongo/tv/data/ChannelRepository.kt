@@ -75,7 +75,11 @@ class ChannelRepository(
         base.channels.forEach { merged[it.pageUrl] = it }
         var added = 0
         remote.forEach { channel ->
-            if (merged.putIfAbsent(channel.pageUrl, channel) == null) added++
+            // Fără Map.putIfAbsent (cere Android 7): aplicația merge de la 5.0.
+            if (!merged.containsKey(channel.pageUrl)) {
+                merged[channel.pageUrl] = channel
+                added++
+            }
         }
         val result = CatalogResult(
             channels = merged.values.toList(),

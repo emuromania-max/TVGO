@@ -15,6 +15,12 @@ public final class DirectHls {
 
     public static Object start(Context context, Object playerView, String url,
                                String origin, String referer, Runnable onError) throws Exception {
+        return start(context, playerView, url, origin, referer, null, onError);
+    }
+
+    public static Object start(Context context, Object playerView, String url,
+                               String origin, String referer, String userAgent,
+                               Runnable onError) throws Exception {
         Object player = null;
         try {
             Class<?> factoryInterface = Class.forName("androidx.media3.datasource.DataSource$Factory");
@@ -24,7 +30,9 @@ public final class DirectHls {
             Map<String, String> headers = new LinkedHashMap<>();
             headers.put("Origin", origin);
             headers.put("Referer", referer);
-            headers.put("User-Agent", "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36");
+            headers.put("User-Agent", userAgent != null && !userAgent.trim().isEmpty()
+                ? userAgent
+                : "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36");
             httpClass.getMethod("setDefaultRequestProperties", Map.class).invoke(http, headers);
 
             Class<?> mediaItemClass = Class.forName("androidx.media3.common.MediaItem");

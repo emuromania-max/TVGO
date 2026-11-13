@@ -1,0 +1,33 @@
+# Candidați de fluxuri verificați cu tools/check-streams.sh
+#
+# Format:  nume | adresa playlist | headere (opțional, separate cu ';')
+#
+# Headerele contează: unele servere răspund 403 la segmente dacă nu primesc
+# Referer/Origin. Se testează automat și varianta fără headere, ca să se vadă
+# dacă serverul le cere sau nu.
+
+# ---------------------------------------------------------------- PRO TV
+PRO TV – dokagents 2pro (headere canal) | https://dokagents.site/live/2pro/mono.m3u8 | Referer=https://tvron.me/pro-tv-hd-live;X-Device-Referer=https://tvron.me/;User-Agent=Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+PRO TV – dokagents 2pro (headere tvron) | https://dokagents.site/live/2pro/mono.m3u8 | Referer=https://tvron.me/;Origin=https://tvron.me;User-Agent=Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+PRO TV – dokagents protv (SD) | https://dokagents.site/live/protv/mono.m3u8 | Referer=https://tvron.me/pro-tv-hd-live;X-Device-Referer=https://tvron.me/;User-Agent=Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+PRO TV – dokagents protv fără headere | https://dokagents.site/live/protv/mono.m3u8
+PRO TV HD – kablakaka (iptv-org) | http://eb4b8dcf.kablakaka.ru/iptv/3KZ2W9GEEY49ZV/6997/index.m3u8
+PRO TV – hls.protv.md (Chișinău) | http://hls.protv.md/hls/protv.m3u8
+PRO TV HD – oficial vid.hls.protv.ro | https://vid.hls.protv.ro/protvhdn/protvhd_high/index.m3u8?1
+PRO TV – oficial CME/Voyo | https://cmero-ott-live.ssl.cdn.cra.cz/channels/cme-ro-protv/playlist/rum/live_hd.m3u8
+
+# ------------------------------------------------- alte canale (referință)
+TVR 1 | https://tvr-1.lg.mncdn.com/tvr1/smil:tvr1.smil/chunklist_b5160000.m3u8
+Kanal D | https://dokagents.site/live/kanald/mono.m3u8 | Referer=https://tvron.me/cha-canald-gratis;X-Device-Referer=https://tvron.me/;User-Agent=Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+Digi Sport 1 | https://dokagents.site/live/digisport1/mono.m3u8 | Referer=https://tvron.me/dgspo123;X-Device-Referer=https://tvron.me/;User-Agent=Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+Antena 1 | https://dokagents.site/live/antena12/mono.m3u8 | Referer=https://tvron.me/antena-1-hd;X-Device-Referer=https://tvron.me/;User-Agent=Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+
+# ------------------------------------------------ PRO TV, a doua rundă
+PRO TV HD – kablakaka (fără headere) | http://eb4b8dcf.kablakaka.ru/iptv/3KZ2W9GEEY49ZV/6997/index.m3u8
+PRO TV MD – 188.138.235.61 | http://188.138.235.61:80/hls/protv.m3u8
+PRO TV MD – 78.109.108.62 | http://78.109.108.62:2001/protv
+PRO TV – panel 77.89.204.105 (a00x) | http://77.89.204.105:8001/play/a00x/index.m3u8
+PRO TV – panel 77.89.204.105 (a01q) | http://77.89.204.105:8001/play/a01q/index.m3u8
+PRO TV – panel 79.114.34.202 (a02y) | http://79.114.34.202:8000/play/a02y
+PRO TV News – stream1.protv.ro | http://stream1.protv.ro/news/stream:1.stream/chunklist_w1582750279.m3u8
+PRO TV – hlsrundle (2022) | https://www.hlsrundle-stream-iptv.gq/api/hls/protv.m3u8

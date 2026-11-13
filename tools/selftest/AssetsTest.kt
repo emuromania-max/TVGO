@@ -39,7 +39,35 @@ fun main() {
     check("intrări de flux", streams.isNotEmpty(), "obținut=${streams.size}")
     val totalLinks = streams.values.sumOf { it.size }
     println("     (${streams.size} pagini, $totalLinks link-uri)")
-    check("toate link-urile sunt https", streams.values.flatten().all { it.startsWith("https://") })
+    // Unele oglinzi publice există doar pe HTTP (panoul care servește PRO TV HD).
+    // Sunt acceptate explicit, cu numele gazdei, nu accidental.
+    val httpAllowedHosts = setOf("eb4b8dcf.kablakaka.ru", "rpprod.hbbtv.cdn.cra.cz")
+    fun httpAllowed(url: String) = httpAllowedHosts.any { host ->
+        url.startsWith("http://$host/") || url.startsWith("http://$host:")
+    }
+    val httpLinks = streams.values.flatten().filter { !it.startsWith("https://") }
+    check(
+        "link-urile sunt https sau oglinzi http cunoscute",
+        httpLinks.all(::httpAllowed),
+        "neacceptate: ${httpLinks.filterNot(::httpAllowed)}",
+    )
+    if (httpLinks.isNotEmpty()) println("     (${httpLinks.size} oglinzi http acceptate)")
+
+    println("== PRO TV: surse multiple, ordonate după stabilitate ==")
+    val proTvChannel = channels.firstOrNull { it.name == "PRO TV" }
+    check("PRO TV există în catalog", proTvChannel != null)
+    val proTvStreams = assets.directStreams(proTvChannel!!.pageUrl)
+    check("PRO TV are cel puțin 3 surse", proTvStreams.size >= 3, "obținut=${proTvStreams.size}")
+    check(
+        "prima sursă PRO TV e cea cu fereastră mare (kablakaka)",
+        proTvStreams.firstOrNull()?.contains("kablakaka") == true,
+        "obținut=${proTvStreams.firstOrNull()}",
+    )
+    check("PRO TV are rezervă pe dokagents 2pro", proTvStreams.any { it.contains("/2pro/") })
+    check(
+        "PRO TV folosește rezervele din aplicație înaintea serverelor site-ului",
+        "pro-tv-hd-live" in StreamResolver.ASSETS_FIRST,
+    )
 
     val withKnown = channels.count { assets.directStreams(it.pageUrl).isNotEmpty() }
     check("cel puțin jumătate din canale au flux cunoscut",
@@ -50,7 +78,10 @@ fun main() {
     check("intrări suplimentare incluse", extras.isNotEmpty(), "obținut=${extras.size}")
     val totalExtras = extras.values.sumOf { it.size }
     println("     (${extras.size} pagini, $totalExtras surse suplimentare)")
-    check("toate URL-urile suplimentare sunt https", extras.values.flatten().all { it.url.startsWith("https://") })
+    check("toate URL-urile suplimentare sunt https sau oglinzi http cunoscute",
+        extras.values.flatten().all { extra ->
+            extra.url.startsWith("https://") || httpAllowed(extra.url)
+        })
     check("etichete nevide", extras.values.flatten().all { it.label.isNotBlank() })
     val sampleExtra = channels.firstOrNull {
         assets.extraStreams(it.pageUrl).isNotEmpty()

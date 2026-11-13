@@ -29,10 +29,16 @@ public final class ExtraSources {
         public final String label;
         public final String url;
         public final boolean user;
+        /** User-Agent cerut de unele servere (câmp „ua” sau „userAgent”); gol = implicit. */
+        public final String userAgent;
         public Entry(String label, String url, boolean user) {
+            this(label, url, user, "");
+        }
+        public Entry(String label, String url, boolean user, String userAgent) {
             this.label = label;
             this.url = url;
             this.user = user;
+            this.userAgent = userAgent == null ? "" : userAgent;
         }
     }
 
@@ -108,13 +114,16 @@ public final class ExtraSources {
                 String url = entryUrl(item);
                 if (url == null || url.trim().isEmpty()) continue;
                 String label = null;
+                String userAgent = "";
                 if (item instanceof JSONObject) {
                     JSONObject obj = (JSONObject) item;
                     label = obj.optString("label", "");
                     if (label.trim().isEmpty()) label = obj.optString("l", "");
+                    userAgent = obj.optString("ua", "");
+                    if (userAgent.trim().isEmpty()) userAgent = obj.optString("userAgent", "");
                 }
                 if (label == null || label.trim().isEmpty()) label = autoLabel(url);
-                out.add(new Entry(label.trim(), url.trim(), markUser));
+                out.add(new Entry(label.trim(), url.trim(), markUser, userAgent.trim()));
             }
         } catch (Exception ignored) {
             // fisier invalid: nu blocam playerul

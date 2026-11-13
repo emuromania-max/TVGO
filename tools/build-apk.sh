@@ -44,7 +44,7 @@ done
 chmod +x "$JAVA_HOME"/bin/* 2>/dev/null || true
 export PATH="$JAVA_HOME/bin:$KOTLIN_HOME/bin:$PATH"
 
-MIN_SDK=24
+MIN_SDK=21
 TARGET_SDK=34
 VERSION_CODE=1
 VERSION_NAME="1.0"

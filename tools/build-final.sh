@@ -43,7 +43,7 @@ done
 chmod +x "$JAVA_HOME"/bin/* "$KOTLIN_HOME"/bin/* 2>/dev/null || true
 export PATH="$JAVA_HOME/bin:$KOTLIN_HOME/bin:$PATH"
 
-MIN_SDK=24
+MIN_SDK=21
 PACKAGE="com.tvrongo.tv"
 VERSION_NAME="1.8"
 
@@ -88,6 +88,7 @@ python3 "$ROOT/tools/assemble-from-original.py" \
     --manifest "$BUILD/AndroidManifest.xml" \
     --original "$ORIGINAL" \
     --banner "$ROOT/app/src/main/res/drawable-xhdpi/banner.png" \
+    --assets "$ROOT/app/src/main/assets" \
     --out "$BUILD/base-unsigned.apk"
 
 # ------------------------------------------------------------------ semnare

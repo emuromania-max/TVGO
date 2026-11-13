@@ -71,6 +71,34 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
 
     private val hideHandler = Handler(Looper.getMainLooper())
 
+    // ------------------------------------------------- supravegherea redării
+    //
+    // Cea mai urâtă problemă pe televizor nu e eroarea, ci „se blochează”:
+    // MediaPlayer ține imaginea înghețată fără să raporteze nimic, iar
+    // utilizatorul așteaptă la nesfârșit. De aceea poziția redării este
+    // verificată periodic, iar dacă nu avansează (sau buffering-ul nu se
+    // termină), se trece automat la următorul server.
+
+    /** Poziția raportată ultima dată, ca să vedem dacă redarea înaintează. */
+    private var lastPositionMs = -1L
+
+    /** Momentul ultimei schimbări de poziție (0 = încă nu redă). */
+    private var lastProgressAtMs = 0L
+
+    /** De când a început buffering-ul (0 = nu se încarcă acum). */
+    private var bufferingSinceMs = 0L
+
+    /** Dacă lista de servere a fost deja reîncercată o dată, de la zero. */
+    private var reResolveTried = false
+
+    private val watchdog = object : Runnable {
+        override fun run() {
+            if (destroyed) return
+            checkPlaybackStall()
+            hideHandler.postDelayed(this, WATCHDOG_PERIOD_MS)
+        }
+    }
+
     // ------------------------------------------------------------ ciclu
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,6 +118,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         setContentView(buildUi(name, logo))
         setupMediaSession()
         resolveStreams()
+        hideHandler.postDelayed(watchdog, WATCHDOG_PERIOD_MS)
     }
 
     override fun onDestroy() {
@@ -531,6 +560,9 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         setStatus(Strings.tryingServer(candidateIndex + 1, candidates.size))
         showOverlay()
         releasePlayer()
+        lastPositionMs = -1L
+        lastProgressAtMs = 0L
+        bufferingSinceMs = 0L
         try {
             player = MediaPlayer().apply {
                 setAudioAttributes(
@@ -560,12 +592,58 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         if (next < candidates.size) {
             candidateIndex = next
             startPlayback(candidates[candidateIndex])
-        } else {
-            spinner.visibility = View.GONE
-            setStatus(Strings.STREAM_FAILED_ALL)
-            updatePlaybackState(PlaybackState.STATE_ERROR)
-            showOverlay()
-            Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
+            return
+        }
+        // Lista s-a terminat: mai încercăm o dată, cu lista reîmprospătată de
+        // la site. Sursele publice se schimbă des, iar o reîncercare rezolvă
+        // des cazul în care tocmai serverul care mergea a picat.
+        if (!reResolveTried) {
+            reResolveTried = true
+            setStatus(Strings.RETRYING_SERVERS)
+            resolveStreams()
+            return
+        }
+        spinner.visibility = View.GONE
+        setStatus(Strings.STREAM_FAILED_ALL)
+        updatePlaybackState(PlaybackState.STATE_ERROR)
+        showOverlay()
+        Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
+    }
+
+    /**
+     * Prinde „se blochează”: dacă poziția redării nu avansează sau dacă
+     * buffering-ul nu se termină, serverul curent este declarat picat și se
+     * trece la următorul. Fără verificarea asta, imaginea îngheață și rămâne
+     * așa la nesfârșit, pentru că MediaPlayer nu raportează nicio eroare.
+     */
+    private fun checkPlaybackStall() {
+        val media = player ?: return
+        if (pendingStart) return
+        val now = System.currentTimeMillis()
+
+        if (bufferingSinceMs > 0L) {
+            if (now - bufferingSinceMs > BUFFER_STALL_MS) {
+                bufferingSinceMs = 0L
+                onPlaybackFailure(Strings.STREAM_STALLED)
+            }
+            return
+        }
+
+        val playing = runCatching { media.isPlaying }.getOrDefault(false)
+        if (!playing) return
+        val position = runCatching { media.currentPosition.toLong() }.getOrDefault(-1L)
+        if (position != lastPositionMs) {
+            lastPositionMs = position
+            lastProgressAtMs = now
+            return
+        }
+        if (lastProgressAtMs == 0L) {
+            lastProgressAtMs = now
+            return
+        }
+        if (now - lastProgressAtMs > STALL_MS) {
+            lastProgressAtMs = now
+            onPlaybackFailure(Strings.STREAM_STALLED)
         }
     }
 
@@ -610,6 +688,9 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         markServerWorking()
         mp.start()
         pendingStart = false
+        lastPositionMs = -1L
+        lastProgressAtMs = System.currentTimeMillis()
+        bufferingSinceMs = 0L
         updatePlaybackState(PlaybackState.STATE_PLAYING)
         setStatus("")
         showOverlay()
@@ -627,11 +708,15 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             MediaPlayer.MEDIA_INFO_BUFFERING_START -> {
                 spinner.visibility = View.VISIBLE
                 setStatus(Strings.BUFFERING)
+                if (bufferingSinceMs == 0L) bufferingSinceMs = System.currentTimeMillis()
             }
 
             MediaPlayer.MEDIA_INFO_BUFFERING_END -> {
                 spinner.visibility = View.GONE
                 setStatus("")
+                bufferingSinceMs = 0L
+                lastPositionMs = -1L
+                lastProgressAtMs = System.currentTimeMillis()
             }
 
             MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START -> spinner.visibility = View.GONE
@@ -754,5 +839,14 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         const val EXTRA_NAME = "name"
         const val EXTRA_LOGO = "logo"
         private const val HIDE_DELAY_MS = 5_000L
+
+        /** Cât de des verificăm dacă redarea chiar înaintează. */
+        private const val WATCHDOG_PERIOD_MS = 3_000L
+
+        /** Fără nicio schimbare de poziție atâta timp = flux blocat. */
+        private const val STALL_MS = 12_000L
+
+        /** Buffering care nu se termină atâta timp = sursă moartă. */
+        private const val BUFFER_STALL_MS = 15_000L
     }
 }

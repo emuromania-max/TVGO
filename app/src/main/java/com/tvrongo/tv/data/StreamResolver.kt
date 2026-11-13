@@ -30,7 +30,7 @@ class StreamResolver(
     /**
      * Thread-uri „daemon” pentru testarea în paralel a candidaților.
      */
-    private val probePool = Executors.newFixedThreadPool(4) { runnable ->
+    private val probePool = Executors.newFixedThreadPool(6) { runnable ->
         Thread(runnable, "tvro-probe").apply { isDaemon = true }
     }
 
@@ -55,7 +55,12 @@ class StreamResolver(
             onLog(message)
         }
 
-        val ordered = LinkedHashMap<String, ResolvedCandidate>()
+        // Serverele de pe site și fluxurile din aplicație se adună separat,
+        // apoi se așază în ordinea de încercare: pe site primează serverele
+        // lui, dar la canalele unde știm că rezervele din aplicație sunt mai
+        // stabile (fereastră live mai mare), acestea se încearcă primele.
+        val fromSite = LinkedHashMap<String, ResolvedCandidate>()
+        val fromAssets = LinkedHashMap<String, ResolvedCandidate>()
         var servers = mutableListOf<ServerOption>()
         var source = Source.NONE
         var embedIdRef: String? = null
@@ -94,7 +99,7 @@ class StreamResolver(
                         servers += preferredServers(channel, found)
                         source = Source.LIVE
                         found.forEach { option ->
-                            ordered[option.url] = ResolvedCandidate(
+                            fromSite[option.url] = ResolvedCandidate(
                                 label = "Server ${option.number}",
                                 candidate = StreamCandidate(
                                     url = option.url,
@@ -112,15 +117,25 @@ class StreamResolver(
         // --------------------------------------------------------- 2. assets
         val known = assets.directStreams(channel.pageUrl)
         known.forEachIndexed { index, url ->
-            if (ordered.containsKey(url)) return@forEachIndexed
-            ordered[url] = ResolvedCandidate(
-                label = "Server ${servers.size + index + 1}",
+            fromAssets[url] = ResolvedCandidate(
+                label = "Rezervă ${index + 1}",
                 candidate = StreamCandidate(url = url, headers = streamHeaders(channel)),
             )
         }
         if (servers.isEmpty() && known.isNotEmpty() && source == Source.NONE) {
             source = Source.ASSETS
             log("Folosesc fluxurile cunoscute din aplicație (${known.size}).")
+        }
+
+        // Ordonare (logica 1.14): site + rezerve, apoi sursele suplimentare.
+        val ordered = LinkedHashMap<String, ResolvedCandidate>()
+        if (channel.key in ASSETS_FIRST) {
+            log("Pentru ${channel.name} încerc întâi rezervele din aplicație (${fromAssets.size}).")
+            fromAssets.forEach { (url, candidate) -> ordered[url] = candidate }
+            fromSite.forEach { (url, candidate) -> if (!ordered.containsKey(url)) ordered[url] = candidate }
+        } else {
+            fromSite.forEach { (url, candidate) -> ordered[url] = candidate }
+            fromAssets.forEach { (url, candidate) -> if (!ordered.containsKey(url)) ordered[url] = candidate }
         }
 
         // -------------------------------------------- 2b. surse suplimentare
@@ -131,7 +146,10 @@ class StreamResolver(
             if (ordered.containsKey(extra.url)) return@forEach
             ordered[extra.url] = ResolvedCandidate(
                 label = extra.label,
-                candidate = StreamCandidate(url = extra.url, headers = streamHeaders(channel)),
+                candidate = StreamCandidate(
+                    url = extra.url,
+                    headers = streamHeaders(channel) + extraHeaderOverrides(extra),
+                ),
             )
         }
         if (extras.isNotEmpty()) {
@@ -178,11 +196,11 @@ class StreamResolver(
             log("Import din site: $imported URL-uri directe (Sursa $firstImported…${nextExtra - 1}).")
         }
 
-        // Numerotare finală: ce funcționează e „Server N” (principal),
+        // Numerotare finală: „Server N” și „Rezervă N” rămân (sursele principale),
         // tot ce e suplimentar devine „Sursa 1, Sursa 2…” per canal.
         var extraNumber = 1
         ordered.replaceAll { _, candidate ->
-            if (candidate.label.startsWith("Server")) {
+            if (candidate.label.startsWith("Server") || candidate.label.startsWith("Rezervă")) {
                 candidate
             } else {
                 val suffix = if (candidate.label.startsWith("Sursa")) "" else " · ${candidate.label}"
@@ -197,21 +215,43 @@ class StreamResolver(
 
         // Testăm candidații în paralel: unul după altul, cu 8 s timeout fiecare,
         // ar însemna până la un minut de așteptare înainte de redare.
+        //
+        // Pentru playlist-uri (.m3u8) testarea e mai amănunțită: se descarcă
+        // playlist-ul, se numără segmentele și se cere ultimul segment. Un
+        // server care răspunde 200 la playlist dar nu mai are segmente vii
+        // (sau le dă 403 fără Referer/Origin) este exact cel care „pornește și
+        // se blochează” — de aceea nu se mai acceptă doar după codul HTTP.
         val deadline = System.currentTimeMillis() + PROBE_BUDGET_MS
         val working = arrayOfNulls<ResolvedCandidate>(toTest.size)
         val futures = toTest.mapIndexed { index, candidate ->
             probePool.submit {
                 if (System.currentTimeMillis() > deadline) return@submit
-                val probe = api.probe(candidate.candidate.url, candidate.candidate.headers)
-                if (probe.ok) {
-                    working[index] = candidate
-                    log("${candidate.label}: OK (${probe.code}, ${probe.elapsedMs} ms) ${candidate.candidate.url}")
+                val url = candidate.candidate.url
+                val headers = candidate.candidate.headers
+                if (url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) {
+                    val playlist = api.probePlaylist(url, headers)
+                    if (playlist.ok) {
+                        working[index] = candidate
+                        log(
+                            "${candidate.label}: OK (${playlist.segments} segmente × " +
+                                "${playlist.targetDuration} s = ${playlist.windowSeconds} s fereastră, " +
+                                "segment HTTP ${playlist.segmentCode}) $url",
+                        )
+                    } else {
+                        log("${candidate.label}: eșec (${playlist.error.orEmpty()}) $url".trim())
+                    }
                 } else {
-                    log(
-                        "${candidate.label}: eșec " +
-                            "(HTTP ${probe.code} ${probe.contentType.orEmpty()} " +
-                            "${probe.error.orEmpty()}) ${candidate.candidate.url}".trim(),
-                    )
+                    val probe = api.probe(url, headers)
+                    if (probe.ok) {
+                        working[index] = candidate
+                        log("${candidate.label}: OK (${probe.code}, ${probe.elapsedMs} ms) $url")
+                    } else {
+                        log(
+                            "${candidate.label}: eșec " +
+                                "(HTTP ${probe.code} ${probe.contentType.orEmpty()} " +
+                                "${probe.error.orEmpty()}) $url".trim(),
+                        )
+                    }
                 }
             }
         }
@@ -245,6 +285,10 @@ class StreamResolver(
     }
 
     /** Headerele necesare serverelor de flux ale site-ului. */
+    /** Suprascrieri de headere pentru o sursă suplimentară (ex. User-Agent cerut de server). */
+    fun extraHeaderOverrides(extra: LabeledUrl): Map<String, String> =
+        extra.userAgent?.let { mapOf("User-Agent" to it) } ?: emptyMap()
+
     fun streamHeaders(channel: Channel): Map<String, String> = mapOf(
         "Referer" to channel.pageUrl,
         "X-Device-Referer" to TvroApi.BASE_REFERER,
@@ -258,7 +302,7 @@ class StreamResolver(
          * Ridicat la 10: site-ul poate oferi până la 4 servere live, plus
          * fluxurile cunoscute din aplicație, și le testăm pe toate în paralel.
          */
-        const val MAX_PROBES = 10
+        const val MAX_PROBES = 16
 
         /** Cât așteptăm în total testarea candidaților. */
         const val PROBE_BUDGET_MS = 12_000L
@@ -276,5 +320,18 @@ class StreamResolver(
             // PRO TV: pe tvron.me doar serverele 2 și 4 merg.
             "pro-tv-hd-live" to setOf(2, 4),
         )
+
+        /**
+         * Canale pentru care rezervele din aplicație (`assets/streams.json`)
+         * se încearcă **înaintea** serverelor de pe site.
+         *
+         * La PRO TV serverele site-ului sunt fluxuri „mono”, cu fereastră de
+         * doar ~25 s (5 segmente × 5 s) și durate reale neuniforme; pe
+         * televizor, playerul cade repede în afara ferestrei și imaginea se
+         * blochează. Rezerva din aplicație are segmente de 10 s și o fereastră
+         * de ~40 s, deci pornește mai sigur. Dacă și ea pică, se trece automat
+         * la serverele site-ului.
+         */
+        val ASSETS_FIRST: Set<String> = setOf("pro-tv-hd-live")
     }
 }

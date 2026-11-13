@@ -345,7 +345,7 @@ public class ServerPlayerActivity extends PlayerActivity {
         directExtra = entry;
         try {
             Object player = DirectHls.start(this, video, entry.url,
-                "https://tvron.me", "https://tvron.me/",
+                "https://tvron.me", "https://tvron.me/", entry.userAgent,
                 () -> handler.post(() -> {
                     if (!destroyed && directExtra == entry) {
                         directExtra = null;

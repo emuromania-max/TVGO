@@ -1,0 +1,62 @@
+name: Verificare surse HLS
+
+# Rulează tools/check-streams.sh pe un runner GitHub (care are acces la
+# internet, spre deosebire de sandbox), ca să se vadă care surse sunt vii:
+# playlist-ul avansează și ultimul segment se descarcă (cu/fără headere).
+#
+# Se poate porni manual din fila Actions -> „Verificare surse HLS” -> Run
+# workflow, sau automat când se schimbă lista de candidați.
+
+on:
+  push:
+    branches: ["arena/**", "main"]
+    paths:
+      - "tools/check-streams.sh"
+      - "tools/dump-site-servers.sh"
+      - "tools/stream-candidates.txt"
+      - ".github/workflows/check-streams.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verifică sursele
+        run: bash tools/check-streams.sh --seconds 12 | tee stream-report.txt
+
+      - name: Serverele folosite de site (embed_player + serversData)
+        if: always()
+        run: |
+          {
+            echo
+            echo "== Serverele site-ului pentru canalele urmărite =="
+            bash tools/dump-site-servers.sh https://tvron.me/pro-tv-hd-live https://tvron.me/cha-canald-gratis https://tvron.me/dgspo123 https://tvron.me/antena-1-hd
+          } | tee -a stream-report.txt
+
+      - name: Publică raportul în repo
+        if: always()
+        run: |
+          mkdir -p reports
+          cp stream-report.txt reports/stream-report.txt 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f reports/stream-report.txt
+          git commit -m "Raport automat: verificare surse HLS [skip ci]" || exit 0
+          git push
+
+      - name: Rezumat în sumarul jobului
+        if: always()
+        run: |
+          {
+            echo '## Verificare surse HLS'
+            echo
+            echo '```'
+            cat stream-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
