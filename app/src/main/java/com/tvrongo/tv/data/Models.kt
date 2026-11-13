@@ -15,6 +15,13 @@ data class Channel(
 /** Categorie de canale (ex. Sport, Filme). */
 data class Category(val id: String, val title: String)
 
+/** O sursă suplimentară de stream, cu etichetă (candidat inclus sau adăugată de utilizator). */
+data class LabeledUrl(
+    val label: String,
+    val url: String,
+    val fromUser: Boolean = false,
+)
+
 /** Un server de flux descoperit în pagina de embed. */
 data class ServerOption(
     val number: Int,

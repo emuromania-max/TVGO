@@ -62,8 +62,8 @@ def patch_manifest(blob):
     version = xml.attr(manifest, 'versionCode', NS)
     version.raw_value = NO_ENTRY
     version.data_type = TYPE_INT_DEC
-    version.data = 11  # update peste 1++.1 (10) cu HLS nativ pentru PRO TV 2
-    put_attr(xml, manifest, 'versionName', '1++.2')
+    version.data = 12  # update peste 1++.2 (11): surse suplimentare selectabile
+    put_attr(xml, manifest, 'versionName', '1++.3')
     return xml.encode()
 
 
@@ -97,11 +97,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--original', required=True)
     ap.add_argument('--extension-dex', required=True)
+    ap.add_argument('--extra-asset', default=None,
+                    help='streams_extra.json de inclus in assets (surse suplimentare)')
     ap.add_argument('--out', required=True)
     args = ap.parse_args()
     with zipfile.ZipFile(args.original) as base:
         names = base.namelist()
         assert 'classes7.dex' in names and 'classes8.dex' not in names
+        assert 'assets/streams_extra.json' not in names
         entries = []
         for info in base.infolist():
             name = info.filename
@@ -113,10 +116,13 @@ def main():
                             info.date_time, info.external_attr))
         with open(args.extension_dex, 'rb') as handle:
             entries.append(('classes8.dex', handle.read(), False))
+        if args.extra_asset:
+            with open(args.extra_asset, 'rb') as handle:
+                entries.append(('assets/streams_extra.json', handle.read(), False))
     assembler.write_zip(args.out, entries)
     _, errors = assembler.check_alignment(args.out)
     assert not errors, errors
-    print('Patch: manifest (alias + versiune), classes6.dex (final), classes8.dex (selector)')
+    print('Patch: manifest (alias + versiune), classes6.dex (final), classes8.dex (selector), assets/streams_extra.json')
 
 
 if __name__ == '__main__':

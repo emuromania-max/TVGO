@@ -1,10 +1,12 @@
 package com.tvrongo.app.ui;
 
+import android.app.AlertDialog;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,6 +15,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
@@ -25,11 +28,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Extinde playerul original, fara sa inlocuiasca ExoPlayer sau catalogul. */
+/**
+ * Extinde playerul original, fara sa inlocuiasca ExoPlayer sau catalogul.
+ *
+ * Meniul „Servere" arata, pentru acelasi canal, TOATE sursele disponibile:
+ *  - serverele descoperite pe site (serversData din embed_player);
+ *  - sursele suplimentare: candidati inclusi in APK + cele adaugate de utilizator
+ *    (ExtraSources: assets/streams_extra.json + filesDir/extra_sources.json);
+ *  - lista originala de rezerva a resolverului v1.7;
+ * plus „Adaugă sursă…” / „Șterge o sursă adăugată…”.
+ */
 public class ServerPlayerActivity extends PlayerActivity {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final List<SiteServers.Option> siteOptions = new ArrayList<>();
     private final List<Object> nativeOptions = new ArrayList<>();
+    private final List<ExtraSources.Entry> extraOptions = new ArrayList<>();
     private TextView dropdown;
     private View video;
     private FrameLayout webOverlay;
@@ -37,6 +50,7 @@ public class ServerPlayerActivity extends PlayerActivity {
     private boolean destroyed;
     private boolean discoveryFinished;
     private SiteServers.Option directOption;
+    private ExtraSources.Entry directExtra;
     private String channelUrl;
     private int pollCount;
 
@@ -70,6 +84,7 @@ public class ServerPlayerActivity extends PlayerActivity {
             top.addView(dropdown, top.indexOfChild(title) + 1, slot);
             handler.post(pollOriginal);
             discoverSite();
+            loadExtras();
         } catch (Exception e) {
             Toast.makeText(this, "Meniul de servere nu a putut fi afișat", Toast.LENGTH_SHORT).show();
         }
@@ -99,6 +114,21 @@ public class ServerPlayerActivity extends PlayerActivity {
                 updateLabel();
             });
         }, "tvron-site-servers").start();
+    }
+
+    /** Sursele suplimentare (candidati din APK + cele adaugate de utilizator). */
+    private void loadExtras() {
+        new Thread(() -> {
+            List<ExtraSources.Entry> found = ExtraSources.load(
+                this, channelUrl == null ? "" : channelUrl);
+            final List<ExtraSources.Entry> result = new ArrayList<>(found);
+            handler.post(() -> {
+                if (destroyed || dropdown == null) return;
+                extraOptions.clear();
+                extraOptions.addAll(result);
+                updateLabel();
+            });
+        }, "tvron-extra-sources").start();
     }
 
     private String fetch(String url, String referer) throws Exception {
@@ -144,38 +174,63 @@ public class ServerPlayerActivity extends PlayerActivity {
 
     private void updateLabel() {
         if (dropdown == null) return;
-        if (!siteOptions.isEmpty()) dropdown.setText("Servere (" + siteOptions.size() + ") ▾");
-        else if (!nativeOptions.isEmpty()) dropdown.setText("Servere (" + nativeOptions.size() + ") ▾");
-        else dropdown.setText(discoveryFinished ? "Servere indisponibile ▾" : "Servere: se caută… ▾");
+        int total = siteOptions.size() + extraOptions.size() + nativeOptions.size();
+        if (total > 0) dropdown.setText("Servere (" + total + ") ▾");
+        else dropdown.setText(discoveryFinished ? "Surse: niciuna — adaugă ▾" : "Servere: se caută… ▾");
     }
 
     private void showServers() {
         PopupMenu menu = new PopupMenu(this, dropdown);
-        if (!siteOptions.isEmpty()) {
-            // Site-ul decide cate sunt: 2 pe Sport Extra, pana la 4 pe altele.
-            for (int i = 0; i < siteOptions.size(); i++)
-                menu.getMenu().add(0, i, i, siteOptions.get(i).label());
-            menu.setOnMenuItemClickListener(item -> {
-                chooseSite(siteOptions.get(item.getItemId()));
-                return true;
-            });
-        } else if (!nativeOptions.isEmpty()) {
-            for (int i = 0; i < nativeOptions.size(); i++) {
-                int number = number(nativeOptions.get(i));
-                menu.getMenu().add(0, i, i, number > 0 ? "Server " + number : "Rezervă " + (i + 1));
-            }
-            menu.setOnMenuItemClickListener(item -> {
-                Object candidate = nativeOptions.get(item.getItemId());
-                directOption = null;
-                closeWeb();
-                selectNative(candidate);
-                dropdown.setText(item.getTitle() + " ▾");
-                return true;
-            });
-        } else {
-            Toast.makeText(this, discoveryFinished ? "Site-ul nu a trimis servere" : "Se caută serverele…", Toast.LENGTH_SHORT).show();
-            return;
+        final List<Object> picks = new ArrayList<>();
+        int order = 0;
+        for (int i = 0; i < siteOptions.size(); i++) {
+            menu.getMenu().add(1, order, order, siteOptions.get(i).label());
+            picks.add(siteOptions.get(i));
+            order++;
         }
+        for (ExtraSources.Entry entry : extraOptions) {
+            menu.getMenu().add(2, order, order, ExtraSources.menuLabel(entry));
+            picks.add(entry);
+            order++;
+        }
+        for (int i = 0; i < nativeOptions.size(); i++) {
+            int number = number(nativeOptions.get(i));
+            menu.getMenu().add(3, order, order, number > 0 ? "Rezervă " + number : "Rezervă " + (i + 1));
+            picks.add(nativeOptions.get(i));
+            order++;
+        }
+        boolean hasUserExtras = !ExtraSources.userEntries(this, channelUrl == null ? "" : channelUrl).isEmpty();
+        if (hasUserExtras) {
+            menu.getMenu().add(4, order, order, "🗑 Șterge o sursă adăugată…");
+            picks.add("delete");
+            order++;
+        }
+        menu.getMenu().add(4, order, order, "➕ Adaugă sursă…");
+        picks.add("add");
+        if (siteOptions.isEmpty() && extraOptions.isEmpty() && nativeOptions.isEmpty()) {
+            Toast.makeText(this,
+                discoveryFinished ? "Nicio sursă găsită — poți adăuga una manual" : "Se caută serverele…",
+                Toast.LENGTH_SHORT).show();
+        }
+        menu.setOnMenuItemClickListener(item -> {
+            Object pick = picks.get(item.getItemId());
+            if ("add".equals(pick)) { showAddDialog(); return true; }
+            if ("delete".equals(pick)) { showDeleteDialog(); return true; }
+            if (pick instanceof ExtraSources.Entry) {
+                chooseExtra((ExtraSources.Entry) pick);
+                return true;
+            }
+            if (pick instanceof SiteServers.Option) {
+                chooseSite((SiteServers.Option) pick);
+                return true;
+            }
+            directOption = null;
+            directExtra = null;
+            closeWeb();
+            selectNative(pick);
+            dropdown.setText(item.getTitle() + " ▾");
+            return true;
+        });
         menu.show();
     }
 
@@ -210,9 +265,7 @@ public class ServerPlayerActivity extends PlayerActivity {
                         openSitePlayer(option);
                     }
                 }));
-            Field f = PlayerActivity.class.getDeclaredField("exoPlayer");
-            f.setAccessible(true);
-            f.set(this, player);
+            setExoPlayer(player);
             hideNativeOverlays();
             dropdown.setText(option.label() + " ▶ ▾");
             return true;
@@ -221,6 +274,38 @@ public class ServerPlayerActivity extends PlayerActivity {
             Toast.makeText(this, "Nu pot porni fluxul direct; încerc playerul web", Toast.LENGTH_SHORT).show();
             return false;
         }
+    }
+
+    /** O sursa suplimentara (adaugata sau candidat): HLS direct, apoi web. */
+    private void chooseExtra(final ExtraSources.Entry entry) {
+        dropdown.setText(entry.label + " ▾");
+        closeWeb();
+        releaseNative();
+        directOption = null;
+        directExtra = entry;
+        try {
+            Object player = DirectHls.start(this, video, entry.url,
+                "https://tvron.me", "https://tvron.me/",
+                () -> handler.post(() -> {
+                    if (!destroyed && directExtra == entry) {
+                        directExtra = null;
+                        Toast.makeText(this, "Fluxul direct a eșuat; încerc playerul web", Toast.LENGTH_LONG).show();
+                        openWeb(entry.url, "https://tvron.me/");
+                    }
+                }));
+            setExoPlayer(player);
+            hideNativeOverlays();
+            dropdown.setText(entry.label + " ▶ ▾");
+        } catch (Exception error) {
+            directExtra = null;
+            openWeb(entry.url, "https://tvron.me/");
+        }
+    }
+
+    private void setExoPlayer(Object player) throws Exception {
+        Field f = PlayerActivity.class.getDeclaredField("exoPlayer");
+        f.setAccessible(true);
+        f.set(this, player);
     }
 
     private boolean selectNative(Object candidate) {
@@ -238,7 +323,13 @@ public class ServerPlayerActivity extends PlayerActivity {
     }
 
     private void openSitePlayer(SiteServers.Option option) {
+        openWeb(option.playerUrl(), "https://tvron.me/embed_player.php?id=" + option.playerId);
+    }
+
+    /** WebView pentru orice URL (pagina player.php de pe site sau un link direct). */
+    private void openWeb(String url, String referer) {
         directOption = null;
+        directExtra = null;
         closeWeb();
         releaseNative();
         webOverlay = new FrameLayout(this);
@@ -280,9 +371,71 @@ public class ServerPlayerActivity extends PlayerActivity {
         ((ViewGroup) video).addView(webOverlay, new FrameLayout.LayoutParams(-1, -1));
         hideNativeOverlays();
         Map<String, String> headers = new HashMap<>();
-        headers.put("Referer", "https://tvron.me/embed_player.php?id=" + option.playerId);
-        web.loadUrl(option.playerUrl(), headers);
+        headers.put("Referer", referer);
+        web.loadUrl(url, headers);
         close.requestFocus();
+    }
+
+    // ---------------------------------------------------- surse adaugate
+
+    private void showAddDialog() {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(16), dp(4), dp(16), 0);
+        final EditText label = new EditText(this);
+        label.setHint("Etichetă (ex. „Server 2 backup”)");
+        label.setInputType(InputType.TYPE_CLASS_TEXT);
+        form.addView(label, new LinearLayout.LayoutParams(-1, -2));
+        final EditText url = new EditText(this);
+        url.setHint("URL stream (.m3u8, proxy.php…) sau pagină");
+        url.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        LinearLayout.LayoutParams urlParams = new LinearLayout.LayoutParams(-1, -2);
+        urlParams.topMargin = dp(8);
+        form.addView(url, urlParams);
+        new AlertDialog.Builder(this)
+            .setTitle("Adaugă sursă pentru acest canal")
+            .setView(form)
+            .setPositiveButton("Salvează", (dialog, which) -> {
+                String text = url.getText().toString().trim();
+                if (!text.startsWith("http")) {
+                    Toast.makeText(this, "URL invalid — trebuie să înceapă cu http(s)://", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                try {
+                    ExtraSources.add(this, channelUrl == null ? "" : channelUrl,
+                        label.getText().toString(), text);
+                    loadExtras();
+                    Toast.makeText(this, "Sursa a fost adăugată în meniul de servere", Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(this, "Nu am putut salva sursa", Toast.LENGTH_SHORT).show();
+                }
+            })
+            .setNegativeButton("Renunță", null)
+            .show();
+    }
+
+    private void showDeleteDialog() {
+        final List<ExtraSources.Entry> user =
+            ExtraSources.userEntries(this, channelUrl == null ? "" : channelUrl);
+        if (user.isEmpty()) {
+            Toast.makeText(this, "Nu ai surse adăugate manual", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[user.size()];
+        for (int i = 0; i < user.size(); i++) labels[i] = user.get(i).label + "\n" + user.get(i).url;
+        new AlertDialog.Builder(this)
+            .setTitle("Șterge o sursă adăugată")
+            .setItems(labels, (dialog, which) -> {
+                try {
+                    ExtraSources.remove(this, channelUrl == null ? "" : channelUrl, user.get(which).url);
+                    loadExtras();
+                    Toast.makeText(this, "Sursa a fost ștearsă", Toast.LENGTH_SHORT).show();
+                } catch (Exception e) {
+                    Toast.makeText(this, "Nu am putut șterge sursa", Toast.LENGTH_SHORT).show();
+                }
+            })
+            .setNegativeButton("Renunță", null)
+            .show();
     }
 
     private void hideNativeOverlays() {
@@ -311,6 +464,7 @@ public class ServerPlayerActivity extends PlayerActivity {
     }
 
     private void closeWeb() {
+        directExtra = null;
         if (web != null) {
             web.stopLoading();
             web.loadUrl("about:blank");
@@ -349,6 +503,7 @@ public class ServerPlayerActivity extends PlayerActivity {
     @Override protected void onDestroy() {
         destroyed = true;
         directOption = null;
+        directExtra = null;
         handler.removeCallbacks(pollOriginal);
         closeWeb();
         super.onDestroy();

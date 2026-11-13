@@ -6,6 +6,8 @@ import java.io.File
 class Context {
     val applicationContext: Context get() = this
     val assets: Assets = Assets()
+    val filesDir: File
+        get() = File(System.getProperty("tvro.files") ?: "build/selftest-files").apply { mkdirs() }
 }
 
 class Assets {

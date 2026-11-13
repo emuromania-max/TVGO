@@ -45,6 +45,46 @@ fun main() {
     check("cel puțin jumătate din canale au flux cunoscut",
         withKnown >= channels.size / 2, "$withKnown / ${channels.size}")
 
+    println("== Surse suplimentare (candidați + utilizator) ==")
+    val extras = assets.extras()
+    check("intrări suplimentare incluse", extras.isNotEmpty(), "obținut=${extras.size}")
+    val totalExtras = extras.values.sumOf { it.size }
+    println("     (${extras.size} pagini, $totalExtras surse suplimentare)")
+    check("toate URL-urile suplimentare sunt https", extras.values.flatten().all { it.url.startsWith("https://") })
+    check("etichete nevide", extras.values.flatten().all { it.label.isNotBlank() })
+    val sampleExtra = channels.firstOrNull {
+        assets.extraStreams(it.pageUrl).isNotEmpty()
+    }
+    check("cel puțin un canal cu surse suplimentare", sampleExtra != null)
+    if (sampleExtra != null) {
+        val bundled = assets.extraStreams(sampleExtra.pageUrl)
+        check("etichetele candidaților sunt marcate", bundled.all { it.label.isNotBlank() })
+        // format identic cu tvgov1++: utilizatorul poate adăuga surse în filesDir
+        val userFile = java.io.File(Context().filesDir, "extra_sources.json")
+        userFile.writeText(
+            """{"${sampleExtra.pageUrl.trimEnd('/')}":""" +
+                """[{"label":"Test user","url":"https://user.example/x.m3u8"}]}"""
+        )
+        try {
+            val withUser = assets.extraStreams(sampleExtra.pageUrl)
+            check("sursele utilizatorului apar în listă",
+                withUser.any { it.fromUser && it.label == "Test user" })
+            check("candidații rămân după adăugare", withUser.size >= bundled.size,
+                "${withUser.size} vs ${bundled.size}")
+            check("utilizatorul poate înlocui un candidat cu același URL", run {
+                userFile.writeText(
+                    """{"${sampleExtra.pageUrl.trimEnd('/')}":""" +
+                        """[{"label":"Înlocuit","url":"${bundled.first().url}"}]}"""
+                )
+                val replaced = assets.extraStreams(sampleExtra.pageUrl)
+                replaced.any { it.fromUser && it.label == "Înlocuit" } &&
+                    replaced.count { it.url == bundled.first().url } == 1
+            })
+        } finally {
+            userFile.delete()
+        }
+    }
+
     println("== Depozit / resolver (offline) ==")
     val repository = ChannelRepository(TvroApi(), assets, TvronParser())
     val resolver = StreamResolver(TvroApi(), assets, TvronParser())

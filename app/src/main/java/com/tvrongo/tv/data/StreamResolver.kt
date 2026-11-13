@@ -117,6 +117,21 @@ class StreamResolver(
             log("Folosesc fluxurile cunoscute din aplicație (${known.size}).")
         }
 
+        // -------------------------------------------- 2b. surse suplimentare
+        // Candidați incluși în APK + surse adăugate de utilizator (aceleași
+        // fișiere ca în update-ul tvgov1++): etichetați și testați ca restul.
+        val extras = assets.extraStreams(channel.pageUrl)
+        extras.forEach { extra ->
+            if (ordered.containsKey(extra.url)) return@forEach
+            ordered[extra.url] = ResolvedCandidate(
+                label = extra.label,
+                candidate = StreamCandidate(url = extra.url, headers = streamHeaders(channel)),
+            )
+        }
+        if (extras.isNotEmpty()) {
+            log("Surse suplimentare: ${extras.size} (${extras.count { it.fromUser }} adăugate de utilizator).")
+        }
+
         // --------------------------------------------------------- 3. testare
         val probed = ordered.values.toList()
         val toTest = probed.take(MAX_PROBES)

@@ -23,15 +23,18 @@ echo '==> Compilez selectorul (stub-ul clasei mama nu intra in APK)'
     "$WORK/stub-src/com/tvrongo/app/ui/PlayerActivity.java" \
     tools/original-player/ServerPlayerActivity.java \
     tools/original-player/SiteServers.java \
-    tools/original-player/DirectHls.java
+    tools/original-player/DirectHls.java \
+    tools/original-player/ExtraSources.java
 mapfile -t EXTENSION_CLASSES < <(find "$WORK/classes/com/tvrongo/app/ui" \
-    \( -name 'ServerPlayerActivity*.class' -o -name 'SiteServers.class' -o -name 'SiteServers$*.class' -o -name 'DirectHls*.class' \) | sort)
+    \( -name 'ServerPlayerActivity*.class' -o -name 'SiteServers.class' -o -name 'SiteServers$*.class' -o -name 'DirectHls*.class' -o -name 'ExtraSources.class' -o -name 'ExtraSources$*.class' \) | sort)
 "$JAVA" -cp "$D8" com.android.tools.r8.D8 --min-api 24 \
     --lib "$ANDROID_JAR" --classpath "$WORK/classes" --output "$WORK/dex" \
     "${EXTENSION_CLASSES[@]}"
 echo '==> Clonare original + redirect player'
 python3 tools/patch-original-player.py --original "$BASE" \
-    --extension-dex "$WORK/dex/classes.dex" --out "$WORK/unsigned.apk"
+    --extension-dex "$WORK/dex/classes.dex" \
+    --extra-asset app/src/main/assets/streams_extra.json \
+    --out "$WORK/unsigned.apk"
 cp "$WORK/unsigned.apk" "$OUT"
 echo '==> Semnare si verificare'
 "$JAVA" -jar "$APKSIGNER" sign --ks "$KEYSTORE" \
