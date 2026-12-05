@@ -689,3 +689,30 @@ Selecția citește `channel_url`, `channel_name`, `channel_logo` și
 amânată când este disponibil un flux direct, pentru a nu înlocui serverul ales;
 playerul original este încercat dacă nu sunt găsite surse directe sau dacă
 acestea au fost epuizate. Aceasta înlocuiește descrierea anterioară a erorii.
+
+## Varianta separată TVGO TV (TV 1.0)
+
+`dist/TVGO-TV-liquid.apk` este o variantă experimentală construită **din**
+`dist/tvgov1++.apk` 1++.5, fără a modifica APK-ul stabil. Are identificatorul
+`com.tvrongo.tvgotv`, autoritate și permisiune proprii, pentru instalare alături
+de `com.tvrongo.app`. Lansatorul TV folosește ecranul său de canale și nu
+apelează dialogul inițial al vechii activități.
+
+- În fullscreen, **OK/Enter** deschide lista de posturi peste player, **Sus**
+  afișează bara de surse, iar **Înapoi** revine la lista de posturi.
+- Ecranele au fundaluri translucide, colțuri rotunjite și focus contrastant;
+  nu este un efect Apple nativ și nu necesită blur sau biblioteci grafice noi.
+- Sub post apare emisiunea curentă doar dacă pagina furnizează o grilă cu
+  interval identificabil; altfel se afișează „Program indisponibil”.
+- La fiecare creare a ecranului principal se caută sursele în fundal pentru
+  canalele din catalog și se verifică răspunsul HTTP/HLS/TS. Un semn ✓ arată
+  un răspuns valid la proba recentă, nu o garanție a redării continue. Sursele
+  verificate sunt prioritizate la deschiderea următoare a postului; cele care
+  nu răspund nu sunt șterse, deoarece pot fi temporar indisponibile.
+  Verificarea completă poate dura câteva minute, iar site-ul/rețeaua poate
+  împiedica descoperirea de surse noi. Catalogul inclus rămâne rezervă.
+
+Reconstrucție: `bash tools/build-tv-variant.sh`; teste offline:
+`bash tools/tv-variant/test.sh`, `python3 tools/tv-variant/test-apk.py` și
+`python3 tools/test-tvgov1++.py`. Sunt necesare teste reale de instalare,
+telecomandă, ghid și redare pe TV; testele offline nu le înlocuiesc.
