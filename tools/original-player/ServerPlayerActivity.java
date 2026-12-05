@@ -9,15 +9,17 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.PopupMenu;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -31,29 +33,25 @@ import java.util.concurrent.Executors;
  * Extensie a PlayerActivity-ului original din TVRON GO TV v1.7-leanback.
  *
  * Imbunatatiri fata de activitatea originala:
- *  1) Pornire instantanee pe fluxurile HLS/TS directe verificate din assets/streams.json
- *     (cu antete HTTP per-CDN, proxy local pentru rundle.tv *-got.htm si Media3 ExoPlayer),
- *     fara a astepta Cloudflare pe tvron.me.
- *  2) Failover automat intre servere la eroare sau timeout de buffering (12s), plus
- *     comutare instant din telecomanda (STANGA/DREAPTA cand controalele nu sunt vizibile,
- *     sau butonul „Server 1/N” / tasta MENU).
- *  3) Nici o deschidere de browser extern: butonul „Site” (btnSite) si orice startActivity
- *     cu Intent.ACTION_VIEW sunt interceptate si transformate in comutare de server sau
- *     player WebView integrat in aplicatie.
+ * Porneste fluxurile directe din catalog cu Media3 si antete specifice sursei.
+ * Bara originala contine selectorul de server, se ascunde dupa 3 secunde,
+ * iar un watchdog schimba sursa directa la eroare sau blocaj prelungit.
  */
 public class ServerPlayerActivity extends PlayerActivity {
 
-    // ID-uri din R.id ale APK-ului v1.7-leanback (extrase din resources.arsc).
-    private static final int ID_PLAYER_ROOT   = 0x7f080168; // FrameLayout radacina
-    private static final int ID_PLAYER_VIEW   = 0x7f080169; // PlayerView Media3
-    private static final int ID_CONTROLS      = 0x7f080088; // LinearLayout controlsOverlay
-    private static final int ID_BTN_WEB       = 0x7f08006a; // Button „Mod Web”
-    private static final int ID_BTN_RETRY     = 0x7f080068; // Button „Reincearca”
-    private static final int ID_BTN_SITE      = 0x7f080069; // Button „Site” (reconfigurat intern!)
-    private static final int ID_LOADING_PANEL = 0x7f080107; // LinearLayout loading
-    private static final int ID_ERROR_PANEL   = 0x7f0800bc; // LinearLayout error
-
+    // ID-uri verificate din res/layout/activity_player.xml al APK-ului v1.7.
+    private static final int ID_TOP_BAR = 0x7f0a0236;
+    private static final int ID_CHANNEL_TITLE = 0x7f0a007d;
+    private static final int ID_PLAYER_VIEW = 0x7f0a01b5;
+    private static final int ID_SCHEDULE = 0x7f0a0068;
+    private static final int ID_SITE = 0x7f0a0069;
+    private static final int ID_FULLSCREEN = 0x7f0a0067;
+    private static final int ID_LOADING_PANEL = 0x7f0a013f;
+    private static final int ID_ERROR_PANEL = 0x7f0a0194;
+    private static final int ID_SCHEDULE_ROW = 0x7f0a01d0;
     private static final long FAILOVER_TIMEOUT_MS = 12000L;
+    private static final long CONTROLS_TIMEOUT_MS = 3000L;
+    private static final long MONITOR_INTERVAL_MS = 3000L;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
@@ -68,15 +66,26 @@ public class ServerPlayerActivity extends PlayerActivity {
     private int currentIdx = 0;
     private int consecutiveFails = 0;
 
-    private TextView badge;
     private TextView serverBtn;
-    private LinearLayout quickBar;
-    private Runnable hideBadgeTask;
+    private View topBar;
+    private boolean fullscreen;
+    private boolean popupOpen;
+    private boolean consumeRevealTouch;
+    private boolean resumeDirect;
+    private int savedScheduleVisibility = View.GONE;
+    private int originalTopToBottom, originalTopToTop, originalBottomToBottom;
+    private String originalDimensionRatio;
+    private boolean savedPlayerConstraints;
+    private int playbackGeneration;
     private Runnable watchdogTask;
+    private Runnable monitorTask;
+    private final PlaybackMonitor playbackMonitor = new PlaybackMonitor();
+    private final Runnable hideControls = () -> setFullscreen(true);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         Intent in = getIntent();
+        String requestedWebUrl = null;
         if (in != null) {
             String orig = in.getStringExtra("orig_url");
             String cur = in.getStringExtra("url");
@@ -85,6 +94,9 @@ public class ServerPlayerActivity extends PlayerActivity {
             channelLogo = in.getStringExtra("logo");
             channelCategory = in.getStringExtra("category");
             currentIdx = in.getIntExtra("server_idx", 0);
+            if (orig != null && !orig.isEmpty() && cur != null && !cur.isEmpty() && !orig.equals(cur)) {
+                requestedWebUrl = cur;
+            }
         }
 
         // Construim imediat lista de servere directe din assets/streams.json
@@ -98,16 +110,25 @@ public class ServerPlayerActivity extends PlayerActivity {
             servers = initial;
             if (currentIdx < 0 || currentIdx >= servers.size()) currentIdx = 0;
         }
+        if (requestedWebUrl != null) {
+            List<SiteServers.Server> initial = new ArrayList<>(servers);
+            currentIdx = initial.size();
+            initial.add(new SiteServers.Server(currentIdx + 1, "Server Web " + (currentIdx + 1), requestedWebUrl, false));
+            servers = initial;
+        }
 
         super.onCreate(savedInstanceState);
         attachUi();
-        hijackExternalButtons();
+        scheduleHideControls();
 
         // Daca avem server direct la pozitia curenta, pornim redarea direct fara sa
         // asteptam rezolvarea tvron.me (care poate fi blocata de Cloudflare).
         if (!servers.isEmpty() && currentIdx < servers.size() && servers.get(currentIdx).direct) {
             final SiteServers.Server first = servers.get(currentIdx);
-            ui.post(() -> playDirect(first));
+            ui.post(() -> {
+                if (!isFinishing() && !isDestroyed() && !servers.isEmpty() &&
+                    currentIdx < servers.size() && first.url.equals(servers.get(currentIdx).url)) playDirect(first);
+            });
         }
 
         loadAdditionalSiteServersAsync();
@@ -133,29 +154,6 @@ public class ServerPlayerActivity extends PlayerActivity {
             return;
         }
         super.startActivity(intent, options);
-    }
-
-    private void hijackExternalButtons() {
-        // Reconfiguram butonul „Site” (ID_BTN_SITE) incat sa NU deschida niciodata browserul,
-        // ci sa deschida selectorul de servere (sau playerul intern daca e un singur server).
-        View btnSite = findViewById(ID_BTN_SITE);
-        if (btnSite instanceof TextView) {
-            ((TextView) btnSite).setText("Servere");
-        }
-        if (btnSite != null) {
-            btnSite.setOnClickListener(v -> showServerDialog());
-        }
-        View btnRetry = findViewById(ID_BTN_RETRY);
-        if (btnRetry != null) {
-            btnRetry.setOnClickListener(v -> {
-                if (!servers.isEmpty()) {
-                    consecutiveFails = 0;
-                    switchToServer(currentIdx);
-                } else {
-                    recreate();
-                }
-            });
-        }
     }
 
     private void openInAppWebFallback() {
@@ -204,200 +202,159 @@ public class ServerPlayerActivity extends PlayerActivity {
     // ------------------------------------------------------------------ UI
 
     private void attachUi() {
-        View root = findViewById(ID_PLAYER_ROOT);
-        if (root instanceof FrameLayout) {
-            FrameLayout fl = (FrameLayout) root;
-
-            // Ecuson colt dreapta-sus cu canalul + serverul curent
-            badge = new TextView(this);
-            badge.setTextColor(Color.WHITE);
-            badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            badge.setTypeface(Typeface.DEFAULT_BOLD);
-            int padH = dp(14), padV = dp(7);
-            badge.setPadding(padH, padV, padH, padV);
-            GradientDrawable badgeBg = new GradientDrawable();
-            badgeBg.setColor(0xCC0F172A);
-            badgeBg.setCornerRadius(dp(10));
-            badgeBg.setStroke(dp(1), 0x6638BDF8);
-            badge.setBackground(badgeBg);
-            badge.setVisibility(View.GONE);
-
-            FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.END);
-            blp.setMargins(dp(24), dp(20), dp(24), dp(20));
-            fl.addView(badge, blp);
+        topBar = findViewById(ID_TOP_BAR);
+        View schedule = findViewById(ID_SCHEDULE);
+        View site = findViewById(ID_SITE);
+        if (schedule != null) schedule.setVisibility(View.GONE);
+        if (site != null) site.setVisibility(View.GONE);
+        View fullscreenButton = findViewById(ID_FULLSCREEN);
+        if (fullscreenButton != null) fullscreenButton.setOnClickListener(v -> setFullscreen(true));
+        View player = findViewById(ID_PLAYER_VIEW);
+        if (player != null) {
+            try { player.getClass().getMethod("setControllerShowTimeoutMs", int.class).invoke(player, 3000); }
+            catch (ReflectiveOperationException ignored) { }
         }
 
-        // Adaugam butonul „Server X/N” + bara rapida de servere in controlsOverlay
-        View controls = findViewById(ID_CONTROLS);
-        View btnWeb = findViewById(ID_BTN_WEB);
-        if (btnWeb != null && btnWeb.getParent() instanceof LinearLayout) {
-            LinearLayout row = (LinearLayout) btnWeb.getParent();
-            serverBtn = buildActionPill(serverButtonLabel(), true);
-            serverBtn.setOnClickListener(v -> showServerDialog());
-
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMarginEnd(dp(10));
-            int idx = row.indexOfChild(btnWeb);
-            row.addView(serverBtn, Math.max(0, idx), lp);
-            serverBtn.setNextFocusRightId(ID_BTN_WEB);
-            btnWeb.setNextFocusLeftId(serverBtn.getId());
-
-            // De asemenea, ne asiguram ca „Mod Web” deschide doar WebViewActivity intern
-            btnWeb.setOnClickListener(v -> openInAppWebFallback());
-        } else if (controls instanceof LinearLayout) {
-            LinearLayout col = (LinearLayout) controls;
-            serverBtn = buildActionPill(serverButtonLabel(), true);
-            serverBtn.setOnClickListener(v -> showServerDialog());
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.topMargin = dp(8);
-            col.addView(serverBtn, lp);
-        }
-
-        if (controls instanceof LinearLayout) {
-            LinearLayout col = (LinearLayout) controls;
-            quickBar = new LinearLayout(this);
-            quickBar.setOrientation(LinearLayout.HORIZONTAL);
-            quickBar.setGravity(Gravity.CENTER_VERTICAL);
-            LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-            qlp.topMargin = dp(8);
-            col.addView(quickBar, qlp);
-            rebuildQuickBar();
-        }
-
-        refreshIndicators(true);
-    }
-
-    private void rebuildQuickBar() {
-        if (quickBar == null) return;
-        quickBar.removeAllViews();
-        if (servers.size() <= 1) {
-            quickBar.setVisibility(View.GONE);
-            return;
-        }
-        quickBar.setVisibility(View.VISIBLE);
-        int maxPills = Math.min(servers.size(), 7);
-        for (int i = 0; i < maxPills; i++) {
-            final int idx = i;
-            boolean active = (i == currentIdx);
-            TextView pill = buildServerChip("S" + (i + 1), active);
-            pill.setOnClickListener(v -> {
-                consecutiveFails = 0;
-                switchToServer(idx);
+        if (topBar instanceof LinearLayout) {
+            LinearLayout bar = (LinearLayout) topBar;
+            serverBtn = new TextView(this);
+            serverBtn.setId(View.generateViewId());
+            serverBtn.setGravity(Gravity.CENTER);
+            serverBtn.setTextColor(Color.WHITE);
+            serverBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            serverBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            serverBtn.setPadding(dp(12), 0, dp(12), 0);
+            serverBtn.setMinHeight(dp(48));
+            serverBtn.setFocusable(true);
+            serverBtn.setClickable(true);
+            serverBtn.setContentDescription("Alege serverul pentru acest post");
+            styleSelector(false);
+            serverBtn.setOnFocusChangeListener((v, focused) -> {
+                styleSelector(focused);
+                if (focused) scheduleHideControls();
             });
+            serverBtn.setOnClickListener(v -> showServerMenu());
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.setMarginEnd(dp(8));
-            quickBar.addView(pill, lp);
+                ViewGroup.LayoutParams.WRAP_CONTENT, dp(48));
+            lp.setMarginStart(dp(4));
+            View title = findViewById(ID_CHANNEL_TITLE);
+            int index = title != null ? bar.indexOfChild(title) + 1 : bar.getChildCount();
+            bar.addView(serverBtn, Math.max(0, index), lp);
         }
+        refreshIndicators(false);
     }
 
-    private TextView buildActionPill(String label, boolean accent) {
-        TextView tv = new TextView(this);
-        tv.setId(View.generateViewId());
-        tv.setText(label);
-        tv.setTextColor(Color.WHITE);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setGravity(Gravity.CENTER);
-        tv.setPadding(dp(16), dp(9), dp(16), dp(9));
-        tv.setFocusable(true);
-        tv.setFocusableInTouchMode(true);
-        tv.setClickable(true);
-        stylePill(tv, false, accent);
-        tv.setOnFocusChangeListener((v, hasFocus) -> stylePill(tv, hasFocus, accent));
-        return tv;
-    }
-
-    private TextView buildServerChip(String label, boolean active) {
-        TextView tv = new TextView(this);
-        tv.setId(View.generateViewId());
-        tv.setText(label);
-        tv.setTextColor(active ? 0xFF06131F : Color.WHITE);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        tv.setGravity(Gravity.CENTER);
-        tv.setPadding(dp(12), dp(6), dp(12), dp(6));
-        tv.setFocusable(true);
-        tv.setFocusableInTouchMode(true);
-        tv.setClickable(true);
-        styleChip(tv, false, active);
-        tv.setOnFocusChangeListener((v, hasFocus) -> styleChip(tv, hasFocus, active));
-        return tv;
-    }
-
-    private void stylePill(TextView tv, boolean focused, boolean accent) {
+    private void styleSelector(boolean focused) {
+        if (serverBtn == null) return;
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(8));
-        if (focused) {
-            bg.setColor(0xFF0EA5E9);
-            bg.setStroke(dp(2), Color.WHITE);
-        } else if (accent) {
-            bg.setColor(0xE60284C7);
-            bg.setStroke(dp(1), 0x807DD3FC);
-        } else {
-            bg.setColor(0xCC1E293B);
-            bg.setStroke(dp(1), 0x6694A3B8);
-        }
-        tv.setBackground(bg);
-    }
-
-    private void styleChip(TextView tv, boolean focused, boolean active) {
-        GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(6));
-        if (focused) {
-            bg.setColor(0xFF38BDF8);
-            bg.setStroke(dp(2), Color.WHITE);
-            tv.setTextColor(0xFF06131F);
-        } else if (active) {
-            bg.setColor(0xFF22D3EE);
-            bg.setStroke(dp(1), Color.WHITE);
-            tv.setTextColor(0xFF06131F);
-        } else {
-            bg.setColor(0xB31E293B);
-            bg.setStroke(dp(1), 0x5594A3B8);
-            tv.setTextColor(Color.WHITE);
-        }
-        tv.setBackground(bg);
+        bg.setCornerRadius(dp(10));
+        bg.setColor(focused ? 0xFF087CA7 : 0xCC142E40);
+        bg.setStroke(dp(focused ? 2 : 1), focused ? Color.WHITE : 0xAA45DFF0);
+        serverBtn.setBackground(bg);
     }
 
     private String serverButtonLabel() {
-        int total = servers.size();
-        if (total == 0) return "Servere";
-        int shown = Math.min(currentIdx + 1, total);
-        return "Server " + shown + "/" + total;
+        return servers.isEmpty() ? "Servere ▾" :
+            "Server " + (currentIdx + 1) + "/" + servers.size() + " ▾";
     }
 
-    private void refreshIndicators(boolean flashBadge) {
-        if (serverBtn != null) {
-            serverBtn.setText(serverButtonLabel());
-        }
-        rebuildQuickBar();
-        if (badge != null && !servers.isEmpty() && currentIdx < servers.size()) {
-            SiteServers.Server cur = servers.get(currentIdx);
-            String title = (channelName != null && !channelName.isEmpty()) ? (channelName + "  •  ") : "";
-            badge.setText(title + cur.label + " (" + (currentIdx + 1) + "/" + servers.size() + ")");
-            if (flashBadge) showBadgeTemporarily();
+    private void refreshIndicators(boolean announce) {
+        if (serverBtn != null) serverBtn.setText(serverButtonLabel());
+        if (announce && !servers.isEmpty() && currentIdx < servers.size()) {
+            Toast.makeText(this, servers.get(currentIdx).label + " (" +
+                (currentIdx + 1) + "/" + servers.size() + ")", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void showBadgeTemporarily() {
-        if (badge == null) return;
-        badge.setVisibility(View.VISIBLE);
-        if (hideBadgeTask != null) ui.removeCallbacks(hideBadgeTask);
-        hideBadgeTask = () -> {
-            if (badge != null) badge.setVisibility(View.GONE);
-        };
-        ui.postDelayed(hideBadgeTask, 4500);
+    private void showServerMenu() {
+        if (servers.isEmpty()) {
+            Toast.makeText(this, "Se încarcă lista de servere...", Toast.LENGTH_SHORT).show();
+            scheduleHideControls();
+            return;
+        }
+        if (serverBtn == null) { showServerDialog(); return; }
+        ui.removeCallbacks(hideControls);
+        popupOpen = true;
+        PopupMenu popup = new PopupMenu(this, serverBtn);
+        for (int i = 0; i < servers.size(); i++) {
+            popup.getMenu().add(0, i, i, (i == currentIdx ? "▶ " : "") + servers.get(i).label);
+        }
+        popup.setOnMenuItemClickListener(item -> {
+            int index = item.getItemId();
+            if (index >= 0 && index < servers.size()) {
+                consecutiveFails = 0;
+                switchToServer(index);
+            }
+            return true;
+        });
+        popup.setOnDismissListener(menu -> { popupOpen = false; scheduleHideControls(); });
+        popup.show();
+    }
+
+    private void scheduleHideControls() {
+        ui.removeCallbacks(hideControls);
+        if (!popupOpen && !isFinishing()) ui.postDelayed(hideControls, CONTROLS_TIMEOUT_MS);
+    }
+
+    /** Ocultă bara și întinde PlayerView până la marginile ecranului. */
+    private void setFullscreen(boolean enabled) {
+        if (topBar == null || isFinishing() || isDestroyed()) return;
+        ui.removeCallbacks(hideControls);
+        if (fullscreen == enabled) {
+            if (!enabled) scheduleHideControls();
+            return;
+        }
+        fullscreen = enabled;
+        View playerView = findViewById(ID_PLAYER_VIEW);
+        if (playerView != null) {
+            ViewGroup.LayoutParams lp = playerView.getLayoutParams();
+            try {
+                Class<?> c = lp.getClass();
+                if (!savedPlayerConstraints) {
+                    originalTopToBottom = c.getField("topToBottom").getInt(lp);
+                    originalTopToTop = c.getField("topToTop").getInt(lp);
+                    originalBottomToBottom = c.getField("bottomToBottom").getInt(lp);
+                    originalDimensionRatio = (String) c.getField("dimensionRatio").get(lp);
+                    savedPlayerConstraints = true;
+                }
+                c.getField("topToBottom").setInt(lp, enabled ? -1 : originalTopToBottom);
+                c.getField("topToTop").setInt(lp, enabled ? 0 : originalTopToTop);
+                c.getField("bottomToBottom").setInt(lp, enabled ? 0 : originalBottomToBottom);
+                c.getField("dimensionRatio").set(lp, enabled ? null : originalDimensionRatio);
+                playerView.setLayoutParams(lp);
+                // Controllerul Media3 nu trebuie să rămână peste imagine.
+                if (enabled) playerView.getClass().getMethod("hideController").invoke(playerView);
+            } catch (ReflectiveOperationException ignored) { }
+        }
+        View scheduleRow = findViewById(ID_SCHEDULE_ROW);
+        if (scheduleRow != null) {
+            if (enabled && topBar.getVisibility() == View.VISIBLE) {
+                savedScheduleVisibility = scheduleRow.getVisibility();
+                scheduleRow.setVisibility(View.GONE);
+            } else if (!enabled) scheduleRow.setVisibility(savedScheduleVisibility);
+        }
+        topBar.setVisibility(enabled ? View.GONE : View.VISIBLE);
+        int flags = enabled ? (View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION) : 0;
+        getWindow().getDecorView().setSystemUiVisibility(flags);
+        if (!enabled) scheduleHideControls();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN && fullscreen) {
+            consumeRevealTouch = true;
+            setFullscreen(false);
+            return true;
+        }
+        if (consumeRevealTouch) {
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) consumeRevealTouch = false;
+            return true;
+        }
+        if (!fullscreen && action == MotionEvent.ACTION_DOWN) scheduleHideControls();
+        return super.dispatchTouchEvent(event);
     }
 
     // --------------------------------------------------- incarcare servere suplimentare
@@ -436,6 +393,18 @@ public class ServerPlayerActivity extends PlayerActivity {
             ui.post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 boolean wasEmpty = servers.isEmpty();
+                SiteServers.Server active = !wasEmpty && currentIdx < servers.size() ? servers.get(currentIdx) : null;
+                if (active != null) {
+                    int activeIndex = -1;
+                    for (int i = 0; i < merged.size(); i++) {
+                        if (active.url.equals(merged.get(i).url)) { activeIndex = i; break; }
+                    }
+                    if (activeIndex < 0) {
+                        activeIndex = merged.size();
+                        merged.add(new SiteServers.Server(activeIndex + 1, "Server Web " + (activeIndex + 1), active.url, active.direct));
+                    }
+                    currentIdx = activeIndex;
+                }
                 servers = merged;
                 if (currentIdx >= servers.size()) currentIdx = 0;
                 refreshIndicators(false);
@@ -452,30 +421,34 @@ public class ServerPlayerActivity extends PlayerActivity {
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             int code = event.getKeyCode();
-            if (code == KeyEvent.KEYCODE_MENU
-                    || code == KeyEvent.KEYCODE_INFO
-                    || code == KeyEvent.KEYCODE_GUIDE
-                    || code == KeyEvent.KEYCODE_CAPTIONS
-                    || code == KeyEvent.KEYCODE_PROG_YELLOW
-                    || code == KeyEvent.KEYCODE_PROG_BLUE) {
-                showServerDialog();
+            if (code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_INFO ||
+                code == KeyEvent.KEYCODE_GUIDE || code == KeyEvent.KEYCODE_PROG_YELLOW ||
+                code == KeyEvent.KEYCODE_PROG_BLUE) {
+                if (fullscreen) {
+                    setFullscreen(false);
+                    if (serverBtn != null) serverBtn.post(() -> {
+                        if (!isFinishing() && !isDestroyed()) showServerMenu();
+                    });
+                    else showServerDialog();
+                } else showServerMenu();
                 return true;
             }
-            // Cand panoul de controale este ascuns, STANGA/DREAPTA sau CH+/CH- comuta rapid serverul!
-            View controls = findViewById(ID_CONTROLS);
-            boolean controlsHidden = (controls == null || controls.getVisibility() != View.VISIBLE);
-            if (controlsHidden && servers.size() > 1) {
-                if (code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_CHANNEL_UP) {
+            if (fullscreen && servers.size() > 1 && event.getRepeatCount() == 0) {
+                if (code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_CHANNEL_UP ||
+                    code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_CHANNEL_DOWN) {
+                    int step = (code == KeyEvent.KEYCODE_DPAD_RIGHT || code == KeyEvent.KEYCODE_CHANNEL_UP) ? 1 : -1;
                     consecutiveFails = 0;
-                    switchToServer((currentIdx + 1) % servers.size());
-                    return true;
-                }
-                if (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_CHANNEL_DOWN) {
-                    consecutiveFails = 0;
-                    switchToServer((currentIdx - 1 + servers.size()) % servers.size());
+                    switchToServer((currentIdx + step + servers.size()) % servers.size());
                     return true;
                 }
             }
+            if (fullscreen && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER ||
+                               code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN)) {
+                setFullscreen(false);
+                if (serverBtn != null) serverBtn.requestFocus();
+                return true;
+            }
+            if (!fullscreen && !popupOpen) scheduleHideControls();
         }
         return super.dispatchKeyEvent(event);
     }
@@ -514,7 +487,7 @@ public class ServerPlayerActivity extends PlayerActivity {
 
     private void switchToServer(int which) {
         if (which < 0 || which >= servers.size()) return;
-        cancelWatchdog();
+        cancelPlaybackMonitoring();
         SiteServers.Server target = servers.get(which);
         currentIdx = which;
         refreshIndicators(true);
@@ -540,71 +513,106 @@ public class ServerPlayerActivity extends PlayerActivity {
         overridePendingTransition(0, 0);
     }
 
-    /** Reda un flux HLS/TS direct in PlayerView fara a reporni activitatea. */
+    /** Reda fluxul direct si monitorizeaza atat pornirea, cat si blocarea ulterioara. */
     private void playDirect(final SiteServers.Server target) {
-        cancelWatchdog();
+        cancelPlaybackMonitoring();
+        final int generation = playbackGeneration;
         View pv = findViewById(ID_PLAYER_VIEW);
         setPanelVisible(ID_ERROR_PANEL, false);
         setPanelVisible(ID_LOADING_PANEL, true);
-
-        // Watchdog: daca streamul nu intra in STATE_READY in 12s, comutam automat pe urmatorul server
-        watchdogTask = () -> {
-            if (isFinishing() || isDestroyed()) return;
-            triggerAutoFailover("Timeout conectare pe " + target.label);
-        };
-        ui.postDelayed(watchdogTask, FAILOVER_TIMEOUT_MS);
+        playbackMonitor.reset();
+        armWatchdog(generation, "Timeout conectare");
 
         boolean ok = directHls.play(this, pv, target.url, baseUrl, new DirectHls.Callbacks() {
             @Override public void onBuffering() {
-                ui.post(() -> setPanelVisible(ID_LOADING_PANEL, true));
+                ui.post(() -> {
+                    if (generation != playbackGeneration || isFinishing() || isDestroyed()) return;
+                    setPanelVisible(ID_LOADING_PANEL, true);
+                    armWatchdog(generation, "Buffering prelungit");
+                });
             }
             @Override public void onReady() {
                 ui.post(() -> {
+                    if (generation != playbackGeneration || isFinishing() || isDestroyed()) return;
                     cancelWatchdog();
-                    consecutiveFails = 0;
+                    playbackMonitor.reset();
                     setPanelVisible(ID_LOADING_PANEL, false);
                     setPanelVisible(ID_ERROR_PANEL, false);
+                    startProgressMonitor(generation);
                 });
             }
             @Override public void onError(final String reason) {
                 ui.post(() -> {
-                    cancelWatchdog();
-                    triggerAutoFailover(reason);
+                    if (generation == playbackGeneration && !isFinishing() && !isDestroyed())
+                        triggerAutoFailover(reason);
                 });
             }
         });
+        if (!ok && generation == playbackGeneration) triggerAutoFailover("Inițializare eșuată");
+    }
 
-        if (!ok) {
-            cancelWatchdog();
-            triggerAutoFailover("Initializare esuata");
-        }
+    private void armWatchdog(final int generation, final String reason) {
+        cancelWatchdog();
+        watchdogTask = () -> {
+            if (generation != playbackGeneration || isFinishing() || isDestroyed()) return;
+            DirectHls.Progress progress = directHls.progress();
+            if (progress != null && !progress.playWhenReady) {
+                // O pauză voluntară nu este o sursă blocată.
+                armWatchdog(generation, reason);
+            } else triggerAutoFailover(reason);
+        };
+        ui.postDelayed(watchdogTask, FAILOVER_TIMEOUT_MS);
+    }
+
+    private void startProgressMonitor(final int generation) {
+        if (monitorTask != null) ui.removeCallbacks(monitorTask);
+        monitorTask = new Runnable() {
+            @Override public void run() {
+                if (generation != playbackGeneration || isFinishing() || isDestroyed()) return;
+                DirectHls.Progress progress = directHls.progress();
+                if (progress != null) {
+                    int state = playbackMonitor.sample(SystemClock.elapsedRealtime(), progress.positionMs, progress.playing);
+                    if (state == PlaybackMonitor.STALLED) {
+                        triggerAutoFailover("Redarea s-a blocat");
+                        return;
+                    }
+                    if (state == PlaybackMonitor.STABLE) consecutiveFails = 0;
+                }
+                ui.postDelayed(this, MONITOR_INTERVAL_MS);
+            }
+        };
+        ui.postDelayed(monitorTask, MONITOR_INTERVAL_MS);
     }
 
     private void triggerAutoFailover(String reason) {
         if (isFinishing() || isDestroyed()) return;
+        cancelPlaybackMonitoring();
         consecutiveFails++;
-        if (servers.size() > 1 && consecutiveFails < servers.size()) {
-            int nextIdx = (currentIdx + 1) % servers.size();
-            SiteServers.Server nextSrv = servers.get(nextIdx);
-            Toast.makeText(this,
-                "Comut automat pe " + nextSrv.label + "...",
-                Toast.LENGTH_SHORT).show();
-            switchToServer(nextIdx);
-        } else {
-            // Am epuizat toate serverele directe -> afisam panoul de eroare cu optiunea Servere / Mod Web intern
-            setPanelVisible(ID_LOADING_PANEL, false);
-            setPanelVisible(ID_ERROR_PANEL, true);
-            Toast.makeText(this,
-                "Flux indisponibil momentan. Apasa OK pe Servere sau Mod Web.",
-                Toast.LENGTH_LONG).show();
+        boolean[] direct = new boolean[servers.size()];
+        for (int i = 0; i < servers.size(); i++) direct[i] = servers.get(i).direct;
+        int next = PlaybackMonitor.nextDirect(direct, currentIdx, consecutiveFails);
+        if (next >= 0) {
+            Toast.makeText(this, reason + ": trec la " + servers.get(next).label, Toast.LENGTH_SHORT).show();
+            switchToServer(next);
+            return;
         }
+        directHls.release();
+        setPanelVisible(ID_LOADING_PANEL, false);
+        setPanelVisible(ID_ERROR_PANEL, true);
+        setFullscreen(false);
+        Toast.makeText(this, "Sursele directe nu răspund. Alege alt server din listă.", Toast.LENGTH_LONG).show();
     }
 
     private void cancelWatchdog() {
-        if (watchdogTask != null) {
-            ui.removeCallbacks(watchdogTask);
-            watchdogTask = null;
-        }
+        if (watchdogTask != null) ui.removeCallbacks(watchdogTask);
+        watchdogTask = null;
+    }
+
+    private void cancelPlaybackMonitoring() {
+        playbackGeneration++;
+        cancelWatchdog();
+        if (monitorTask != null) ui.removeCallbacks(monitorTask);
+        monitorTask = null;
     }
 
     private void setPanelVisible(int id, boolean visible) {
@@ -614,18 +622,28 @@ public class ServerPlayerActivity extends PlayerActivity {
 
     @Override
     protected void onStop() {
-        cancelWatchdog();
-        if (directHls.isActive()) {
-            directHls.release();
-        }
+        cancelPlaybackMonitoring();
+        ui.removeCallbacks(hideControls);
+        resumeDirect = directHls.isActive();
+        directHls.release();
         super.onStop();
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        if (resumeDirect && currentIdx < servers.size() && servers.get(currentIdx).direct) {
+            resumeDirect = false;
+            playDirect(servers.get(currentIdx));
+        }
+        scheduleHideControls();
+    }
+
+    @Override
     protected void onDestroy() {
-        cancelWatchdog();
+        cancelPlaybackMonitoring();
+        ui.removeCallbacks(hideControls);
         directHls.release();
-        if (hideBadgeTask != null) ui.removeCallbacks(hideBadgeTask);
         bg.shutdownNow();
         super.onDestroy();
     }

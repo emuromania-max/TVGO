@@ -205,6 +205,9 @@ public final class DirectHls {
             Object epBuilder = epBuilderCls.getConstructor(Context.class).newInstance(ctx);
             epBuilderCls.getMethod("setLoadControl", loadControlIface).invoke(epBuilder, loadControl);
             Object player = epBuilderCls.getMethod("build").invoke(epBuilder);
+            // Păstrăm referința imediat: dacă un pas ulterior eșuează,
+            // catch/release trebuie să elibereze și acest player parțial construit.
+            this.exoPlayer = player;
 
             // AudioAttributes MOVIE / MEDIA
             try {
@@ -309,6 +312,30 @@ public final class DirectHls {
             if (cb != null) cb.onError(t.getClass().getSimpleName() + ": " + t.getMessage());
             release();
             return false;
+        }
+    }
+
+    public static final class Progress {
+        public final long positionMs;
+        public final boolean playing;
+        public final boolean playWhenReady;
+        Progress(long positionMs, boolean playing, boolean playWhenReady) {
+            this.positionMs = positionMs;
+            this.playing = playing;
+            this.playWhenReady = playWhenReady;
+        }
+    }
+
+    /** Read state through the public Player interface, on the player thread. */
+    public Progress progress() {
+        if (exoPlayer == null || cl == null) return null;
+        try {
+            Class<?> playerIface = cl.loadClass("androidx.media3.common.Player");
+            return new Progress((Long) playerIface.getMethod("getCurrentPosition").invoke(exoPlayer),
+                (Boolean) playerIface.getMethod("isPlaying").invoke(exoPlayer),
+                (Boolean) playerIface.getMethod("getPlayWhenReady").invoke(exoPlayer));
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 

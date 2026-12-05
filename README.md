@@ -657,3 +657,21 @@ Pentru reconstrucție rulați `tools/build-tvgov1++.sh`, `tools/build-final.sh` 
 `tools/original-player/test.sh`, `tools/selftest/run.sh` și
 `python3 tools/test-tvgov1++.py`. Testele verifică structura, semnăturile DEX,
 logica și proxy-ul local, dar nu înlocuiesc testarea redării pe Android TV.
+
+### tvgov1++ 1++.4 — selector pe bara postului
+
+`tvgov1++.apk` păstrează interfața TVRON originală. În bara cu numele postului,
+selectorul `Server x/n ▾` înlocuiește pictogramele de program și site; lista
+poate fi folosită cu telecomanda sau prin atingere. Bara se ascunde după 3 secunde
+și redarea ocupă ecranul; OK/sus/jos sau atingerea imaginii o readuc. Când bara
+este ascunsă, stânga/dreapta comută sursa, iar MENU/INFO deschide lista.
+
+Pentru fluxurile directe, se încearcă următoarea sursă directă la eroare,
+12 secunde de buffering sau 18 secunde fără progres în timp ce playerul raportează
+că redă. După epuizarea surselor directe se afișează o eroare, nu se repetă la
+infinit. Sursele web pot fi alese manual, dar nu au aceeași monitorizare.
+Un URL prezent în catalog nu garantează disponibilitatea fluxului.
+
+Rebuild numai pentru această aplicație: `bash tools/build-tvgov1++.sh`.
+Testele offline sunt `bash tools/original-player/test.sh` și
+`python3 tools/test-tvgov1++.py`; este necesară și testarea efectivă pe TV și telefon.

@@ -31,12 +31,10 @@ assert base.read('resources.arsc') == updated.read('resources.arsc')
 assert len(base.read('classes6.dex')) == len(updated.read('classes6.dex'))
 assert hashlib.sha1(updated.read('classes6.dex')[32:]).digest() == updated.read('classes6.dex')[12:32]
 
-# Verificare structurală a patch-urilor din cele trei variante, fără emulator.
+# Verificare structurală a patch-urilor doar în tvgov1++, fără emulator.
 import struct
 original_dex = base.read('classes6.dex')
-for path, dex_name in [('dist/tvgov1++.apk', 'classes6.dex'),
-                       ('dist/RoTvEm-debug.apk', 'classes7.dex'),
-                       ('dist/TVRON-GO-TV-v1.11-extra-servers.apk', 'classes6.dex')]:
+for path, dex_name in [('dist/tvgov1++.apk', 'classes6.dex')]:
     with zipfile.ZipFile(path) as apk:
         dex = apk.read(dex_name)
         assert b'android.intent.action.VIEW' not in dex
@@ -62,7 +60,8 @@ for ch in channels:
 
 xml = Axml(updated.read('AndroidManifest.xml'))
 assert xml.value(xml.elements('manifest')[0], 'package') == 'com.tvrongo.app'
-assert int(xml.value(xml.elements('manifest')[0], 'versionCode')) >= 12
+assert int(xml.value(xml.elements('manifest')[0], 'versionCode')) == 13
+assert xml.value(xml.elements('manifest')[0], 'versionName') == '1++.4'
 actual = [x for x in xml.elements('activity') if xml.value(x, 'name') == 'com.tvrongo.app.ui.ServerPlayerActivity']
 alias = [x for x in xml.elements('activity-alias') if xml.value(x, 'name') == 'com.tvrongo.app.ui.PlayerActivity']
 assert len(actual) == len(alias) == 1
@@ -73,9 +72,31 @@ extension = updated.read('classes8.dex')
 assert (b'ServerPlayerActivity' in extension
         and b'SiteServers' in extension
         and b'DirectHls' in extension
-        and b'LocalHlsProxy' in extension)
+        and b'LocalHlsProxy' in extension
+        and b'PlaybackMonitor' in extension)
 assert b'Origin' in extension and b'Referer' in extension and b'#EXT-X-ENDLIST' in extension
 assert b'SiteServersTest' not in extension
+
+# Resource IDs must match the original compiled layout; otherwise the selector
+# silently disappears and the direct player never attaches.
+import re
+import subprocess
+from pathlib import Path
+source = Path('tools/original-player/ServerPlayerActivity.java').read_text(encoding='utf-8')
+aapt = os.environ.get('AAPT2', os.path.expanduser('~/toolchain/android/aapt2'))
+resources = subprocess.check_output([aapt, 'dump', 'resources', 'dist/TVRON-GO-TV-v1.7-leanback.apk'], text=True)
+layout = subprocess.check_output([aapt, 'dump', 'xmltree', 'dist/TVRON-GO-TV-v1.7-leanback.apk', '--file', 'res/layout/activity_player.xml'], text=True)
+for const, name in {'ID_TOP_BAR': 'topBar', 'ID_CHANNEL_TITLE': 'channelTitle',
+                    'ID_PLAYER_VIEW': 'playerView', 'ID_SCHEDULE': 'btnSchedule',
+                    'ID_SITE': 'btnSite', 'ID_FULLSCREEN': 'btnFullscreen',
+                    'ID_LOADING_PANEL': 'loadingOverlay', 'ID_ERROR_PANEL': 'offlineOverlay',
+                    'ID_SCHEDULE_ROW': 'scheduleRow'}.items():
+    m = re.search(r'private static final int ' + const + r'\s*=\s*(0x[0-9a-fA-F]+)', source)
+    assert m, const
+    rid = m.group(1).lower()
+    assert f'resource {rid} id/{name}' in resources, (const, name, rid)
+    assert f'={"@" + rid}' in layout, (const, rid)
+assert 'PopupMenu' in source and 'CONTROLS_TIMEOUT_MS = 3000L' in source
 
 count, errors = assembler.check_alignment('dist/tvgov1++.apk')
 assert not errors, errors

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Patch complet pentru TVRON GO v1.7 -> tvgov1++:
-  - AndroidManifest.xml: alias ServerPlayerActivity + versiune 1++.3 (versionCode 12);
+  - AndroidManifest.xml: alias ServerPlayerActivity + versiune 1++.4 (versionCode 13);
   - classes6.dex: elimina final de pe PlayerActivity + neutralizeaza toate cele 4
     apeluri Intent.ACTION_VIEW din MainActivity, PlayerActivity si WebViewActivity
     astfel incat aplicatia sa NU deschida NICIODATA un browser extern;
@@ -63,8 +63,8 @@ def patch_manifest(blob):
     version = xml.attr(manifest, 'versionCode', NS)
     version.raw_value = NO_ENTRY
     version.data_type = TYPE_INT_DEC
-    version.data = 12  # update peste 1++.2 (11)
-    put_attr(xml, manifest, 'versionName', '1++.3')
+    version.data = 13  # update peste 1++.3 (12)
+    put_attr(xml, manifest, 'versionName', '1++.4')
     return xml.encode()
 
 
@@ -250,7 +250,7 @@ def main():
     assembler.write_zip(args.out, entries)
     _, errors = assembler.check_alignment(args.out)
     assert not errors, errors
-    print('Patch complet: manifest (alias + 1++.3), classes6.dex (fara final + zero ACTION_VIEW), assets actualizate, classes8.dex')
+    print('Patch complet: manifest (alias + 1++.4), classes6.dex (fara final + zero ACTION_VIEW), assets actualizate, classes8.dex')
 
 
 if __name__ == '__main__':
