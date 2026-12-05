@@ -53,7 +53,7 @@ final class TvChannelList extends LinearLayout {
         setPadding(dp(22), dp(16), dp(22), dp(16));
         setBackground(panel(0xEC0B1727, 0x885FE7F5, 22));
         TextView title = new TextView(activity);
-        title.setText("TVGO  ·  CANALE");
+        title.setText("TVRomania  ·  CANALE");
         title.setTextColor(Color.WHITE);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextSize(22);

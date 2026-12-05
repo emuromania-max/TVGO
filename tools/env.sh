@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Mediul de compilare pentru RoTvEm. Se incarca cu:  source tools/env.sh
+# Mediul de compilare pentru TVRomania. Se încarcă cu: source tools/env.sh
 export TOOLCHAIN="${TOOLCHAIN:-$HOME/toolchain}"
 export JAVA_HOME="$TOOLCHAIN/jdk/jdk4py/java-runtime"
 export KOTLIN_HOME="$TOOLCHAIN/kotlin2"

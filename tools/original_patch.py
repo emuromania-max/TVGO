@@ -1,27 +1,8 @@
-#!/usr/bin/env python3
-"""Patch complet pentru TVRON GO v1.7 -> tvgov1++:
-  - AndroidManifest.xml: alias ServerPlayerActivity + versiune 1++.5 (versionCode 14);
-  - classes6.dex: elimina final de pe PlayerActivity + neutralizeaza toate cele 4
-    apeluri Intent.ACTION_VIEW din MainActivity, PlayerActivity si WebViewActivity
-    astfel incat aplicatia sa NU deschida NICIODATA un browser extern;
-  - assets/channels_fallback.json & assets/streams.json: catalog local
-    cu 144 canale si 299 fluxuri HLS/TS directe;
-  - classes8.dex: ServerPlayerActivity + DirectHls + LocalHlsProxy + SiteServers.
-"""
-import argparse
+"""Transform the TVRON base manifest and player DEX for the TV app."""
 import hashlib
-import os
 import struct
-import sys
-import zipfile
 import zlib
-
-sys.path.insert(0, os.path.dirname(__file__))
 from axml import Axml, Attribute, Element, NO_ENTRY, TYPE_STRING, TYPE_INT_DEC
-from importlib.util import module_from_spec, spec_from_file_location
-spec = spec_from_file_location('assembler', os.path.join(os.path.dirname(__file__), 'assemble-from-original.py'))
-assembler = module_from_spec(spec)
-spec.loader.exec_module(assembler)
 
 ORIGINAL = 'com.tvrongo.app.ui.PlayerActivity'
 EXTENDED = 'com.tvrongo.app.ui.ServerPlayerActivity'
@@ -207,61 +188,3 @@ def patch_player_class(blob, defer_start_load=False):
     dex[12:32] = hashlib.sha1(dex[32:]).digest()
     struct.pack_into('<I', dex, 8, zlib.adler32(dex[12:]) & 0xffffffff)
     return bytes(dex)
-
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--original', required=True)
-    ap.add_argument('--extension-dex', required=True)
-    ap.add_argument('--streams', default=None, help='Fisier streams.json actualizat')
-    ap.add_argument('--channels', default=None, help='Fisier channels_fallback.json actualizat')
-    ap.add_argument('--out', required=True)
-    args = ap.parse_args()
-
-    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
-    streams_path = args.streams or os.path.join(repo_root, 'app/src/main/assets/streams.json')
-    channels_path = args.channels or os.path.join(repo_root, 'app/src/main/assets/channels_fallback.json')
-
-    with open(streams_path, 'rb') as f:
-        fresh_streams = f.read()
-    with open(channels_path, 'rb') as f:
-        fresh_channels = f.read()
-
-    with zipfile.ZipFile(args.original) as base:
-        names = base.namelist()
-        assert 'classes7.dex' in names and 'classes8.dex' not in names
-        entries = []
-        seen_streams = False
-        seen_channels = False
-        for info in base.infolist():
-            name = info.filename
-            if name.startswith('META-INF/'):
-                continue
-            data = base.read(name)
-            if name == 'AndroidManifest.xml':
-                data = patch_manifest(data)
-            elif name == 'classes6.dex':
-                data = patch_player_class(data, defer_start_load=True)
-            elif name == 'assets/streams.json':
-                data = fresh_streams
-                seen_streams = True
-            elif name == 'assets/channels_fallback.json':
-                data = fresh_channels
-                seen_channels = True
-            entries.append((name, data, info.compress_type == zipfile.ZIP_STORED,
-                            info.date_time, info.external_attr))
-        if not seen_streams:
-            entries.append(('assets/streams.json', fresh_streams, False))
-        if not seen_channels:
-            entries.append(('assets/channels_fallback.json', fresh_channels, False))
-        with open(args.extension_dex, 'rb') as handle:
-            entries.append(('classes8.dex', handle.read(), False))
-
-    assembler.write_zip(args.out, entries)
-    _, errors = assembler.check_alignment(args.out)
-    assert not errors, errors
-    print('Patch complet: manifest (alias + 1++.5), classes6.dex, assets actualizate, classes8.dex')
-
-
-if __name__ == '__main__':
-    main()

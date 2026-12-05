@@ -29,7 +29,7 @@ public class SiteServersTest {
         check(SiteServers.parse("serversData=[{\"nr\":1,\"file\":\"x\"}]", "abc").isEmpty(),
             "id player invalid");
         String catalogJson = new String(java.nio.file.Files.readAllBytes(
-            java.nio.file.Paths.get("app/src/main/assets/streams.json")), java.nio.charset.StandardCharsets.UTF_8);
+            java.nio.file.Paths.get("assets/streams.json")), java.nio.charset.StandardCharsets.UTF_8);
         java.util.Map<String, List<String>> catalog = DirectHls.parseCatalog(catalogJson);
         String tvr1 = "https://tvron.me/ch-tvr-1-hd-live";
         check(DirectHls.lookupUrls(catalog, tvr1).size() == 4, "TVR 1 has four catalog servers");
