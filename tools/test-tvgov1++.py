@@ -60,8 +60,8 @@ for ch in channels:
 
 xml = Axml(updated.read('AndroidManifest.xml'))
 assert xml.value(xml.elements('manifest')[0], 'package') == 'com.tvrongo.app'
-assert int(xml.value(xml.elements('manifest')[0], 'versionCode')) == 13
-assert xml.value(xml.elements('manifest')[0], 'versionName') == '1++.4'
+assert int(xml.value(xml.elements('manifest')[0], 'versionCode')) == 14
+assert xml.value(xml.elements('manifest')[0], 'versionName') == '1++.5'
 actual = [x for x in xml.elements('activity') if xml.value(x, 'name') == 'com.tvrongo.app.ui.ServerPlayerActivity']
 alias = [x for x in xml.elements('activity-alias') if xml.value(x, 'name') == 'com.tvrongo.app.ui.PlayerActivity']
 assert len(actual) == len(alias) == 1
@@ -96,7 +96,20 @@ for const, name in {'ID_TOP_BAR': 'topBar', 'ID_CHANNEL_TITLE': 'channelTitle',
     rid = m.group(1).lower()
     assert f'resource {rid} id/{name}' in resources, (const, name, rid)
     assert f'={"@" + rid}' in layout, (const, rid)
-assert 'PopupMenu' in source and 'CONTROLS_TIMEOUT_MS = 3000L' in source
+assert 'HorizontalScrollView' in source and 'chip.setText("S" + (i + 1))' in source
+assert 'CONTROLS_TIMEOUT_MS = 3000L' in source
+# The real original activity receives these exact extras, not "url"/"name".
+for key in ('channel_name', 'channel_url', 'channel_logo', 'channel_category'):
+    assert f'in.getStringExtra("{key}")' in source, key
+    assert f'next.putExtra("{key}"' in source, key
+    assert key.encode() + b'\x00' in original_dex, key
+assert streams['https://tvron.me/ch-tvr-1-hd-live'] and len(streams['https://tvron.me/ch-tvr-1-hd-live']) >= 3
+# The original coroutine would replace our selected player. It is deferred
+# only in tvgov1++; the subclass explicitly invokes it as a web/empty fallback.
+start_call = 35568 + 16 + 346 * 2
+assert struct.unpack_from('<3H', original_dex, start_call) == (0x1070, 0x01c6, 0x000a)
+assert struct.unpack_from('<3H', updated.read('classes6.dex'), start_call) == (0, 0, 0)
+assert 'getDeclaredMethod("startLoad")' in source
 
 count, errors = assembler.check_alignment('dist/tvgov1++.apk')
 assert not errors, errors

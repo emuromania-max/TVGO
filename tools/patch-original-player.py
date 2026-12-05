@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Patch complet pentru TVRON GO v1.7 -> tvgov1++:
-  - AndroidManifest.xml: alias ServerPlayerActivity + versiune 1++.4 (versionCode 13);
+  - AndroidManifest.xml: alias ServerPlayerActivity + versiune 1++.5 (versionCode 14);
   - classes6.dex: elimina final de pe PlayerActivity + neutralizeaza toate cele 4
     apeluri Intent.ACTION_VIEW din MainActivity, PlayerActivity si WebViewActivity
     astfel incat aplicatia sa NU deschida NICIODATA un browser extern;
@@ -63,8 +63,8 @@ def patch_manifest(blob):
     version = xml.attr(manifest, 'versionCode', NS)
     version.raw_value = NO_ENTRY
     version.data_type = TYPE_INT_DEC
-    version.data = 13  # update peste 1++.3 (12)
-    put_attr(xml, manifest, 'versionName', '1++.4')
+    version.data = 14  # update peste 1++.4 (13)
+    put_attr(xml, manifest, 'versionName', '1++.5')
     return xml.encode()
 
 
@@ -86,7 +86,7 @@ def _nop_instructions(dex, code_off, start_word, end_word):
         struct.pack_into('<H', dex, base + w * 2, 0x0000)
 
 
-def patch_player_class(blob):
+def patch_player_class(blob, defer_start_load=False):
     dex = bytearray(blob)
     def u32(offset): return struct.unpack_from('<I', dex, offset)[0]
 
@@ -111,6 +111,7 @@ def patch_player_class(blob):
     target = 'L' + ORIGINAL.replace('.', '/') + ';'
     count = 0
     patched_methods = []
+    deferred_start = False
 
     for index in range(u32(0x60)):
         offset = u32(0x64) + index * 32
@@ -158,7 +159,15 @@ def patch_player_class(blob):
                         continue
                     _, mname = methods[mid]
                     insns_size = u32(code_off + 12)
-                    if cname == target and mname == 'openInBrowser':
+                    if cname == target and mname == 'onCreate' and defer_start_load:
+                        # Subclasa pornește catalogul direct sau apelează vechiul
+                        # startLoad prin reflecție pentru posturile fără flux direct.
+                        # Fără acest patch cele două playere concurează pe PlayerView.
+                        assert code_off == 35568 and insns_size == 350
+                        assert struct.unpack_from('<3H', dex, code_off + 16 + 346 * 2) == (0x1070, 0x01c6, 0x000a)
+                        _nop_instructions(dex, code_off, 346, 349)
+                        deferred_start = True
+                    elif cname == target and mname == 'openInBrowser':
                         # Verificăm apelul exact înainte de a-l neutraliza: patch-ul
                         # este destinat exclusiv APK-ului original v1.7.
                         assert insns_size == 52
@@ -183,6 +192,7 @@ def patch_player_class(blob):
                         patched_methods.append('WebViewActivity.onMenuItem')
 
     assert count == 1, 'PlayerActivity lipseste din classes6.dex'
+    assert not defer_start_load or deferred_start, 'Nu s-a găsit PlayerActivity.onCreate/startLoad'
     assert len(patched_methods) == 4, f'Nu s-au gasit toate metodele ACTION_VIEW: {patched_methods}'
 
     # Păstrăm lungimea și ordinea lexicală a string_ids din DEX. Metodele
@@ -231,7 +241,7 @@ def main():
             if name == 'AndroidManifest.xml':
                 data = patch_manifest(data)
             elif name == 'classes6.dex':
-                data = patch_player_class(data)
+                data = patch_player_class(data, defer_start_load=True)
             elif name == 'assets/streams.json':
                 data = fresh_streams
                 seen_streams = True
@@ -250,7 +260,7 @@ def main():
     assembler.write_zip(args.out, entries)
     _, errors = assembler.check_alignment(args.out)
     assert not errors, errors
-    print('Patch complet: manifest (alias + 1++.4), classes6.dex (fara final + zero ACTION_VIEW), assets actualizate, classes8.dex')
+    print('Patch complet: manifest (alias + 1++.5), classes6.dex, assets actualizate, classes8.dex')
 
 
 if __name__ == '__main__':

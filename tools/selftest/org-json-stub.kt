@@ -97,6 +97,8 @@ class JSONArray {
         return if (value is String) value else if (value == null) "" else value.toString()
     }
 
+    fun optString(index: Int, fallback: String): String = values.getOrNull(index) as? String ?: fallback
+
     fun optJSONObject(index: Int): JSONObject? = values.getOrNull(index) as? JSONObject
 
     fun optJSONArray(index: Int): JSONArray? = values.getOrNull(index) as? JSONArray

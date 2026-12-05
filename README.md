@@ -675,3 +675,17 @@ Un URL prezent în catalog nu garantează disponibilitatea fluxului.
 Rebuild numai pentru această aplicație: `bash tools/build-tvgov1++.sh`.
 Testele offline sunt `bash tools/original-player/test.sh` și
 `python3 tools/test-tvgov1++.py`; este necesară și testarea efectivă pe TV și telefon.
+
+### tvgov1++ 1++.5 — servere S1, S2, S3 în bară
+
+Butoanele numerotate înlocuiesc meniul dropdown. Serverul curent este
+accentuat; pe ecrane înguste bara de servere se poate derula orizontal.
+Apasă OK pe telecomandă sau atinge imaginea pentru a readuce bara după
+ascunderea automată. Se afișează numai sursele existente pentru postul curent;
+prezența unei surse nu garantează că funcționează.
+
+Selecția citește `channel_url`, `channel_name`, `channel_logo` și
+`channel_category` din aplicația originală. Pornirea vechiului player este
+amânată când este disponibil un flux direct, pentru a nu înlocui serverul ales;
+playerul original este încercat dacă nu sunt găsite surse directe sau dacă
+acestea au fost epuizate. Aceasta înlocuiește descrierea anterioară a erorii.

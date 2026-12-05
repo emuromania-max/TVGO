@@ -16,10 +16,10 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.PopupMenu;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -66,7 +66,10 @@ public class ServerPlayerActivity extends PlayerActivity {
     private int currentIdx = 0;
     private int consecutiveFails = 0;
 
-    private TextView serverBtn;
+    private HorizontalScrollView serverScroll;
+    private LinearLayout serverBar;
+    private boolean serverSearchPending;
+    private boolean usingOriginalPlayer;
     private View topBar;
     private boolean fullscreen;
     private boolean popupOpen;
@@ -88,11 +91,12 @@ public class ServerPlayerActivity extends PlayerActivity {
         String requestedWebUrl = null;
         if (in != null) {
             String orig = in.getStringExtra("orig_url");
-            String cur = in.getStringExtra("url");
+            // Acestea sunt cheile folosite de MainActivity și PlayerActivity originale.
+            String cur = in.getStringExtra("channel_url");
             baseUrl = (orig != null && !orig.isEmpty()) ? orig : cur;
-            channelName = in.getStringExtra("name");
-            channelLogo = in.getStringExtra("logo");
-            channelCategory = in.getStringExtra("category");
+            channelName = in.getStringExtra("channel_name");
+            channelLogo = in.getStringExtra("channel_logo");
+            channelCategory = in.getStringExtra("channel_category");
             currentIdx = in.getIntExtra("server_idx", 0);
             if (orig != null && !orig.isEmpty() && cur != null && !cur.isEmpty() && !orig.equals(cur)) {
                 requestedWebUrl = cur;
@@ -110,6 +114,20 @@ public class ServerPlayerActivity extends PlayerActivity {
             servers = initial;
             if (currentIdx < 0 || currentIdx >= servers.size()) currentIdx = 0;
         }
+        String requestedDirectUrl = in != null ? in.getStringExtra("selected_direct_url") : null;
+        if (requestedDirectUrl != null && !requestedDirectUrl.isEmpty()) {
+            List<SiteServers.Server> initial = new ArrayList<>(servers);
+            int selected = -1;
+            for (int i = 0; i < initial.size(); i++) {
+                if (requestedDirectUrl.equals(initial.get(i).url)) { selected = i; break; }
+            }
+            if (selected < 0) {
+                selected = initial.size();
+                initial.add(new SiteServers.Server(selected + 1, labelForUrl(selected + 1, requestedDirectUrl), requestedDirectUrl, true));
+            }
+            servers = initial;
+            currentIdx = selected;
+        }
         if (requestedWebUrl != null) {
             List<SiteServers.Server> initial = new ArrayList<>(servers);
             currentIdx = initial.size();
@@ -117,6 +135,7 @@ public class ServerPlayerActivity extends PlayerActivity {
             servers = initial;
         }
 
+        serverSearchPending = baseUrl != null && !baseUrl.isEmpty();
         super.onCreate(savedInstanceState);
         attachUi();
         scheduleHideControls();
@@ -131,7 +150,24 @@ public class ServerPlayerActivity extends PlayerActivity {
             });
         }
 
+        // startLoad din clasa originală este amânat de patch-ul tvgov1++.
+        // Îl folosim doar pentru o pagină web sau dacă nu putem afla surse.
+        if (requestedWebUrl != null || (!serverSearchPending && servers.isEmpty())) startOriginalPlayer();
         loadAdditionalSiteServersAsync();
+    }
+
+    private void startOriginalPlayer() {
+        if (usingOriginalPlayer) return;
+        usingOriginalPlayer = true;
+        try {
+            java.lang.reflect.Method method = PlayerActivity.class.getDeclaredMethod("startLoad");
+            method.setAccessible(true);
+            method.invoke(this);
+        } catch (ReflectiveOperationException e) {
+            setPanelVisible(ID_LOADING_PANEL, false);
+            setPanelVisible(ID_ERROR_PANEL, true);
+            Toast.makeText(this, "Nu se poate porni playerul original.", Toast.LENGTH_LONG).show();
+        }
     }
 
     /**
@@ -167,8 +203,8 @@ public class ServerPlayerActivity extends PlayerActivity {
                     target = s.url;
                 }
             }
-            wi.putExtra("url", target != null ? target : "https://tvron.me/");
-            wi.putExtra("name", channelName != null ? channelName : "TV Live");
+            wi.putExtra("web_channel_url", target != null ? target : "https://tvron.me/");
+            wi.putExtra("web_channel_name", channelName != null ? channelName : "TV Live");
             super.startActivity(wi);
         } catch (Throwable t) {
             showServerDialog();
@@ -217,78 +253,93 @@ public class ServerPlayerActivity extends PlayerActivity {
 
         if (topBar instanceof LinearLayout) {
             LinearLayout bar = (LinearLayout) topBar;
-            serverBtn = new TextView(this);
-            serverBtn.setId(View.generateViewId());
-            serverBtn.setGravity(Gravity.CENTER);
-            serverBtn.setTextColor(Color.WHITE);
-            serverBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-            serverBtn.setTypeface(Typeface.DEFAULT_BOLD);
-            serverBtn.setPadding(dp(12), 0, dp(12), 0);
-            serverBtn.setMinHeight(dp(48));
-            serverBtn.setFocusable(true);
-            serverBtn.setClickable(true);
-            serverBtn.setContentDescription("Alege serverul pentru acest post");
-            styleSelector(false);
-            serverBtn.setOnFocusChangeListener((v, focused) -> {
-                styleSelector(focused);
-                if (focused) scheduleHideControls();
-            });
-            serverBtn.setOnClickListener(v -> showServerMenu());
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dp(48));
+            serverScroll = new HorizontalScrollView(this);
+            serverScroll.setHorizontalScrollBarEnabled(false);
+            serverScroll.setFillViewport(false);
+            serverScroll.setFocusable(false);
+            serverBar = new LinearLayout(this);
+            serverBar.setOrientation(LinearLayout.HORIZONTAL);
+            serverBar.setGravity(Gravity.CENTER_VERTICAL);
+            serverScroll.addView(serverBar, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            // Împărțim spațiul dintre titlu și servere; pe telefon, lista se
+            // derulează orizontal în loc să ascundă butoanele din afara ecranului.
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1.6f);
             lp.setMarginStart(dp(4));
             View title = findViewById(ID_CHANNEL_TITLE);
             int index = title != null ? bar.indexOfChild(title) + 1 : bar.getChildCount();
-            bar.addView(serverBtn, Math.max(0, index), lp);
+            bar.addView(serverScroll, Math.max(0, index), lp);
         }
         refreshIndicators(false);
     }
 
-    private void styleSelector(boolean focused) {
-        if (serverBtn == null) return;
+    private void styleServer(TextView chip, boolean focused, boolean active) {
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(dp(10));
-        bg.setColor(focused ? 0xFF087CA7 : 0xCC142E40);
-        bg.setStroke(dp(focused ? 2 : 1), focused ? Color.WHITE : 0xAA45DFF0);
-        serverBtn.setBackground(bg);
-    }
-
-    private String serverButtonLabel() {
-        return servers.isEmpty() ? "Servere ▾" :
-            "Server " + (currentIdx + 1) + "/" + servers.size() + " ▾";
+        bg.setCornerRadius(dp(9));
+        bg.setColor(focused ? 0xFF087CA7 : active ? 0xFF106778 : 0xCC142E40);
+        bg.setStroke(dp(focused ? 2 : 1), focused ? Color.WHITE : active ? 0xFF52F5E6 : 0xAA45DFF0);
+        chip.setBackground(bg);
     }
 
     private void refreshIndicators(boolean announce) {
-        if (serverBtn != null) serverBtn.setText(serverButtonLabel());
-        if (announce && !servers.isEmpty() && currentIdx < servers.size()) {
+        if (serverBar != null) {
+            View focused = getCurrentFocus();
+            int focusedIndex = focused != null ? serverBar.indexOfChild(focused) : -1;
+            serverBar.removeAllViews();
+            if (servers.isEmpty()) {
+                TextView status = new TextView(this);
+                status.setText(serverSearchPending ? "Se caută servere" : "Fără servere");
+                status.setTextColor(Color.WHITE);
+                status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+                status.setPadding(dp(8), 0, dp(8), 0);
+                serverBar.addView(status);
+            } else {
+                for (int i = 0; i < servers.size(); i++) {
+                    final int index = i;
+                    final boolean active = !usingOriginalPlayer && i == currentIdx;
+                    TextView chip = new TextView(this);
+                    chip.setId(View.generateViewId());
+                    chip.setText("S" + (i + 1));
+                    chip.setTextColor(Color.WHITE);
+                    chip.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                    chip.setTypeface(Typeface.DEFAULT_BOLD);
+                    chip.setGravity(Gravity.CENTER);
+                    chip.setMinWidth(dp(48));
+                    chip.setPadding(dp(8), 0, dp(8), 0);
+                    chip.setFocusable(true);
+                    chip.setClickable(true);
+                    chip.setContentDescription(servers.get(i).label + (active ? ", selectat" : ""));
+                    chip.setSelected(active);
+                    styleServer(chip, false, active);
+                    chip.setOnFocusChangeListener((v, hasFocus) -> {
+                        styleServer(chip, hasFocus, active);
+                        if (hasFocus) scheduleHideControls();
+                    });
+                    chip.setOnClickListener(v -> {
+                        consecutiveFails = 0;
+                        switchToServer(index);
+                        scheduleHideControls();
+                    });
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, dp(48));
+                    lp.setMarginEnd(dp(4));
+                    serverBar.addView(chip, lp);
+                }
+                if (focusedIndex >= 0 && focusedIndex < serverBar.getChildCount()) {
+                    serverBar.getChildAt(focusedIndex).requestFocus();
+                }
+            }
+        }
+        if (announce && !servers.isEmpty() && currentIdx >= 0 && currentIdx < servers.size()) {
             Toast.makeText(this, servers.get(currentIdx).label + " (" +
                 (currentIdx + 1) + "/" + servers.size() + ")", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void showServerMenu() {
-        if (servers.isEmpty()) {
-            Toast.makeText(this, "Se încarcă lista de servere...", Toast.LENGTH_SHORT).show();
-            scheduleHideControls();
-            return;
-        }
-        if (serverBtn == null) { showServerDialog(); return; }
-        ui.removeCallbacks(hideControls);
-        popupOpen = true;
-        PopupMenu popup = new PopupMenu(this, serverBtn);
-        for (int i = 0; i < servers.size(); i++) {
-            popup.getMenu().add(0, i, i, (i == currentIdx ? "▶ " : "") + servers.get(i).label);
-        }
-        popup.setOnMenuItemClickListener(item -> {
-            int index = item.getItemId();
-            if (index >= 0 && index < servers.size()) {
-                consecutiveFails = 0;
-                switchToServer(index);
-            }
-            return true;
-        });
-        popup.setOnDismissListener(menu -> { popupOpen = false; scheduleHideControls(); });
-        popup.show();
+    private void focusCurrentServer() {
+        if (serverBar == null || servers.isEmpty()) return;
+        View chip = serverBar.getChildAt(Math.max(0, Math.min(currentIdx, servers.size() - 1)));
+        if (chip != null) chip.requestFocus();
     }
 
     private void scheduleHideControls() {
@@ -353,7 +404,7 @@ public class ServerPlayerActivity extends PlayerActivity {
             if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) consumeRevealTouch = false;
             return true;
         }
-        if (!fullscreen && action == MotionEvent.ACTION_DOWN) scheduleHideControls();
+        if (!fullscreen && !popupOpen) scheduleHideControls();
         return super.dispatchTouchEvent(event);
     }
 
@@ -389,10 +440,15 @@ public class ServerPlayerActivity extends PlayerActivity {
                 }
             }
 
-            if (merged.isEmpty()) return;
             ui.post(() -> {
+                serverSearchPending = false;
                 if (isFinishing() || isDestroyed()) return;
                 boolean wasEmpty = servers.isEmpty();
+                if (merged.isEmpty()) {
+                    refreshIndicators(false);
+                    if (wasEmpty) startOriginalPlayer();
+                    return;
+                }
                 SiteServers.Server active = !wasEmpty && currentIdx < servers.size() ? servers.get(currentIdx) : null;
                 if (active != null) {
                     int activeIndex = -1;
@@ -410,7 +466,7 @@ public class ServerPlayerActivity extends PlayerActivity {
                 refreshIndicators(false);
                 if (wasEmpty && servers.get(currentIdx).direct) {
                     playDirect(servers.get(currentIdx));
-                }
+                } else if (wasEmpty) startOriginalPlayer();
             });
         });
     }
@@ -424,13 +480,8 @@ public class ServerPlayerActivity extends PlayerActivity {
             if (code == KeyEvent.KEYCODE_MENU || code == KeyEvent.KEYCODE_INFO ||
                 code == KeyEvent.KEYCODE_GUIDE || code == KeyEvent.KEYCODE_PROG_YELLOW ||
                 code == KeyEvent.KEYCODE_PROG_BLUE) {
-                if (fullscreen) {
-                    setFullscreen(false);
-                    if (serverBtn != null) serverBtn.post(() -> {
-                        if (!isFinishing() && !isDestroyed()) showServerMenu();
-                    });
-                    else showServerDialog();
-                } else showServerMenu();
+                if (fullscreen) setFullscreen(false);
+                focusCurrentServer();
                 return true;
             }
             if (fullscreen && servers.size() > 1 && event.getRepeatCount() == 0) {
@@ -445,7 +496,7 @@ public class ServerPlayerActivity extends PlayerActivity {
             if (fullscreen && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER ||
                                code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN)) {
                 setFullscreen(false);
-                if (serverBtn != null) serverBtn.requestFocus();
+                focusCurrentServer();
                 return true;
             }
             if (!fullscreen && !popupOpen) scheduleHideControls();
@@ -455,7 +506,7 @@ public class ServerPlayerActivity extends PlayerActivity {
 
     private void showServerDialog() {
         if (servers.isEmpty()) {
-            Toast.makeText(this, "Se incarca lista de servere...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, serverSearchPending ? "Se caută servere..." : "Nu sunt servere disponibile.", Toast.LENGTH_SHORT).show();
             return;
         }
         CharSequence[] items = new CharSequence[servers.size() + 1];
@@ -493,17 +544,31 @@ public class ServerPlayerActivity extends PlayerActivity {
         refreshIndicators(true);
 
         if (target.direct) {
-            playDirect(target);
+            if (usingOriginalPlayer) {
+                // Terminăm activitatea veche pentru ca sarcina asincronă a
+                // playerului original să nu înlocuiască sursa aleasă manual.
+                Intent next = new Intent(this, ServerPlayerActivity.class);
+                next.putExtra("channel_name", channelName);
+                next.putExtra("channel_logo", channelLogo);
+                next.putExtra("channel_category", channelCategory);
+                next.putExtra("channel_url", baseUrl);
+                next.putExtra("selected_direct_url", target.url);
+                next.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                finish();
+                overridePendingTransition(0, 0);
+                super.startActivity(next);
+                overridePendingTransition(0, 0);
+            } else playDirect(target);
             return;
         }
 
         // Server de tip pagina tvron.me: repornim activitatea cu noul URL fara browser extern
         directHls.release();
         Intent next = new Intent(this, ServerPlayerActivity.class);
-        next.putExtra("name", channelName);
-        next.putExtra("logo", channelLogo);
-        next.putExtra("category", channelCategory);
-        next.putExtra("url", target.url);
+        next.putExtra("channel_name", channelName);
+        next.putExtra("channel_logo", channelLogo);
+        next.putExtra("channel_category", channelCategory);
+        next.putExtra("channel_url", target.url);
         next.putExtra("orig_url", baseUrl);
         next.putExtra("server_idx", which);
         next.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -598,9 +663,10 @@ public class ServerPlayerActivity extends PlayerActivity {
         }
         directHls.release();
         setPanelVisible(ID_LOADING_PANEL, false);
-        setPanelVisible(ID_ERROR_PANEL, true);
-        setFullscreen(false);
-        Toast.makeText(this, "Sursele directe nu răspund. Alege alt server din listă.", Toast.LENGTH_LONG).show();
+        setPanelVisible(ID_ERROR_PANEL, false);
+        Toast.makeText(this, "Sursele directe nu răspund. Încerc playerul original.", Toast.LENGTH_LONG).show();
+        startOriginalPlayer();
+        refreshIndicators(false);
     }
 
     private void cancelWatchdog() {

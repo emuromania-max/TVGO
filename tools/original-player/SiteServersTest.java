@@ -7,7 +7,7 @@ public class SiteServersTest {
     static void check(boolean ok, String what) {
         if (!ok) throw new AssertionError(what);
     }
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         String page = "<iframe src=\"https://tvron.me/embed_player.php?id=1256\"></iframe>";
         check("1256".equals(SiteServers.embedId(page)), "embed id");
         String sport = "<script>const serversData = [" +
@@ -28,6 +28,14 @@ public class SiteServersTest {
             "{\"nr\":1,\"file\":\"duplicate\"}]", "1").size() == 1, "deduplicare");
         check(SiteServers.parse("serversData=[{\"nr\":1,\"file\":\"x\"}]", "abc").isEmpty(),
             "id player invalid");
+        String catalogJson = new String(java.nio.file.Files.readAllBytes(
+            java.nio.file.Paths.get("app/src/main/assets/streams.json")), java.nio.charset.StandardCharsets.UTF_8);
+        java.util.Map<String, List<String>> catalog = DirectHls.parseCatalog(catalogJson);
+        String tvr1 = "https://tvron.me/ch-tvr-1-hd-live";
+        check(DirectHls.lookupUrls(catalog, tvr1).size() == 4, "TVR 1 has four catalog servers");
+        check(DirectHls.lookupUrls(catalog, tvr1 + "/").equals(DirectHls.lookupUrls(catalog, tvr1)), "trailing slash lookup");
+        check(DirectHls.lookupUrls(catalog, "https://mirror.test/ch-tvr-1-hd-live").size() == 4, "mirror slug lookup");
+        check(DirectHls.lookupUrls(catalog, "https://tvron.me/no-such-channel").isEmpty(), "unknown channel");
         check("https://www.voyo.ro".equals(DirectHls.headersForUrl("https://cdn.cra.cz/live.m3u8", null).get("Origin")), "voyo headers");
         check("https://rundle.tv/".equals(DirectHls.headersForUrl("https://rundle.tv/proxy5.php", null).get("Referer")), "rundle headers");
         check("https://tvron.me/channel".equals(DirectHls.headersForUrl("https://x.dokagents.site/live", "https://tvron.me/channel").get("Referer")), "page referer");

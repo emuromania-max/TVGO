@@ -40,8 +40,11 @@ public final class DirectHls {
 
     /** Returneaza lista de URL-uri directe cunoscute pentru canalul dat. */
     public static List<String> urlsFor(Context ctx, String channelUrl) {
+        return lookupUrls(loadCatalog(ctx), channelUrl);
+    }
+
+    static List<String> lookupUrls(Map<String, List<String>> map, String channelUrl) {
         if (channelUrl == null || channelUrl.isEmpty()) return Collections.emptyList();
-        Map<String, List<String>> map = loadCatalog(ctx);
         String key = stripSlash(channelUrl.trim());
         List<String> list = map.get(key);
         if (list == null) list = map.get(key + "/");
@@ -149,25 +152,31 @@ public final class DirectHls {
                     int n;
                     while ((n = br.read(buf)) > 0) sb.append(buf, 0, n);
                 }
-                org.json.JSONObject root = new org.json.JSONObject(sb.toString());
-                java.util.Iterator<String> keys = root.keys();
-                while (keys.hasNext()) {
-                    String k = keys.next();
-                    org.json.JSONArray arr = root.optJSONArray(k);
-                    if (arr == null || arr.length() == 0) continue;
-                    List<String> urls = new ArrayList<>(arr.length());
-                    for (int i = 0; i < arr.length(); i++) {
-                        String u = arr.optString(i, "").trim();
-                        if (!u.isEmpty()) urls.add(u);
-                    }
-                    if (!urls.isEmpty()) out.put(stripSlash(k), urls);
-                }
+                out.putAll(parseCatalog(sb.toString()));
             } catch (Throwable ignored) {
                 // Daca streams.json lipseste sau e corupt, continuam fara catalog.
             }
             catalog = out;
             return out;
         }
+    }
+
+    static Map<String, List<String>> parseCatalog(String json) throws Exception {
+        Map<String, List<String>> out = new HashMap<>();
+        org.json.JSONObject root = new org.json.JSONObject(json);
+        java.util.Iterator<String> keys = root.keys();
+        while (keys.hasNext()) {
+            String k = keys.next();
+            org.json.JSONArray arr = root.optJSONArray(k);
+            if (arr == null || arr.length() == 0) continue;
+            List<String> urls = new ArrayList<>(arr.length());
+            for (int i = 0; i < arr.length(); i++) {
+                String u = arr.optString(i, "").trim();
+                if (!u.isEmpty()) urls.add(u);
+            }
+            if (!urls.isEmpty()) out.put(stripSlash(k), urls);
+        }
+        return out;
     }
 
     /**
