@@ -636,3 +636,24 @@ server, cu starea scisă pe buton (`1. RULEAZĂ ▶`, `2. merge`, `3. picat`).
 
 Scriptul `tools/apply-fixes.py` reaplică toate aceste reparații dacă sandbox-ul se
 resetează, ca să nu se piardă din nou.
+
+## Actualizare catalog și redare (tvgov1++ 1++.3 / RoTvEm)
+
+Build-urile sunt în `dist/tvgov1++.apk`, `dist/RoTvEm-debug.apk` și
+`dist/TVRON-GO-TV-v1.11-extra-servers.apk`. Catalogul inclus conține 144 de
+canale și 299 de URL-uri, cu cel puțin un URL per canal. Prezența unui URL în
+catalog **nu garantează** disponibilitatea sau drepturile de redare: fluxurile
+se schimbă și trebuie verificate pe dispozitiv, în rețeaua utilizatorului.
+
+În RoTvEm, cu meniul ascuns, stânga/dreapta schimbă direct serverul; tastele
+Channel Up/Down schimbă serverul și când meniul este afișat. În varianta
+`tvgov1++`, selectorul și redarea extind playerul original. Clona v1.11 nu
+include această extensie de player; modifică catalogul și patch-ează codul
+original care lansa browserul. Aceste actualizări înlocuiesc descrierile mai
+vechi de mai sus referitoare la conținutul APK-urilor și la comenzi.
+
+Pentru reconstrucție rulați `tools/build-tvgov1++.sh`, `tools/build-final.sh` și
+`tools/build-clone.sh`; pentru testele offline rulați
+`tools/original-player/test.sh`, `tools/selftest/run.sh` și
+`python3 tools/test-tvgov1++.py`. Testele verifică structura, semnăturile DEX,
+logica și proxy-ul local, dar nu înlocuiesc testarea redării pe Android TV.

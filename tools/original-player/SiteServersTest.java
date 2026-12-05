@@ -28,6 +28,23 @@ public class SiteServersTest {
             "{\"nr\":1,\"file\":\"duplicate\"}]", "1").size() == 1, "deduplicare");
         check(SiteServers.parse("serversData=[{\"nr\":1,\"file\":\"x\"}]", "abc").isEmpty(),
             "id player invalid");
-        System.out.println("OK: descoperire site 2/4 servere, numere pastrate, codificare player.php");
+        check("https://www.voyo.ro".equals(DirectHls.headersForUrl("https://cdn.cra.cz/live.m3u8", null).get("Origin")), "voyo headers");
+        check("https://rundle.tv/".equals(DirectHls.headersForUrl("https://rundle.tv/proxy5.php", null).get("Referer")), "rundle headers");
+        check("https://tvron.me/channel".equals(DirectHls.headersForUrl("https://x.dokagents.site/live", "https://tvron.me/channel").get("Referer")), "page referer");
+        check(DirectHls.headersForUrl(null, null).containsKey("User-Agent"), "default user agent");
+        check(!DirectHls.isProgressiveStream("https://example.org/live.M3U8?x=1"), "HLS");
+        check(!DirectHls.isProgressiveStream("https://rundle.tv/proxy5.php?id=x"), "proxy HLS");
+        check(DirectHls.isProgressiveStream("http://example.org/channel?token=x"), "progressive");
+        check(!DirectHls.isProgressiveStream(null), "null stream");
+        LocalHlsProxy proxy = LocalHlsProxy.get();
+        check(proxy.start() > 0, "proxy starts");
+        String rewritten = new String(proxy.rewritePlaylist(
+            "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXT-X-KEY:METHOD=AES-128,URI=\"../key.bin\"\nsegment.ts\n#EXT-X-ENDLIST\n",
+            java.util.Collections.emptyMap(), "https://example.org/live/list.m3u8"), java.nio.charset.StandardCharsets.UTF_8);
+        check(!rewritten.contains("#EXT-X-ENDLIST") && !rewritten.contains("#EXT-X-PLAYLIST-TYPE:VOD"), "live playlist");
+        check(rewritten.contains("/key?u=https%3A%2F%2Fexample.org%2Fkey.bin"), "relative key proxied");
+        check(rewritten.contains("/seg.ts?u=https%3A%2F%2Fexample.org%2Flive%2Fsegment.ts"), "segment proxied");
+        check("http://cdn.example.org/a".equals(LocalHlsProxy.resolveUrl("//cdn.example.org/a", "http://example.org/live.m3u8")), "protocol-relative URL");
+        System.out.println("OK: SiteServers, DirectHls headers/types, LocalHlsProxy playlist rewriting");
     }
 }

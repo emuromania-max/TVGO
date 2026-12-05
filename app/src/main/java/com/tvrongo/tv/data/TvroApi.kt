@@ -82,16 +82,17 @@ open class TvroApi {
         val started = System.currentTimeMillis()
         var connection: HttpURLConnection? = null
         return try {
-            connection = open(url, headers)
-            connection.setRequestProperty("Range", "bytes=0-4095")
-            connection.connectTimeout = PROBE_TIMEOUT_MS
-            connection.readTimeout = PROBE_TIMEOUT_MS
+            connection = open(url, headers, PROBE_TIMEOUT_MS, PROBE_TIMEOUT_MS)
             val code = connection.responseCode
             val contentType = connection.contentType
-            val ok = code in 200..299 && looksLikeStream(contentType, url)
-            // Golim câteva octeți ca să fim siguri că serverul chiar servește date.
-            if (ok) drain(connection.inputStream)
-            Probe(code = code, contentType = contentType, ok = ok)
+            val sample = if (code in 200..299) drainSample(connection.inputStream) else ByteArray(0)
+            val ok = code in 200..299 && looksLikeStream(contentType, url, sample)
+            Probe(
+                code = code,
+                contentType = contentType,
+                ok = ok,
+                elapsedMs = System.currentTimeMillis() - started,
+            )
         } catch (error: Exception) {
             Probe(
                 code = -1,
@@ -143,24 +144,25 @@ open class TvroApi {
         return out.toString()
     }
 
-    private fun drain(stream: java.io.InputStream?) {
-        if (stream == null) return
-        val buffer = ByteArray(2048)
-        var total = 0
+    private fun drainSample(stream: java.io.InputStream?): ByteArray {
+        if (stream == null) return ByteArray(0)
+        val out = java.io.ByteArrayOutputStream(1024)
+        val buffer = ByteArray(1024)
         try {
-            while (total < 8192) {
+            while (out.size() < 2048) {
                 val read = stream.read(buffer)
                 if (read <= 0) break
-                total += read
+                out.write(buffer, 0, read)
             }
         } catch (_: Exception) {
-            // Un flux tăiat brusc după primele octeți este acceptabil la testare.
+            // Un flux tăiat brusc după primii octeți este acceptabil la testare.
         } finally {
             try {
                 stream.close()
             } catch (_: Exception) {
             }
         }
+        return out.toByteArray()
     }
 
     private fun charsetOf(contentType: String?): Charset {
@@ -172,7 +174,12 @@ open class TvroApi {
         return Charsets.UTF_8
     }
 
-    private fun looksLikeStream(contentType: String?, url: String): Boolean {
+    private fun looksLikeStream(contentType: String?, url: String, sample: ByteArray = ByteArray(0)): Boolean {
+        if (sample.size >= 7) {
+            val head = String(sample, 0, sample.size.coerceAtMost(64), Charsets.UTF_8).trimStart()
+            if (head.startsWith("#EXTM3U")) return true
+            if (sample[0] == 0x47.toByte()) return true // MPEG-TS sync byte 0x47
+        }
         val type = contentType?.lowercase().orEmpty()
         val isPlaylist = type.contains("mpegurl") || type.contains("m3u") || type.contains("x-mpegurl")
         val isVideo = type.startsWith("video/") || type.contains("octet-stream") || type.contains("mp2t")

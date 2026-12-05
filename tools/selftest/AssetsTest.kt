@@ -21,7 +21,7 @@ fun main() {
 
     println("== Catalog din assets ==")
     val channels = assets.channels()
-    check("128 canale încărcate", channels.isNotEmpty(), "obținut=${channels.size}")
+    check("cel puțin 128 canale încărcate", channels.size >= 128, "obținut=${channels.size}")
     println("     (${channels.size} canale)")
 
     val categories = assets.categories()
@@ -39,11 +39,16 @@ fun main() {
     check("intrări de flux", streams.isNotEmpty(), "obținut=${streams.size}")
     val totalLinks = streams.values.sumOf { it.size }
     println("     (${streams.size} pagini, $totalLinks link-uri)")
-    check("toate link-urile sunt https", streams.values.flatten().all { it.startsWith("https://") })
+    check("toate link-urile sunt http(s)", streams.values.flatten().all {
+        it.startsWith("https://") || it.startsWith("http://")
+    })
+    check("zero link-uri akamed.site moarte", streams.values.flatten().none {
+        it.contains("akamed.site")
+    })
 
     val withKnown = channels.count { assets.directStreams(it.pageUrl).isNotEmpty() }
-    check("cel puțin jumătate din canale au flux cunoscut",
-        withKnown >= channels.size / 2, "$withKnown / ${channels.size}")
+    check("100% din canale au cel puțin un URL direct în catalog (offline)",
+        withKnown == channels.size, "$withKnown / ${channels.size}")
 
     println("== Depozit / resolver (offline) ==")
     val repository = ChannelRepository(TvroApi(), assets, TvronParser())

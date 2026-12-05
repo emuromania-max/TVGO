@@ -5,9 +5,9 @@ Asamblează APK-ul final pornind de la APK-ul original TVRON GO v1.7.
 Structura rezultatului:
   AndroidManifest.xml   -> manifestul RoTvEm (patchat, vezi patch-manifest-roTvEm.py)
   classes.dex           -> dex-ul RoTvEm (interfața + proxy-ul de fluxuri)
-  classes2..8.dex       -> dex-urile originale, nemodificate, byte cu byte
+  classes2..8.dex       -> dex-urile originale; classes6.dex este patchat și devine classes7.dex
   resources.arsc        -> tabela de resurse a originalului, nemodificată
-  res/, assets/         -> resursele și assets-urile originalului, nemodificate
+  res/, assets/         -> resursele originale și catalogul local actualizat
 
 Păstrând dex-urile și tabela de resurse originale, aplicația finală conține
 aceleași biblioteci (ExoPlayer/Media3, Room, WorkManager, Coil, OkHttp,
@@ -193,17 +193,39 @@ def main():
     with open(args.manifest, 'rb') as handle:
         entries.append(('AndroidManifest.xml', handle.read(), False))
 
-    # 4. Dex-ul RoTvEm devine classes.dex, apoi cele originale.
+    # 4. Dex-ul RoTvEm devine classes.dex, apoi cele originale (cu classes6.dex curățat de ACTION_VIEW).
+    import importlib.util as _ilu
+    _sp = _ilu.spec_from_file_location('patch_player', os.path.join(os.path.dirname(__file__), 'patch-original-player.py'))
+    _pp = _ilu.module_from_spec(_sp)
+    _sp.loader.exec_module(_pp)
     with open(args.mine_dex, 'rb') as handle:
         entries.append(('classes.dex', handle.read(), False))
     for old, new in renamed.items():
-        entries.append((new, original.read(old), False))
+        raw_dex = original.read(old)
+        if old == 'classes6.dex':
+            raw_dex = _pp.patch_player_class(raw_dex)
+        entries.append((new, raw_dex, False))
 
-    # 5. Resursele, tabela de resurse și assets-urile originalului.
-    print('    resurse + assets păstrate din original: %d intrări' % len(keep))
+    # 5. Resursele, tabela de resurse și assets-urile (cu streams.json & channels_fallback.json actualizate).
+    repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+    fresh_assets = {
+        'assets/streams.json': os.path.join(repo_root, 'app/src/main/assets/streams.json'),
+        'assets/channels_fallback.json': os.path.join(repo_root, 'app/src/main/assets/channels_fallback.json'),
+    }
+    print('    resurse + assets păstrate din original: %d intrări (cu catalog actualizat)' % len(keep))
+    seen_fresh = set()
     for name in keep:
         info = original.getinfo(name)
-        entries.append((name, original.read(name), info.compress_type == zipfile.ZIP_STORED))
+        if name in fresh_assets and os.path.isfile(fresh_assets[name]):
+            with open(fresh_assets[name], 'rb') as fh:
+                entries.append((name, fh.read(), False))
+            seen_fresh.add(name)
+        else:
+            entries.append((name, original.read(name), info.compress_type == zipfile.ZIP_STORED))
+    for name, fpath in fresh_assets.items():
+        if name not in seen_fresh and os.path.isfile(fpath):
+            with open(fpath, 'rb') as fh:
+                entries.append((name, fh.read(), False))
 
     # 6. Banner-ul, în locul resursei pe care am înlocuit-o.
     if banner is not None:

@@ -100,6 +100,8 @@ fun main() {
         val (code, playlist) = get(playlistUrl)
         check("playlist raspunde 200", code == 200, "cod=$code")
         check("playlistul are segmente", playlist.contains("seg1") || playlist.contains("seg2"))
+        check("proxy-ul elimina #EXT-X-ENDLIST din fluxurile live",
+            !playlist.contains("#EXT-X-ENDLIST"), playlist)
         println(playlist)
 
         // Toate adresele de segment trebuie sa treaca prin proxy.

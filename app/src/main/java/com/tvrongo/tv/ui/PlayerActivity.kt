@@ -280,6 +280,12 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         if (!destroyed) controlsView.visibility = View.GONE
     }
 
+    private val prepareWatchdog = Runnable {
+        if (!destroyed && pendingStart) {
+            onPlaybackFailure("Timeout conectare server ${candidateIndex + 1}")
+        }
+    }
+
     private fun setStatus(text: String) {
         statusView.text = text
     }
@@ -325,6 +331,40 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
         val current = channel ?: return
         spinner.visibility = View.VISIBLE
         setStatus(Strings.RESOLVING_STREAM)
+
+        // Pornire INSTANTANEE pe fluxurile directe incluse în aplicație (fără așteptare de rețea!)
+        val instant = app.resolver.instantCandidates(current)
+        if (instant.isNotEmpty()) {
+            candidates = instant.map { it.candidate }
+            candidateIndex = 0
+            rebuildServerBar()
+            markCurrentServer()
+            startPlayback(candidates[0])
+
+            // În fundal verificăm starea tuturor serverelor și căutăm servere suplimentare pe site
+            Bg.compute(
+                task = { app.resolver.resolve(current) },
+                onResult = { resolution ->
+                    if (destroyed) return@compute
+                    val activeUrl = candidates.getOrNull(candidateIndex)?.url
+                    if (resolution.candidates.size > candidates.size) {
+                        val existingUrls = candidates.map { it.url }.toSet()
+                        val extra = resolution.candidates.map { it.candidate }
+                            .filter { it.url !in existingUrls }
+                        if (extra.isNotEmpty()) {
+                            candidates = candidates + extra
+                            val newIdx = candidates.indexOfFirst { it.url == activeUrl }
+                            if (newIdx >= 0) candidateIndex = newIdx
+                            rebuildServerBar()
+                            markCurrentServer()
+                        }
+                    }
+                    applyProbeResults(resolution)
+                },
+            )
+            return
+        }
+
         Bg.compute(
             task = { app.resolver.resolve(current) },
             onResult = { resolution ->
@@ -526,11 +566,14 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
     }
 
     private fun startPlayback(candidate: StreamCandidate) {
+        hideHandler.removeCallbacks(prepareWatchdog)
         pendingStart = true
+        hideHandler.postDelayed(prepareWatchdog, 11_000L)
         spinner.visibility = View.VISIBLE
         setStatus(Strings.tryingServer(candidateIndex + 1, candidates.size))
         showOverlay()
         releasePlayer()
+        pendingStart = true
         try {
             player = MediaPlayer().apply {
                 setAudioAttributes(
@@ -555,6 +598,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
 
     private fun onPlaybackFailure(reason: String) {
         if (destroyed) return
+        hideHandler.removeCallbacks(prepareWatchdog)
         markServerFailed()
         val next = candidateIndex + 1
         if (next < candidates.size) {
@@ -574,9 +618,12 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
             resolveStreams()
             return
         }
-        candidateIndex = (candidateIndex + 1) % candidates.size
-        startPlayback(candidates[candidateIndex])
-        announceServer()
+        playServer((candidateIndex + 1) % candidates.size)
+    }
+
+    private fun switchServerBy(step: Int) {
+        if (candidates.isEmpty()) return
+        playServer((candidateIndex + step + candidates.size) % candidates.size)
     }
 
     /**
@@ -606,6 +653,7 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
 
     override fun onPrepared(mp: MediaPlayer) {
         if (destroyed) return
+        hideHandler.removeCallbacks(prepareWatchdog)
         spinner.visibility = View.GONE
         markServerWorking()
         mp.start()
@@ -665,6 +713,19 @@ class PlayerActivity : Activity(), SurfaceHolder.Callback, MediaPlayer.OnPrepare
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) {
+            // Când meniul e ascuns, săgețile schimbă imediat sursa; tastele
+            // CHANNEL funcționează și când meniul este afișat.
+            val step = when (event.keyCode) {
+                KeyEvent.KEYCODE_CHANNEL_UP -> 1
+                KeyEvent.KEYCODE_CHANNEL_DOWN -> -1
+                KeyEvent.KEYCODE_DPAD_RIGHT -> if (controlsView.visibility != View.VISIBLE) 1 else 0
+                KeyEvent.KEYCODE_DPAD_LEFT -> if (controlsView.visibility != View.VISIBLE) -1 else 0
+                else -> 0
+            }
+            if (step != 0 && candidates.isNotEmpty()) {
+                if (event.repeatCount == 0) switchServerBy(step)
+                return true
+            }
             // Navigare pe bara de servere de sub video.
             // Bara de servere e mereu sus: SUS duce focusul pe ea de oriunde.
             if (serverBarHost.visibility == View.VISIBLE &&

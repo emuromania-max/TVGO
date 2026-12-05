@@ -5,35 +5,25 @@ import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.URL
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Proxy HTTP local care adaugă headerele cerute de serverele de flux.
- *
- * ## De ce e nevoie
- *
- * `MediaPlayer` din framework trimite headerele personalizate (Referer,
- * User-Agent, X-Device-Referer) **doar la prima cerere**. Când playlist-ul
- * redirecționează, când segmentele stau pe alt host sau când playlist-ul live
- * este reîncărcat, cererile pleacă fără headere — iar serverele de flux ale
- * site-ilor românești răspund 403. ExoPlayer (Media3), folosit de aplicația
- * originală, reface cererea cu headerele de fiecare dată; de acolo și
- * diferența de comportament.
- *
- * Proxy-ul nostru stă pe `127.0.0.1`, ia cererile lui `MediaPlayer`, reface
- * cererea către serverul real **cu headerele corecte**, și înlocuiește în
- * playlist adresele segmentelor cu adrese care trec tot prin proxy. Rezultatul:
- * `MediaPlayer` se comportă ca și cum ar fi ExoPlayer.
- *
- * ```
- * MediaPlayer ──► 127.0.0.1:PORT/x?u=…&h=… ──► serverul real (cu headere)
- * ```
+ * Proxy HTTP local care:
+ *  1) adaugă headerele cerute de serverele de flux (Origin, Referer, User-Agent)
+ *     la FIECARE cerere (inclusiv segmentele .ts și redirecturile cross-host);
+ *  2) elimină `#EXT-X-ENDLIST` și `#EXT-X-PLAYLIST-TYPE:VOD` din fluxurile live
+ *     care le includ din greșeală (ex. `rundle.tv/proxy5.php` `*-got.htm`), ca
+ *     `MediaPlayer` să nu oprească redarea după 3 segmente;
+ *  3) face streaming în timp real pentru fluxuri MPEG-TS progresive continue
+ *     (ex. `http://89.44.231.73:7000/primatv`) fără a bloca în memorie.
  */
 class StreamProxy : Closeable {
 
@@ -73,10 +63,13 @@ class StreamProxy : Closeable {
      * [headers] aplicate la fiecare cerere către serverul real.
      */
     fun proxyUrl(url: String, headers: Map<String, String>): String {
-        val encodedHeaders = headers.entries.joinToString("&") { (key, value) ->
-            "${URLEncoder.encode(key, "UTF-8")}=${URLEncoder.encode(value, "UTF-8")}"
+        val encodedHeaders = encodeHeaders(headers)
+        val path = if (url.lowercase().contains(".m3u8") || url.lowercase().contains("rundle.tv/proxy5.php")) {
+            "/live.m3u8"
+        } else {
+            "/x"
         }
-        return "http://127.0.0.1:$port/x?u=${URLEncoder.encode(url, "UTF-8")}" +
+        return "http://127.0.0.1:$port$path?u=${URLEncoder.encode(url, "UTF-8")}" +
             "&h=${URLEncoder.encode(encodedHeaders, "UTF-8")}"
     }
 
@@ -112,7 +105,7 @@ class StreamProxy : Closeable {
         val method = parts[0].uppercase()
         val target = parts[1]
 
-        // Citim headerele până la linia goală (le ignorăm, dar trebuie consumate).
+        // Citim headerele până la linia goală.
         while (true) {
             val line = readLine(input) ?: break
             if (line.isEmpty()) break
@@ -132,51 +125,110 @@ class StreamProxy : Closeable {
             ?.toMap()
             .orEmpty()
 
-        val body = fetch(upstream, headers)
-        if (body == null) {
-            respond(output, 502, "text/plain", "upstream indisponibil".toByteArray(), method)
-            return
-        }
+        var connection: HttpURLConnection? = null
+        try {
+            connection = openWithRedirects(upstream, headers)
+            if (connection == null) {
+                respond(output, 502, "text/plain", "upstream indisponibil".toByteArray(), method)
+                return
+            }
+            val finalUrl = connection.url?.toString() ?: upstream
+            val contentType = connection.contentType ?: "application/octet-stream"
+            val contentLen = connection.contentLengthLong
 
-        val isPlaylist = looksLikePlaylist(upstream, body.contentType)
-        val payload = if (isPlaylist) {
-            rewritePlaylist(String(body.bytes, Charsets.UTF_8), headers, upstream)
-        } else {
-            body.bytes
+            // Citim primii octeți pentru a detecta sigur dacă răspunsul este un playlist #EXTM3U
+            // (de ex. rundle.tv/proxy5.php nu se termină în .m3u8 în URL).
+            val upstreamStream = connection.inputStream
+            val peek = ByteArray(256)
+            var peekLen = 0
+            while (peekLen < peek.size) {
+                val r = upstreamStream.read(peek, peekLen, peek.size - peekLen)
+                if (r <= 0) break
+                peekLen += r
+            }
+
+            val isPlaylist = looksLikePlaylist(finalUrl, contentType, peek, peekLen)
+            if (isPlaylist) {
+                val rest = upstreamStream.use { it.readBytes() }
+                val all = ByteArray(peekLen + rest.size)
+                System.arraycopy(peek, 0, all, 0, peekLen)
+                System.arraycopy(rest, 0, all, peekLen, rest.size)
+                val rewritten = rewritePlaylist(String(all, Charsets.UTF_8), headers, finalUrl)
+                respond(output, 200, "application/vnd.apple.mpegurl", rewritten, method)
+            } else if (contentLen > 0 && contentLen <= MAX_SEGMENT_BUFFER_BYTES) {
+                // Segment .ts cu lungime cunoscută
+                val rest = upstreamStream.use { it.readBytes() }
+                val all = ByteArray(peekLen + rest.size)
+                System.arraycopy(peek, 0, all, 0, peekLen)
+                System.arraycopy(rest, 0, all, peekLen, rest.size)
+                respond(output, 200, contentType, all, method)
+            } else {
+                // Flux continuu (ex. MPEG-TS direct fără Content-Length sau segment mare):
+                // transmitem în timp real fără a aștepta EOF!
+                val head = buildString {
+                    append("HTTP/1.1 200 OK\r\n")
+                    append("Content-Type: ").append(contentType).append("\r\n")
+                    append("Connection: close\r\n\r\n")
+                }
+                output.write(head.toByteArray(Charsets.UTF_8))
+                if (method != "HEAD") {
+                    if (peekLen > 0) output.write(peek, 0, peekLen)
+                    output.flush()
+                    val buf = ByteArray(16 * 1024)
+                    upstreamStream.use { ins ->
+                        while (running.get()) {
+                            val n = ins.read(buf)
+                            if (n <= 0) break
+                            output.write(buf, 0, n)
+                            output.flush()
+                        }
+                    }
+                }
+            }
+        } catch (_: IOException) {
+            // Conexiunea închisă de player la schimbarea canalului/serverului este normală.
+        } finally {
+            connection?.disconnect()
         }
-        val contentType = if (isPlaylist) "application/vnd.apple.mpegurl" else body.contentType
-        respond(output, 200, contentType, payload, method)
     }
 
     // ------------------------------------------------------------- client
 
-    private data class Upstream(val bytes: ByteArray, val contentType: String)
-
-    private fun fetch(url: String, headers: Map<String, String>): Upstream? {
-        return try {
-            val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-            connection.connectTimeout = CONNECT_TIMEOUT_MS
-            connection.readTimeout = READ_TIMEOUT_MS
-            connection.instanceFollowRedirects = true
-            connection.setRequestProperty("User-Agent", headers["User-Agent"] ?: TvroApi.USER_AGENT)
-            headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }
-            if (connection.responseCode !in 200..299) {
-                connection.disconnect()
+    /**
+     * Urmărește manual și redirecturile HTTP<->HTTPS (pe care `HttpURLConnection`
+     * standard nu le urmărește automat), păstrând toate headerele la fiecare salt.
+     */
+    private fun openWithRedirects(url: String, headers: Map<String, String>): HttpURLConnection? {
+        var current = url
+        repeat(6) {
+            val conn = URL(current).openConnection() as HttpURLConnection
+            conn.connectTimeout = CONNECT_TIMEOUT_MS
+            conn.readTimeout = READ_TIMEOUT_MS
+            conn.instanceFollowRedirects = false
+            conn.useCaches = false
+            conn.setRequestProperty("User-Agent", headers["User-Agent"] ?: TvroApi.USER_AGENT)
+            headers.forEach { (key, value) -> conn.setRequestProperty(key, value) }
+            val code = conn.responseCode
+            if (code in 300..399) {
+                val loc = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (loc.isNullOrBlank()) return null
+                current = resolveUrl(loc, current)
+            } else if (code in 200..299) {
+                return conn
+            } else {
+                conn.disconnect()
                 return null
             }
-            val bytes = connection.inputStream.use { it.readBytes() }
-            val contentType = connection.contentType ?: "application/octet-stream"
-            connection.disconnect()
-            Upstream(bytes, contentType)
-        } catch (_: IOException) {
-            null
         }
+        return null
     }
 
     /**
-     * Rescrie playlist-ul: fiecare adresă de segment (relativă sau absolută)
-     * devine o adresă care trece prin proxy, ca și segmentele să poarte
-     * headerele corecte.
+     * Rescrie playlist-ul:
+     *  - elimină `#EXT-X-ENDLIST` și `#EXT-X-PLAYLIST-TYPE:VOD` pentru ca
+     *    fluxurile live să nu se oprească după câteva secunde;
+     *  - trece fiecare adresă de segment sau sub-playlist prin proxy.
      */
     private fun rewritePlaylist(
         playlist: String,
@@ -184,20 +236,29 @@ class StreamProxy : Closeable {
         playlistUrl: String,
     ): ByteArray {
         val base = proxyBase()
+        val encHeaders = URLEncoder.encode(encodeHeaders(headers), "UTF-8")
         val out = StringBuilder(playlist.length + 512)
         playlist.lineSequence().forEach { line ->
             val trimmed = line.trim()
             when {
+                trimmed.equals("#EXT-X-ENDLIST", ignoreCase = true) -> {
+                    // Ignorăm ENDLIST pe streamurile live TV.
+                    return@forEach
+                }
+
+                trimmed.startsWith("#EXT-X-PLAYLIST-TYPE:VOD", ignoreCase = true) -> {
+                    return@forEach
+                }
+
                 trimmed.isEmpty() || trimmed.startsWith("#") -> {
-                    // Atributele URI din tag-uri (EXT-X-KEY, EXT-X-MAP) trec și ele prin proxy.
-                    out.append(rewriteUriAttributes(trimmed, headers, playlistUrl))
+                    out.append(rewriteUriAttributes(trimmed, encHeaders, playlistUrl))
                 }
 
                 else -> {
                     val absolute = resolveUrl(trimmed, playlistUrl)
+                    val path = if (absolute.lowercase().contains(".m3u8")) "/sub.m3u8" else "/x"
                     out.append(
-                        "$base/x?u=${URLEncoder.encode(absolute, "UTF-8")}" +
-                            "&h=${URLEncoder.encode(encodeHeaders(headers), "UTF-8")}",
+                        "$base$path?u=${URLEncoder.encode(absolute, "UTF-8")}&h=$encHeaders",
                     )
                 }
             }
@@ -208,7 +269,7 @@ class StreamProxy : Closeable {
 
     private fun rewriteUriAttributes(
         line: String,
-        headers: Map<String, String>,
+        encodedHeaders: String,
         playlistUrl: String,
     ): String {
         val regex = Regex("""URI="([^"]+)"""")
@@ -219,7 +280,6 @@ class StreamProxy : Closeable {
             }
             val absolute = resolveUrl(value, playlistUrl)
             val encoded = URLEncoder.encode(absolute, "UTF-8")
-            val encodedHeaders = URLEncoder.encode(encodeHeaders(headers), "UTF-8")
             """URI="http://127.0.0.1:$port/x?u=$encoded&h=$encodedHeaders""""
         }
     }
@@ -233,19 +293,19 @@ class StreamProxy : Closeable {
 
     /**
      * Rezolvă o adresă din playlist (relativă sau absolută) față de adresa
-     * playlist-ului însuși, ca la orice URL din HTTP.
+     * playlist-ului însuși, ținând cont și de eventualii parametri `?query`.
      */
     private fun resolveUrl(candidate: String, playlistUrl: String): String {
         if (candidate.startsWith("http://", true) || candidate.startsWith("https://", true)) {
             return candidate
         }
         if (candidate.startsWith("//")) return "https:$candidate"
-        // Directorul playlist-ului: tot ce e înaintea ultimului '/'.
-        val directory = playlistUrl.substringBeforeLast('/', "")
+        val cleanBase = playlistUrl.substringBefore('?')
+        val directory = cleanBase.substringBeforeLast('/', "")
         return when {
             candidate.startsWith("/") -> {
-                val schemeAndHost = playlistUrl.substringBefore("://", "") +
-                    "://" + playlistUrl.substringAfter("://").substringBefore('/')
+                val schemeAndHost = cleanBase.substringBefore("://", "") +
+                    "://" + cleanBase.substringAfter("://").substringBefore('/')
                 schemeAndHost + candidate
             }
 
@@ -254,7 +314,16 @@ class StreamProxy : Closeable {
         }
     }
 
-    private fun looksLikePlaylist(url: String, contentType: String?): Boolean {
+    private fun looksLikePlaylist(
+        url: String,
+        contentType: String?,
+        peek: ByteArray,
+        peekLen: Int,
+    ): Boolean {
+        if (peekLen >= 7) {
+            val head = String(peek, 0, peekLen.coerceAtMost(64), Charsets.UTF_8).trimStart()
+            if (head.startsWith("#EXTM3U")) return true
+        }
         if (url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)) return true
         val type = contentType?.lowercase().orEmpty()
         return type.contains("mpegurl") || type.contains("x-mpegurl") || type.contains("m3u")
@@ -319,8 +388,9 @@ class StreamProxy : Closeable {
 
     private companion object {
         const val CONNECT_TIMEOUT_MS = 8_000
-        const val READ_TIMEOUT_MS = 12_000
+        const val READ_TIMEOUT_MS = 14_000
         const val CLIENT_TIMEOUT_MS = 15_000
+        const val MAX_SEGMENT_BUFFER_BYTES = 16L * 1024L * 1024L
         const val LINE_FEED = 10
         const val CARRIAGE_RETURN = 13
     }

@@ -59,7 +59,13 @@ class WebFallbackActivity : Activity() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
                     request: WebResourceRequest?,
-                ): Boolean = false
+                ): Boolean {
+                    val target = request?.url?.toString().orEmpty()
+                    if (target.startsWith("http://", true) || target.startsWith("https://", true)) {
+                        return false // Încărcăm în WebView, nu deschidem NICIODATĂ browser extern
+                    }
+                    return true // Blocăm scheme externe (intent://, market://, etc.)
+                }
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
