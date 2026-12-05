@@ -1,0 +1,589 @@
+{
+  "https://tvron.me/ch-tvr-1-hd-live": [
+    "https://tvr-1.lg.mncdn.com/tvr1/smil:tvr1.smil/playlist.m3u8",
+    "https://tvr-1.lg.mncdn.com/tvr1/smil:tvr1.smil/chunklist_b5160000.m3u8",
+    "https://hls01ns.antenaplay.ro/hls/tvr-1-hd/index.m3u8",
+    "http://91.235.165.117:8001/play/a02l/index.m3u8"
+  ],
+  "https://tvron.me/antena-1-hd": [
+    "http://91.235.165.117:8002/play/a066/index.m3u8",
+    "https://dokagents.site/live/antena12/mono.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_aws4_sdi01/live2_aws4_sdi01_5000k.m3u8",
+    "http://91.235.165.117:8002/play/a06v/index.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_sdi06/live2_sdi06.m3u8"
+  ],
+  "https://tvron.me/pro-tv-hd-live": [
+    "http://91.235.165.117:8001/play/a08s/index.m3u8",
+    "https://dokagents.site/live/2pro/mono.m3u8",
+    "https://dokagents.site/live/protv/mono.m3u8",
+    "https://vid.hls.protv.ro/protvhdn/protvhd_high/index.m3u8?1",
+    "http://91.235.165.117:8001/play/a04v/index.m3u8",
+    "https://stream.protv.md/live/sursa-1/index.m3u8"
+  ],
+  "https://tvron.me/cha-canald-gratis": [
+    "https://stream1.kanald.ro/iphone/knd-live.m3u8",
+    "http://91.235.165.117:8002/play/a06w/index.m3u8",
+    "https://dokagents.site/live/kanald/mono.m3u8"
+  ],
+  "https://tvron.me/ch-prima-tv-hd-live": [
+    "http://91.235.165.117:8001/play/a023/index.m3u8",
+    "https://dokagents.site/live/primatv/mono.m3u8",
+    "http://89.44.231.73:7000/primatv"
+  ],
+  "https://tvron.me/ch-national-tv-e-live": [
+    "https://hls01ns.antenaplay.ro/hls/national-tv-sd/index.m3u8",
+    "http://91.235.165.117:8001/play/a01z/index.m3u8",
+    "https://dokagents.site/live/nationaltv/mono.m3u8",
+    "http://91.235.165.117:8002/play/a098/index.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-2-hd-live": [
+    "https://tvr-2.lg.mncdn.com/tvr2/smil:tvr2.smil/playlist.m3u8",
+    "https://tvr-2.lg.mncdn.com/tvr2/smil:tvr2.smil/chunklist_b5160000.m3u8",
+    "https://hls02ns.antenaplay.ro/hls/tvr-2-hd/index.m3u8",
+    "http://91.235.165.117:8001/play/a02m/index.m3u8"
+  ],
+  "https://tvron.me/pro-cinema-live": [
+    "http://91.235.165.117:8001/play/a025/index.m3u8",
+    "https://dokagents.site/live/procinema/mono.m3u8"
+  ],
+  "https://tvron.me/ch-happy-channel-live": [
+    "http://91.235.165.117:8002/play/a08j/index.m3u8",
+    "https://dokagents.site/live/happy/mono.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_aws4_sdi12/live2_aws4_sdi12_5000k.m3u8"
+  ],
+  "https://tvron.me/acasa-tv-live": [
+    "http://91.235.165.117:8002/play/a024/index.m3u8",
+    "https://dokagents.site/live/acasatv/mono.m3u8"
+  ],
+  "https://tvron.me/ch-acasa-gold-live": [
+    "http://91.235.165.117:8002/play/a026/index.m3u8"
+  ],
+  "https://tvron.me/kanal-d2-hd-live": [
+    "https://stream2.kanald.ro/iphone/knd2-live.m3u8",
+    "http://91.235.165.117:8002/play/a08a/index.m3u8"
+  ],
+  "https://tvron.me/ch-national-24-plus": [
+    "https://hls01ns.antenaplay.ro/hls/n24-plus-sd/index.m3u8",
+    "http://91.235.165.117:8001/play/a090/index.m3u8"
+  ],
+  "https://tvron.me/antena-stars-hd-live": [
+    "http://91.235.165.117:8002/play/a08b/index.m3u8",
+    "https://dokagents.site/live/antenastars/mono.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_aws4_sdi10/live2_aws4_sdi10_5000k.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-3-live": [
+    "https://tvr-3.lg.mncdn.com/tvr3/smil:tvr3.smil/playlist.m3u8",
+    "https://tvr-3.lg.mncdn.com/tvr3/smil:tvr3.smil/chunklist_b5160000.m3u8",
+    "https://hls01ns.antenaplay.ro/hls/tvr-3-sd/index.m3u8",
+    "http://91.235.165.117:8001/play/a02n/index.m3u8"
+  ],
+  "https://tvron.me/ch-comedy-play-live": [
+    "https://stream1.antenaplay.ro/live/ComedyPlay/playlist.m3u8",
+    "https://stream1.antenaplay.ro/live/ComedyPlay/chunklist.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_fast/ch2/stream.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_fast/ch7/stream.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-international-live": [
+    "https://tvr-international.lg.mncdn.com/tvrinternational/smil:tvrinternational.smil/playlist.m3u8",
+    "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/tvr_international/live.livx/playlist.m3u8"
+  ],
+  "https://tvron.me/mireasa-tv": [
+    "https://stream1.antenaplay.ro/live/MireasaExtra/playlist.m3u8",
+    "https://stream1.antenaplay.ro/live/MireasaExtra/chunklist.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_mireasaunu/live2_mireasaunu.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_mireasadoi/live2_mireasadoi.m3u8"
+  ],
+  "https://tvron.me/ch-arges-tv-live": [
+    "https://btutzctahuf0wjoq.cdn.streamingserver.io/hls/yjvam8hlp2g3u08z02tv0yz66rq3cy.m3u8"
+  ],
+  "https://tvron.me/ch-catine-ro-live": [
+    "https://stream1.antenaplay.ro/live/AntenaMonden/playlist.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_fast/ch4/stream.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_fast/ch6/stream.m3u8"
+  ],
+  "https://tvron.me/ch-ro-tv-valencia-live": [
+    "https://rotv.romediavalencia.com:3839/live/rotvlive.m3u8",
+    "http://rotv.romediavalencia.com:3839/live/rotvlive.m3u8"
+  ],
+  "https://tvron.me/medicool-tv": [
+    "https://stream1.antenaplay.ro/live/MediCOOLTV/chunklist.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_fast/ch1/stream.m3u8"
+  ],
+  "https://tvron.me/ch-hello-taste-live": [
+    "https://live77cdn2.antenaplay.ro/live2_aws4_sdi13/live2_aws4_sdi13_5000k.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_aws4_sdi13/live2_aws4_sdi13.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_sport05/live2_sport05.m3u8"
+  ],
+  "https://tvron.me/ch-antena-3-cnn-live": [
+    "https://live3vox.antenaplay.ro/a3free/a3free.m3u8",
+    "http://91.235.165.117:8002/play/a03s/index.m3u8",
+    "https://dokagents.site/live/antena3/mono.m3u8",
+    "https://live77cdn2.antenaplay.ro/live2_aws4_sdi02/live2_aws4_sdi02_5000k.m3u8",
+    "https://live77cdn2.antenaplay.ro/live_ObservatorNews/live_ObservatorNews.m3u8"
+  ],
+  "https://tvron.me/ch-realitatea-tv-plus-live": [
+    "https://stream.realitatea.net/realitatea/plus_md/ts:playlist.m3u8",
+    "http://91.235.165.117:8001/play/a02a/index.m3u8",
+    "https://dokagents.site/live/realitateatv/mono.m3u8"
+  ],
+  "https://tvron.me/ch-romania-tv-live": [
+    "https://hls01ns.antenaplay.ro/hls/romania-tv-sd/index.m3u8",
+    "http://91.235.165.117:8001/play/a02c/index.m3u8",
+    "https://dokagents.site/live/romaniatv/mono.m3u8"
+  ],
+  "https://tvron.me/ch-prima-news-live": [
+    "https://hls02ns.antenaplay.ro/hls/prima-news-hd/index.m3u8",
+    "http://91.235.165.117:8001/play/a05f/index.m3u8"
+  ],
+  "https://tvron.me/ch-digi-24-live": [
+    "https://edge-ar.rcs-rds.ro/digi24ar/index.m3u8",
+    "http://91.235.165.117:8002/play/a00x/index.m3u8"
+  ],
+  "https://tvron.me/ch-metropola-tv-live": [
+    "https://www.livemetropolatv.ro/MetropolaTV/Metro/playlist.m3u8"
+  ],
+  "https://tvron.me/ch-cnn-live": [
+    "https://d3bp6dwmpbdajl.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-ury0meh5m4nzm/index.m3u8"
+  ],
+  "https://tvron.me/ch-bbc-news-live": [
+    "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/t=3840/v=pv14/b=5070016/main.m3u8",
+    "https://dash2.antik.sk/live/test_bbc_world/playlist.m3u8"
+  ],
+  "https://tvron.me/ch-b1-tv-live": [
+    "https://hls02ns.antenaplay.ro/hls/b1-tv-hd/index.m3u8",
+    "http://91.235.165.117:8002/play/a00g/index.m3u8"
+  ],
+  "https://tvron.me/ch-nasul-tv-live": [
+    "https://live.nasul.tv/live/stream.m3u8",
+    "http://91.235.165.117:8001/play/a01w/index.m3u8"
+  ],
+  "https://tvron.me/ch-smart-tv-live": [
+    "http://91.235.165.117:8002/play/a03o/index.m3u8",
+    "https://stream-aleph.m.ro/Aleph/ngrp:Alephnewsmain.stream_all/playlist.m3u8",
+    "https://streamw.m.ro/Aleph/ngrp:Alephbiz.stream_all/playlist.m3u8"
+  ],
+  "https://tvron.me/dgspo123": [
+    "https://dokagents.site/live/digisport1/mono.m3u8"
+  ],
+  "https://tvron.me/dg-spro-2": [
+    "https://dokagents.site/live/digisport2/mono.m3u8"
+  ],
+  "https://tvron.me/ch-sport-3-tv-live": [
+    "https://dokagents.site/live/digisport3/mono.m3u8"
+  ],
+  "https://tvron.me/dgsp4": [
+    "https://dokagents.site/live/digisport4/mono.m3u8"
+  ],
+  "https://tvron.me/pmspo12345": [
+    "http://91.235.165.117:8001/play/a07x/index.m3u8",
+    "https://dokagents.site/live/pr1/mono.m3u8"
+  ],
+  "https://tvron.me/pri-spt-2": [
+    "http://91.235.165.117:8001/play/a07y/index.m3u8",
+    "https://dokagents.site/live/pr2/mono.m3u8"
+  ],
+  "https://tvron.me/ch-sport-extra-hd-live": [
+    "http://91.235.165.117:8001/play/a087/index.m3u8",
+    "http://89.45.22.101:8011/play/1/index.m3u8"
+  ],
+  "https://tvron.me/e-sport-3-live": [
+    "http://91.235.165.117:8001/play/a07z/index.m3u8",
+    "https://dokagents.site/live/pr3/mono.m3u8"
+  ],
+  "https://tvron.me/e-sport-4-live": [
+    "http://91.235.165.117:8001/play/a080/index.m3u8",
+    "https://dokagents.site/live/pr4/mono.m3u8",
+    "https://rundle.tv/proxy5.php?src=https%3A%2F%2Fpulse1.sanseny001.shop%2Fpuk4%2Fusergendx3j2x4tqrnd-got.htm"
+  ],
+  "https://tvron.me/e-sport-5-live": [
+    "https://dokagents.site/live/pr5/mono.m3u8",
+    "https://rundle.tv/proxy5.php?src=https%3A%2F%2Fpulse1.sanseny001.shop%2Fpuk5%2Fusergen0grnd8l2y6gw-got.htm"
+  ],
+  "https://tvron.me/sprt-live": [
+    "http://91.235.165.117:8001/play/a082/index.m3u8",
+    "https://dokagents.site/live/proarena/mono.m3u8",
+    "http://89.45.22.101:8011/play/1/index.m3u8"
+  ],
+  "https://tvron.me/euro-sport-live": [
+    "http://91.235.165.117:8002/play/a093/index.m3u8",
+    "https://dokagents.site/live/eurosport/mono.m3u8"
+  ],
+  "https://tvron.me/euro-sport-2-live": [
+    "http://91.235.165.117:8002/play/a085/index.m3u8",
+    "https://dokagents.site/live/eurosport2/mono.m3u8"
+  ],
+  "https://tvron.me/ch-prima-ppv-1-live": [
+    "https://rundle.tv/proxy5.php?src=https%3A%2F%2Fpulse1.sanseny001.shop%2Fpuki1%2Fusergendx6kal0r2bsm-got.htm",
+    "http://89.45.22.101:8011/play/a001/index.m3u8"
+  ],
+  "https://tvron.me/ch-prima-ppv-2-live": [
+    "https://rundle.tv/proxy5.php?src=https%3A%2F%2Fpulse1.sanseny001.shop%2Fpuki2%2Fusergendxpk2s6utg0l-got.htm",
+    "http://89.45.22.101:8011/play/a002/index.m3u8"
+  ],
+  "https://tvron.me/ch-prima-ppv-3-live": [
+    "https://rundle.tv/proxy5.php?src=https://pulse1.sanseny001.shop/puki2/usergendxpk2s6utg0l.m3u8",
+    "http://89.45.22.101:8011/play/1/index.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-sport-live": [
+    "https://tvr-sport.lg.mncdn.com/tvrsport/smil:tvrsport.smil/playlist.m3u8",
+    "http://91.235.165.117:8001/play/a076/index.m3u8",
+    "https://stream.realitatea.net/realitatea/sportiva_md/ts:playlist.m3u8"
+  ],
+  "https://tvron.me/ch-amc-hd-live": [
+    "http://91.235.165.117:8002/play/a008/index.m3u8",
+    "https://dokagents.site/live/amc/mono.m3u8"
+  ],
+  "https://tvron.me/ch-hbo": [
+    "http://91.235.165.117:8002/play/a08z/index.m3u8",
+    "https://dokagents.site/live/hbo/mono.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://thor1.syndula001.cfd/h1/usergendx172s9rnd.m3u8"
+  ],
+  "https://tvron.me/ch-hbo-2-live": [
+    "http://91.235.165.117:8002/play/a08l/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/h2/usergendxn430rnd.m3u8"
+  ],
+  "https://tvron.me/ch-hbo-3-live": [
+    "http://91.235.165.117:8002/play/a08m/index.m3u8",
+    "https://dokagents.site/live/hbo3/mono.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://galandriel1.thobias001.cfd/h3/usergendx3kdg4rnd.m3u8"
+  ],
+  "https://tvron.me/ch-cinemaraton-live": [
+    "https://dokagents.site/live/cinemaraton/mono.m3u8",
+    "https://hls02ns.antenaplay.ro/hls/cinemaraton-plus-hd/index.m3u8"
+  ],
+  "https://tvron.me/film-now": [
+    "https://rundle.tv/proxy5.php?src=https://thor1.syndula001.cfd/df/usergendlg1ks0t2n.m3u8"
+  ],
+  "https://tvron.me/warner-tv-live": [
+    "http://91.235.165.117:8001/play/a08h/index.m3u8"
+  ],
+  "https://tvron.me/cinemaraton-plus": [
+    "https://hls02ns.antenaplay.ro/hls/cinemaraton-plus-hd/index.m3u8",
+    "https://dokagents.site/live/cinemaratonplus/mono.m3u8"
+  ],
+  "https://tvron.me/prima-comedy": [
+    "https://dokagents.site/live/primacomedy/mono.m3u8"
+  ],
+  "https://tvron.me/nostalgia-tv": [
+    "https://hls02ns.antenaplay.ro/hls/nostalgia-hd/index.m3u8",
+    "https://dokagents.site/live/nostalgiatv/mono.m3u8"
+  ],
+  "https://tvron.me/ch-filmbox-stars-gratis-online": [
+    "https://nosignal1.antenaplay.ro/hls/fb-festival-hd/index.m3u8",
+    "https://webtvstream.bhtelecom.ba/filmbox_stars.m3u8",
+    "http://92.114.85.87:8018/play/a009/index.m3u8",
+    "https://nosignal1.antenaplay.ro/hls/fb-love-and-crime-sd/index.m3u8"
+  ],
+  "https://tvron.me/ch-film-mania-gratis-live": [
+    "https://dokagents.site/live/filmmania/mono.m3u8",
+    "https://hls01ns.antenaplay.ro/hls/cinewow-sd/index.m3u8"
+  ],
+  "https://tvron.me/filmbox-premium": [
+    "https://nosignal1.antenaplay.ro/hls/fb-hits-sd/index.m3u8",
+    "http://92.114.85.87:8008/play/a00a/index.m3u8",
+    "https://webtvstream.bhtelecom.ba/filmbox_extra.m3u8",
+    "https://nosignal1.antenaplay.ro/hls/fb-comedy-hd/index.m3u8"
+  ],
+  "https://tvron.me/dizi": [
+    "https://nosignal1.antenaplay.ro/hls/dzi-int-hd/index.m3u8",
+    "https://dokagents.site/live/dizi/mono.m3u8"
+  ],
+  "https://tvron.me/ch-cinemax-live": [
+    "http://91.235.165.117:8002/play/a08n/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/xmas1/usergendx27y41s0rnd.m3u8"
+  ],
+  "https://tvron.me/ch-cinemax-2-live": [
+    "http://91.235.165.117:8002/play/a08o/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/xmas2/usergendxt1v8klq6rnd.m3u8"
+  ],
+  "https://tvron.me/ch-filmbox-live": [
+    "https://nosignal1.antenaplay.ro/hls/fb-one-sd/index.m3u8",
+    "http://92.114.85.87:8008/play/a00b/index.m3u8",
+    "http://92.114.85.87:8008/play/a007/index.m3u8",
+    "http://92.114.85.87:8008/play/a009/index.m3u8"
+  ],
+  "https://tvron.me/epic-drama": [
+    "http://91.235.165.117:8002/play/a016/index.m3u8",
+    "https://dokagents.site/live/epicd/mono.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://atlantida1.aquax001.shop/epi/usergendxt1v8klq6rnd.m3u8",
+    "http://92.114.85.87:8018/play/a00d/index.m3u8"
+  ],
+  "https://tvron.me/film-cafe": [
+    "https://rundle.tv/proxy5.php?src=https://atlantida1.aquax001.shop/cofyfilm/usergendxn8lzrnd.m3u8"
+  ],
+  "https://tvron.me/tv-1000-live": [
+    "http://91.235.165.117:8001/play/a055/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://flash1.bogulus1.cfd/tivi10/usergenrxs4f7zc.m3u8"
+  ],
+  "https://tvron.me/ch-bbc-first-live": [
+    "https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/bibi1/usergendxn09l2s6cek.m3u8"
+  ],
+  "https://tvron.me/ch-bollywood-clasic-live": [
+    "https://hls02ns.antenaplay.ro/hls/bollywood-sd/index.m3u8",
+    "http://103.213.31.109:90/BollywoodHD/playlist.m3u8"
+  ],
+  "https://tvron.me/axn-hd-live": [
+    "http://91.235.165.117:8002/play/a08g/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/axy/usergend3h5jkc9rnd.m3u8"
+  ],
+  "https://tvron.me/ch-axn-white-live": [
+    "http://91.235.165.117:8002/play/a00f/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/axwhite/usergenx23rnd.m3u8"
+  ],
+  "https://tvron.me/ch-axn-spin-live": [
+    "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/spyn/usergencs85ja0j1rrnd.m3u8"
+  ],
+  "https://tvron.me/ch-axn-black-live": [
+    "http://91.235.165.117:8002/play/a00c/index.m3u8"
+  ],
+  "https://tvron.me/sky-show-time-1-live": [
+    "https://rundle.tv/proxy5.php?src=https%3A%2F%2Fthor1.syndula001.cfd%2Fschi1%2Fusergendxn430rnd-got.htm"
+  ],
+  "https://tvron.me/sky-show-time-2-live": [
+    "https://rundle.tv/proxy5.php?src=https%3A%2F%2Fthor1.syndula001.cfd%2Fschi2%2Fusergendxj85trnd-got.htm"
+  ],
+  "https://tvron.me/ch-comedy-central-live": [
+    "http://91.235.165.117:8002/play/a00r/index.m3u8"
+  ],
+  "https://tvron.me/ch-diva-live": [
+    "http://91.235.165.117:8002/play/a012/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://thor1.syndula001.cfd/diva/usergenm48Qhxrnd.m3u8"
+  ],
+  "https://tvron.me/minimax": [
+    "https://rundle.tv/proxy5.php?src=https://atlantida1.aquax001.shop/minimaxy/usergendxny9zrnd.m3u8"
+  ],
+  "https://tvron.me/ch-nickelodeon-live": [
+    "http://91.235.165.117:8001/play/a05z/index.m3u8"
+  ],
+  "https://tvron.me/ch-disney-junior-live": [
+    "http://91.235.165.117:8002/play/a011/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://atlantida1.aquax001.shop/disjr/usergendxvoq4rnd.m3u8"
+  ],
+  "https://tvron.me/ch-disney-channel-live": [
+    "http://91.235.165.117:8002/play/a010/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://galandriel1.thobias001.cfd/dysnee/usergendx0k2rnd.m3u8"
+  ],
+  "https://tvron.me/ch-nicktoons-live": [
+    "http://91.235.165.117:8001/play/a061/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://atlantida1.aquax001.shop/niktuun/usergendxt7r9CxGrnd.m3u8"
+  ],
+  "https://tvron.me/ch-nick-jr-live": [
+    "http://91.235.165.117:8001/play/a038/index.m3u8"
+  ],
+  "https://tvron.me/ch-cartoon-network": [
+    "http://91.235.165.117:8002/play/a08v/index.m3u8"
+  ],
+  "https://tvron.me/ch-cartoonito-live": [
+    "http://91.235.165.117:8002/play/a08u/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://flash1.bogulus1.cfd/bomer/usergenrx2c86jey.m3u8"
+  ],
+  "https://tvron.me/ch-jimjam-live": [
+    "https://hls01ns.antenaplay.ro/hls/tralala-desene-animate-hd/index.m3u8",
+    "http://91.235.165.117:8001/play/a08i/index.m3u8"
+  ],
+  "https://tvron.me/ch-duck-tv-live": [
+    "http://91.235.165.117:8002/play/a014/index.m3u8",
+    "https://mmm-dk.otteravision.com/DexaYJdJXkLqFxTK_DuckTVHDSAMS/DuckTVHDSAMS.stream/DuckTVHDSAMS/DuckTVHDSAMS_360p_AAC.stream/chunks.m3u8"
+  ],
+  "https://tvron.me/exploris": [
+    "https://dokagents.site/live/exploris/mono.m3u8",
+    "http://89.38.8.130:39419"
+  ],
+  "https://tvron.me/digi-world": [
+    "https://dokagents.site/live/digiworld/mono.m3u8"
+  ],
+  "https://tvron.me/digi-life": [
+    "https://dokagents.site/live/digilife/mono.m3u8"
+  ],
+  "https://tvron.me/digi-animal-world": [
+    "https://dokagents.site/live/digianimalw/mono.m3u8"
+  ],
+  "https://tvron.me/ch-history-channel-live": [
+    "http://91.235.165.117:8001/play/a08t/index.m3u8",
+    "https://dokagents.site/live/history/mono.m3u8"
+  ],
+  "https://tvron.me/ch-national-geographic-live": [
+    "https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/ngeo/usergenrnd84oeigt.m3u8"
+  ],
+  "https://tvron.me/ch-tlc-live": [
+    "http://91.235.165.117:8001/play/a08f/index.m3u8"
+  ],
+  "https://tvron.me/ch-bbc-earth-live": [
+    "http://91.235.165.117:8001/play/a093/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://flash1.bogulus1.cfd/wild/usergenr9qsi5gt.m3u8"
+  ],
+  "https://tvron.me/investigation-discovery": [
+    "http://91.235.165.117:8002/play/a08r/index.m3u8"
+  ],
+  "https://tvron.me/ch-crime-investigation": [
+    "http://91.235.165.117:8002/play/a08s/index.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://onyx1.mofta001.cfd/crymeinv2/usergen9o4n2srnd.m3u8"
+  ],
+  "https://tvron.me/discovery-channel-live": [
+    "http://91.235.165.117:8002/play/a08q/index.m3u8",
+    "https://dokagents.site/live/discovery/mono.m3u8"
+  ],
+  "https://tvron.me/ch-national-geographic-wild-live": [
+    "https://rundle.tv/proxy5.php?src=https://flash1.bogulus1.cfd/wild/usergenr9qsi5gt.m3u8"
+  ],
+  "https://tvron.me/ch-viasat-explore-live": [
+    "http://91.235.165.117:8002/play/a086/index.m3u8",
+    "https://dokagents.site/live/exploris/mono.m3u8"
+  ],
+  "https://tvron.me/ch-viasat-nature-live": [
+    "http://91.235.165.117:8001/play/a093/index.m3u8"
+  ],
+  "https://tvron.me/ch-viasat-history-live": [
+    "http://91.235.165.117:8001/play/a08t/index.m3u8",
+    "https://dokagents.site/live/history/mono.m3u8"
+  ],
+  "https://tvron.me/ch-hgtv-live": [
+    "https://rundle.tv/proxy5.php?src=https://thor1.syndula001.cfd/hgtivi/usergenx3kly4rnd.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/travil/usergenjc20r4rnd.m3u8"
+  ],
+  "https://tvron.me/live-rapsodia-tv": [
+    "https://hls02ns.antenaplay.ro/hls/rapsoida-tv-sd/index.m3u8",
+    "http://hls02ns.antenaplay.ro/hls/rapsoida-tv-sd/index.m3u8",
+    "https://hls02ns.antenaplay.ro/hls/inedit-tv-hd/index.m3u8"
+  ],
+  "https://tvron.me/taraf-tv-live": [
+    "https://hls02ns.antenaplay.ro/hls/taraf-tv-sd/index.m3u8",
+    "http://91.235.165.117:8001/play/a02e/index.m3u8"
+  ],
+  "https://tvron.me/ch-music-channel-live": [
+    "http://91.235.165.117:8001/play/a01u/index.m3u8",
+    "http://91.235.165.117:8001/play/a01e/index.m3u8"
+  ],
+  "https://tvron.me/ch-favorit-tv-live": [
+    "https://hls02ns.antenaplay.ro/hls/favorit-sd/index.m3u8",
+    "http://91.235.165.117:8002/play/a019/index.m3u8",
+    "http://91.235.165.117:8002/play/a00o/index.m3u8"
+  ],
+  "https://tvron.me/ch-kiss-tv-live": [
+    "https://tv.broadcasting.ro/kisstv/a629c031-2170-4ee9-a36d-87a891aa3131.m3u8",
+    "http://91.235.165.117:8002/play/a07v/index.m3u8",
+    "https://tv.broadcasting.ro/kisstv/a629c031-2170-4ee9-a36d-87a891aa3131_output_0.m3u8"
+  ],
+  "https://tvron.me/ch-zu-tv-live": [
+    "http://91.235.165.117:8001/play/a07r/index.m3u8",
+    "https://stream1.antenaplay.ro/zurtv/zurtv/chunklist.m3u8"
+  ],
+  "https://tvron.me/ch-etno-tv-live": [
+    "https://hls02ns.antenaplay.ro/hls/etno-tv-sd/index.m3u8",
+    "http://91.235.165.117:8002/play/a049/index.m3u8"
+  ],
+  "https://tvron.me/ch-balcan-music-tv": [
+    "https://hls02ns.antenaplay.ro/hls/party-mix-hd/index.m3u8",
+    "http://91.235.165.117:8001/play/a077/index.m3u8"
+  ],
+  "https://tvron.me/ch-rock-tv-live": [
+    "https://tv.broadcasting.ro/rocktv/85c83a80-4f71-4f2d-a8d6-43f676896bcb.m3u8",
+    "http://91.235.165.117:8001/play/a07t/index.m3u8",
+    "https://tv.broadcasting.ro/rocktv/85c83a80-4f71-4f2d-a8d6-43f676896bcb_output_0.m3u8"
+  ],
+  "https://tvron.me/ch-atomic-tv-live": [
+    "https://atomic.streamnet.ro/atomictv.m3u8",
+    "http://91.235.165.117:8002/play/a07u/index.m3u8",
+    "https://atomic.streamnet.ro/academia.m3u8",
+    "http://91.235.165.117:8002/play/a07q/index.m3u8"
+  ],
+  "https://tvron.me/ch-u-tv-live": [
+    "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/utivi/usergenck9astrnd.m3u8"
+  ],
+  "https://tvron.me/ch-impact-tv-dance-live": [
+    "https://online.tvimpact.live/hls/dancetv.m3u8",
+    "https://online.tvimpact.live/hls/impact_tv2.m3u8"
+  ],
+  "https://tvron.me/ch-impact-tv-live": [
+    "https://online.tvimpact.live/hls/impact_tv.m3u8",
+    "https://live.tvimpact.ro:8088/hevc/index.m3u8"
+  ],
+  "https://tvron.me/ch-magic-tv-live": [
+    "https://tv.broadcasting.ro/magictv/925f90db-5c88-4190-a53d-5163cdffe6f4.m3u8",
+    "http://91.235.165.117:8001/play/a07p/index.m3u8",
+    "https://tv.broadcasting.ro/magictv/925f90db-5c88-4190-a53d-5163cdffe6f4_output_0.m3u8"
+  ],
+  "https://tvron.me/mooz-dance": [
+    "http://91.235.165.117:8001/play/a07s/index.m3u8"
+  ],
+  "https://tvron.me/ch-mooz-hits-live": [
+    "http://91.235.165.117:8001/play/a06g/index.m3u8"
+  ],
+  "https://tvron.me/ch-mooz-ro-live": [
+    "http://91.235.165.117:8001/play/a06f/index.m3u8"
+  ],
+  "https://tvron.me/ch-credo-tv-live": [
+    "https://651c69fa2ff4e.streamlock.net/ctv/_definst_/livecredo/playlist.m3u8"
+  ],
+  "https://tvron.me/ch-speranta-tv-live": [
+    "https://jstre.am/live/jsl:2gNjpghXRLE.m3u8"
+  ],
+  "https://tvron.me/ch-tv-paprika-live": [
+    "https://rundle.tv/proxy5.php?src=https://galandriel1.thobias001.cfd/papi/usergendxs3jk0s9nd.m3u8",
+    "https://rundle.tv/proxy5.php?src=https://cronos.mangora1.cfd/travil/usergenjc20r4rnd.m3u8"
+  ],
+  "https://tvron.me/ch-tv-arad-live": [
+    "https://live.djemba.ro/memfs/1b01c281-126d-4787-9d51-9e06c96bb9f9.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-info-live": [
+    "https://tvr-info.lg.mncdn.com/tvrinfo/smil:tvrinfo.smil/playlist.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-cultural-live": [
+    "https://tvr-cultural.lg.mncdn.com/tvrcultural/smil:tvrcultural.smil/playlist.m3u8",
+    "http://91.235.165.117:8001/play/a05d/index.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-folclor-live": [
+    "https://tvr-folclor.lg.mncdn.com/tvrfolclor/smil:tvrfolclor.smil/playlist.m3u8",
+    "http://91.235.165.117:8001/play/a02f/index.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-moldova-live": [
+    "https://tvr-moldova.lg.mncdn.com/tvrmoldova/smil:tvrmoldova.smil/playlist.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-cluj-live": [
+    "https://tvr-cluj.lg.mncdn.com/tvrcluj/smil:tvrcluj.smil/playlist.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-craiova-live": [
+    "https://tvr-craiova.lg.mncdn.com/tvrcraiova/smil:tvrcraiova.smil/playlist.m3u8",
+    "http://91.235.165.117:8001/play/a02o/index.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-iasi-live": [
+    "https://tvr-iasi.lg.mncdn.com/tvriasi/smil:tvriasi.smil/playlist.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-timisoara-live": [
+    "https://tvr-timisoara.lg.mncdn.com/tvrtimisoara/smil:tvrtimisoara.smil/playlist.m3u8"
+  ],
+  "https://tvron.me/ch-tvr-tgmures-live": [
+    "https://tvr-tgmures.lg.mncdn.com/tvrtgmures/smil:tvrtgmures.smil/playlist.m3u8"
+  ],
+  "https://tvron.me/ch-euronews-romania-live": [
+    "https://hls02ns.antenaplay.ro/hls/euronews-ro-sd/index.m3u8"
+  ],
+  "https://tvron.me/ch-aleph-news-live": [
+    "https://stream-aleph.m.ro/Aleph/ngrp:Alephnewsmain.stream_all/playlist.m3u8",
+    "http://91.235.165.117:8002/play/a006/index.m3u8",
+    "https://streamw.m.ro/Aleph/ngrp:Alephbiz.stream_all/playlist.m3u8",
+    "http://91.235.165.117:8002/play/a05e/index.m3u8"
+  ],
+  "https://tvron.me/ch-pro-tv-news-live": [
+    "https://cmero-ott-live.ssl.cdn.cra.cz/channels/cme-ro-voyo-news/playlist.m3u8?offsetSeconds=0&url=0",
+    "https://cmero-ott-live.ssl.cdn.cra.cz/channels/cme-ro-voyo-news/playlist-live_fullhd.m3u8"
+  ],
+  "https://tvron.me/ch-a7-tv-live": [
+    "https://a7tvlive.ro/A7TV/A7TV/playlist.m3u8",
+    "http://91.235.165.117:8002/play/a004/index.m3u8"
+  ],
+  "https://tvron.me/ch-trinitas-tv-live": [
+    "https://hls01ns.antenaplay.ro/hls/trinitas-tv-sd/index.m3u8",
+    "http://91.235.165.117:8001/play/a02g/index.m3u8"
+  ],
+  "https://tvron.me/ch-travel-mix-live": [
+    "https://hls02ns.antenaplay.ro/hls/travel-mix-hd/index.m3u8",
+    "http://91.235.165.117:8001/play/a08d/index.m3u8",
+    "http://91.235.165.117:8001/play/a08c/index.m3u8"
+  ],
+  "https://tvron.me/ch-tralala-tv-live": [
+    "https://hls01ns.antenaplay.ro/hls/tralala-hd/index.m3u8",
+    "http://91.235.165.117:8001/play/a08i/index.m3u8",
+    "https://hls01ns.antenaplay.ro/hls/tralala-desene-animate-hd/index.m3u8"
+  ]
+}

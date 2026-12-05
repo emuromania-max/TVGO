@@ -1,0 +1,25 @@
+# Fișiere de build
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Keystore / secrete
+*.jks
+*.keystore
+keystore.properties
+local.properties
+
+# Logs
+*.log
+
+# Semnături v4 generate de apksigner
+*.idsig
+__pycache__/

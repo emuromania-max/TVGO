@@ -1,0 +1,3 @@
+// Stub ONLY for compiling ServerPlayerActivity. Never put this class in the APK.
+package com.tvrongo.app.ui;
+public class PlayerActivity extends android.app.Activity { }
